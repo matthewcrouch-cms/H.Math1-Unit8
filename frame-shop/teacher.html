@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Frame Shop · Teacher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#4B9CD3;--blue-d:#2F7AB0;--navy:#13294B;--orange:#F56600;--orange-l:#FFE3CF;--bg:#F4F8FC;--line:#DCE5EF;--muted:#5B6678;--good:#1E9E5A;--bad:#D64545;--ink:#1B2433}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff}
+.hwrap{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--orange);display:grid;place-items:center;font-size:24px}
+.brand h1{margin:0;font-size:1.3rem}.brand p{margin:0;font-size:.85rem;color:#BFD8EE}
+.hb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hbtn{background:transparent;border:1px solid #4A6488;color:#DCE8F5;border-radius:10px;padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none}
+.hbtn:hover{background:#1F3A63}.hbtn.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.codebar{max-width:1280px;margin:0 auto;padding:0 20px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.code{background:#fff;color:var(--navy);border-radius:12px;padding:6px 16px;font-weight:800;font-size:2rem;letter-spacing:.25em}
+.joinurl{color:#DCE8F5;font-size:.95rem}.joinurl b{color:#fff}
+.count{margin-left:auto;background:#1F3A63;border-radius:10px;padding:8px 12px;font-size:.9rem}
+main{max-width:1280px;margin:0 auto;padding:18px 16px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(19,41,75,.05),0 6px 20px rgba(19,41,75,.05)}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:800px){.phases{grid-template-columns:repeat(2,1fr)}}
+.ph{border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.ph.cur{border-color:var(--blue);background:#EEF6FD}
+.ph h3{margin:0;font-size:1rem;color:var(--navy)}.ph small{color:var(--muted);font-size:.8rem}
+.ph .here{font-size:.85rem;color:var(--muted)}
+.btn{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--navy);padding:8px 14px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{color:var(--bad)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.big{padding:12px 18px;font-size:1rem}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{border:0;background:#E6EEF6;color:var(--navy);font:inherit;font-weight:600;padding:8px 14px;border-radius:10px;cursor:pointer}
+.tab.on{background:var(--navy);color:#fff}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.grid2.wl{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:900px){.grid2,.grid2.wl{grid-template-columns:1fr}}
+h2{margin:0 0 10px;color:var(--navy);font-size:1.1rem}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{background:#EEF5FB;border-radius:99px;padding:6px 12px;font-size:.88rem;color:var(--navy)}.pill b{color:var(--blue-d)}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th{background:#EEF5FB;color:var(--navy);font-weight:600;padding:8px;text-align:left}
+.tbl td{padding:7px 8px;border-bottom:1px solid #EEF2F6;vertical-align:top}
+.tbl td.c,.tbl th.c{text-align:center}
+.bars .row{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr 36px;gap:10px;align-items:center;margin-bottom:8px;font-size:.88rem}
+.bar{height:24px;background:#E5ECF3;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;background:var(--blue)}
+.bar i.ok{background:var(--good)}.bar i.no{background:#E9A3A3}
+.eq{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:1.05rem}
+.ok{color:var(--good)}.no{color:var(--bad)}.dim{color:#A0AABB}
+.tries{font-size:.75rem;color:var(--muted)}
+.steps{display:inline-flex;gap:3px}.steps i{width:14px;height:8px;border-radius:4px;background:#E1E8F0;display:block}.steps i.on{background:var(--good)}
+.online{display:inline-block;width:9px;height:9px;border-radius:50%;background:#C3CCD8;margin-right:6px}.online.y{background:var(--good)}
+.tag{font-size:.7rem;background:var(--orange-l);color:#B44A00;border-radius:99px;padding:1px 7px;font-weight:600}
+.landing{max-width:480px;margin:40px auto;display:flex;flex-direction:column;gap:14px;text-align:center}
+.landing h2{font-size:1.5rem}
+.err{color:var(--bad);font-weight:600;min-height:1.2em;margin:0}
+.banner{background:#FFF4EC;border:1px solid #FFD2B0;border-radius:12px;padding:10px 12px;font-size:.88rem;color:#7A3A0B;text-align:left}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0}
+.note{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#FFF1E6;border-radius:8px;padding:3px 9px;font-size:.88rem}
+.chip.ok{background:#EAF8F0;color:var(--good);font-weight:700}
+.stack{display:flex;flex-direction:column;gap:14px}
+.pc{font-size:.85rem;white-space:nowrap}.pc .bx{font-size:.75rem}
+.wl{font-size:.85rem;margin:2px 0}.wl .eq{color:var(--bad)}
+#pv{display:none}#pv.on{display:block}
+.pvbar{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pvbar .lbl{font-weight:700;color:var(--navy);margin-right:6px}
+.pvbar .sbtn{font:inherit;font-weight:600;font-size:.85rem;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:10px;padding:6px 12px;cursor:pointer}
+.pvbar .sbtn.cur{background:var(--blue);border-color:var(--blue);color:#fff}
+.pvbar .frz{margin-left:auto;font-size:.85rem;font-weight:700;border-radius:99px;padding:5px 12px;background:#EEF5FB;color:var(--navy)}
+.pvbar .frz.on{background:var(--orange);color:#fff}
+.pvframe{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#fff}
+.skc{display:inline-flex;gap:3px;vertical-align:middle}.sd{display:inline-block;width:11px;height:11px;border-radius:50%;background:#DCE5EF;vertical-align:middle}.sd.ok{background:#1E9E5A}.sd.no{background:#D64545}.hot{color:#C0392B}.tbl td.eq{white-space:nowrap}.half{display:inline-block;background:#FDECEA;color:#C0392B;font-weight:700;border-radius:6px;padding:0 5px;font-size:.78rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand"><div class="logo">🖼️</div><div><h1>Lesson 1: The Frame Shop</h1><p>Teacher dashboard</p></div></div>
+    <div class="hb" id="hb"></div>
+  </div>
+  <div class="codebar" id="codebar"></div>
+</header>
+<main id="app"></main>
+<div id="pv"><div class="pvbar" id="pvbar"></div><iframe class="pvframe" id="pvf" title="Student view"></iframe></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDkuZVoCbhVotMLGi_iI8wGYCrRKie8ex8",
+  authDomain: "exponentproperties-7198b.firebaseapp.com",
+  databaseURL: "https://exponentproperties-7198b-default-rtdb.firebaseio.com",
+  projectId: "exponentproperties-7198b",
+  appId: "1:189445254765:web:3e6f1c783f9b6fdfa85964"
+};
+const DB = (() => {
+  const live = !!FIREBASE_CONFIG.databaseURL && typeof firebase !== 'undefined';
+  if (live) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const fdb = firebase.database();
+    let offset = 0;
+    fdb.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+    return {
+      mode: 'live', ts: () => firebase.database.ServerValue.TIMESTAMP, now: () => Date.now() + offset,
+      set: (p, v) => fdb.ref(p).set(v), update: (p, v) => fdb.ref(p).update(v), remove: p => fdb.ref(p).remove(),
+      once: p => fdb.ref(p).once('value').then(s => s.val()),
+      on: (p, cb) => { const r = fdb.ref(p); const h = r.on('value', s => cb(s.val())); return () => r.off('value', h); }
+    };
+  }
+  const KEY = 'frame:tree', subs = [];
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const get = (t, p) => { const v = p.split('/').reduce((o, k) => (o == null ? null : o[k]), t); return v === undefined ? null : v; };
+  const clone = v => (v == null ? null : JSON.parse(JSON.stringify(v)));
+  const notify = () => { const t = read(); subs.slice().forEach(s => s.cb(clone(get(t, s.p)))); };
+  window.addEventListener('storage', e => { if (e.key === KEY) notify(); });
+  function write(p, v) {
+    const t = read(), ks = p.split('/'); let o = t;
+    ks.slice(0, -1).forEach(k => { if (typeof o[k] !== 'object' || o[k] === null) o[k] = {}; o = o[k]; });
+    if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v;
+    localStorage.setItem(KEY, JSON.stringify(t)); notify();
+  }
+  return {
+    mode: 'local', ts: () => Date.now(), now: () => Date.now(),
+    set: (p, v) => { write(p, clone(v)); return Promise.resolve(); },
+    update: (p, v) => { Object.keys(v).forEach(k => write(p + '/' + k, clone(v[k]))); return Promise.resolve(); },
+    remove: p => { write(p, null); return Promise.resolve(); },
+    once: p => Promise.resolve(clone(get(read(), p))),
+    on: (p, cb) => { const s = { p, cb }; subs.push(s); setTimeout(() => { if (subs.includes(s)) cb(clone(get(read(), p))); }, 0); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; }
+  };
+})();
+
+(function(){
+const APP='frame-shop';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
+const pretty=t=>esc(String(t||'').trim().replace(/^[a-zA-Z](\([a-zA-Z]\))?\s*=\s*/,'')).replace(/\*/g,' · ').replace(/\^2/g,'²').replace(/-/g,' − ').replace(/\+/g,' + ').replace(/\s+/g,' ').replace(/\(\s/g,'(').replace(/\s\)/g,')').trim();
+const studentURL=()=>new URL('./',location.href).href;
+
+let pvOn=false;
+let CODE=null, ST={stage:1,freeze:false}, STU={}, unsubs=[], tab=1, userTab=false, hide=!!LS.get('frame:hide');
+const base=()=>`sessions/${CODE}`;
+
+function landing(msg){
+  setPv(false); const pf=document.getElementById('pvf'); if(pf) pf.removeAttribute('src');
+  unsubs.forEach(u=>u()); unsubs=[]; CODE=null; $('#codebar').innerHTML=''; $('#hb').innerHTML=`<a class="hbtn" href="./">Student view</a>`;
+  const saved=LS.get('frame:teacher');
+  $('#app').innerHTML=`<div class="landing card"><h2>Start a class session</h2>
+    ${DB.mode==='local'?'<div class="banner"><b>Practice mode:</b> the live connection isn\'t available, so this only syncs with student tabs in this same browser.</div>':''}
+    <p class="note" style="margin:0">Students go to the Frame Shop page and type the 4-letter code you get.</p>
+    <button class="btn primary big" id="newS">Start a new session</button>
+    ${saved?`<button class="btn big" id="resS">Resume session ${esc(saved.code)}</button>`:''}
+    <p class="err" id="err">${esc(msg||'')}</p></div>`;
+  $('#newS').onclick=newSession; const r=$('#resS'); if(r) r.onclick=()=>resume(saved.code);
+}
+function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
+async function newSession(){
+  try{ let code; for(let i=0;i<12;i++){code=genCode(); if(!(await DB.once(`sessions/${code}/state`))) break;}
+    await DB.set(`sessions/${code}`,{app:APP,created:DB.ts(),state:{stage:1,freeze:false}}); LS.set('frame:teacher',{code}); start(code);
+  }catch(e){ $('#err').textContent='Could not reach the database. Check the setup and rules.'; }
+}
+async function resume(code){
+  try{ const st=await DB.once(`sessions/${code}/state`); if(!st){ LS.del('frame:teacher'); return landing('That session no longer exists.'); } start(code); }
+  catch(e){ $('#err').textContent='Could not reach the database.'; }
+}
+function start(code){
+  CODE=code; tab=1; userTab=false;
+  unsubs.push(DB.on(`${base()}/state`,st=>{ if(!st){ LS.del('frame:teacher'); return landing('Session ended.'); }
+    const prev=ST.stage; ST={stage:st.stage||1,freeze:!!st.freeze,s1:st.s1||null}; if(!userTab||prev!==ST.stage){tab=ST.stage;userTab=false;} renderAll(); }));
+  unsubs.push(DB.on(`${base()}/students`,v=>{ STU=v||{}; renderAll(); }));
+  setInterval(()=>{ if(CODE&&tab===5) renderBody(); },15000);
+}
+function roster(){ return Object.entries(STU).filter(([k,v])=>v&&v.name).map(([sid,v])=>({sid,...v,work:v.work||{}})).sort((a,b)=>(a.joined||0)-(b.joined||0)); }
+const real=()=>roster().filter(s=>!s.demo);
+function nameOf(s){ if(s.demo) return esc(s.name)+' <span class="tag">you</span>'; if(!hide) return esc(s.name); return 'Student '+(real().findIndex(x=>x.sid===s.sid)+1); }
+const online=s=>s.seen&&DB.now()-s.seen<75000;
+
+function renderAll(){ renderHeader(); renderBody(); }
+// In-dashboard student preview. It joins as "Teacher" (a demo student: not counted, and never frozen).
+function sizePv(){ const f=$('#pvf'); if(!pvOn||!f) return; f.style.height=Math.max(400,window.innerHeight-f.getBoundingClientRect().top-4)+'px'; }
+window.addEventListener('resize',sizePv);
+function setPv(on){
+  pvOn=!!on; const pv=$('#pv'), app=$('#app'); if(!pv) return;
+  pv.classList.toggle('on',pvOn); app.style.display=pvOn?'none':'';
+  if(pvOn){ const f=$('#pvf'); if(!f.getAttribute('src')) f.src=`${studentURL()}?code=${CODE}&name=${encodeURIComponent('Teacher')}&demo=1`; }
+  if(CODE){ renderHeader(); } setTimeout(sizePv,0); window.scrollTo({top:0});
+}
+function renderPvBar(){
+  const b=$('#pvbar'); if(!b||!CODE) return;
+  const cur=ST.stage;
+  b.innerHTML=`<span class="lbl">👁 Student view</span>${STG.map(p=>`<button class="sbtn ${p.n===cur?'cur':''}" data-pvmove="${p.n}" title="Move the class to Stage ${p.n}">Stage ${p.n}${p.n===cur?' ✓':''}</button>`).join('')}
+    <span class="frz ${ST.freeze?'on':''}">${ST.freeze?'⏸ Students are frozen (your view still works)':'▶ Students can work'}</span>`;
+  $$('[data-pvmove]',b).forEach(x=>x.onclick=()=>DB.update(`${base()}/state`,{stage:+x.dataset.pvmove}));
+}
+function renderHeader(){
+  const n=real().length, on=real().filter(online).length;
+  $('#hb').innerHTML=`<button class="hbtn ${pvOn?'on':''}" id="pvBtn">${pvOn?'📊 Back to dashboard':'👁 Student view'}</button>
+    <button class="hbtn ${ST.freeze?'on':''}" id="frz">${ST.freeze?'▶ Unfreeze screens':'⏸ Freeze screens'}</button>
+    <button class="hbtn ${hide?'on':''}" id="hide">${hide?'Show names':'Hide names'}</button>
+    <button class="hbtn" id="end">End session</button>`;
+  $('#codebar').innerHTML=`<div class="code">${CODE}</div><div class="joinurl">Students go to<br><b>${esc(studentURL().replace(/^https?:\/\//,''))}</b></div><div class="count">👥 ${n} joined · ${on} online</div>`;
+  $('#frz').onclick=()=>DB.update(`${base()}/state`,{freeze:!ST.freeze});
+  $('#pvBtn').onclick=()=>setPv(!pvOn);
+  renderPvBar();
+  $('#hide').onclick=()=>{hide=!hide;LS.set('frame:hide',hide);renderAll();};
+  $('#end').onclick=async()=>{ if(!confirm('End this session? All student work in it will be deleted.')) return; await DB.remove(base()); LS.del('frame:teacher'); landing('Session ended.'); };
+}
+const STG=[{n:1,t:'Frame it',s:'Activity 3'},{n:2,t:'Write the equation',s:'Activity 4 #1'},{n:3,t:'Is there a nice answer?',s:'Activity 4 #2'},{n:4,t:'Debrief + cool-down',s:'Wrap-up'}];
+function renderBody(){
+  if(!CODE) return; const R=real(), here=n=>R.filter(s=>(s.stage||1)===n).length;
+  $('#app').innerHTML=`<div class="phases">${STG.map(p=>`<div class="ph ${ST.stage===p.n?'cur':''}"><h3>Stage ${p.n}: ${p.t}</h3><small>${p.s}</small>
+    <span class="here">${here(p.n)} student${here(p.n)===1?'':'s'} on this stage</span>
+    ${ST.stage===p.n?'<button class="btn" disabled>✓ Class is open to here</button>':`<button class="btn ${p.n>ST.stage?'primary':''}" data-move="${p.n}">${p.n>ST.stage?'Open & move class here →':'Move class back here'}</button>`}</div>`).join('')}</div>
+    <div class="tabs">${STG.map(p=>`<button class="tab ${tab===p.n?'on':''}" data-tab="${p.n}">Stage ${p.n} work</button>`).join('')}<button class="tab ${tab===5?'on':''}" data-tab="5">Roster (${R.length})</button></div><div id="view"></div>`;
+  $$('[data-move]').forEach(b=>b.onclick=()=>DB.update(`${base()}/state`,{stage:+b.dataset.move}));
+  $$('[data-tab]').forEach(b=>b.onclick=()=>{tab=+b.dataset.tab;userTab=true;renderBody();});
+  [null,v1,v2,v3,v4,v5][tab]();
+}
+const V=h=>{$('#view').innerHTML=h;};
+const none=()=>'<div class="empty">No students have joined yet. Put the code on the board!</div>';
+function tally(title,R,get,opts,correct,note){
+  const cnt={}; opts.forEach(o=>cnt[o.id]=0); let n0=0;
+  R.forEach(s=>{const v=get(s); if(v!=null&&cnt[v]!=null) cnt[v]++; else n0++;});
+  const mx=Math.max(1,...Object.values(cnt));
+  return `<div class="card"><h2>${title}</h2><div class="bars">${opts.map(o=>`<div class="row"><span>${o.label}</span><div class="bar"><i class="${o.id===correct?'ok':'no'}" style="width:${cnt[o.id]/mx*100}%"></i></div><b>${cnt[o.id]}</b></div>`).join('')}</div>
+    <p class="note">${n0?`${n0} haven't answered yet. `:''}Counts show each student's latest answer (green = correct).${note?' '+note:''}</p></div>`;
+}
+const W=s=>s.work||{}, Qq=(s,k)=>((W(s).q||{})[k]), Kk=(s,id)=>((W(s).k||{})[id])||null;
+const pill=(l,n,R)=>`<span class="pill">${l}: <b>${n} / ${R.length}</b></span>`;
+const triesCell=(ok,n,flip)=>!ok&&!n?'<span class="dim">—</span>':`<span class="pc ${ok?'ok':'no'}">${ok?'✓':'…'}${n>1||(!ok&&n)?` <span class="tries">(${n} ${n===1?'try':'tries'})</span>`:''}${flip?' <span title="Flipped the signs of the zeros">🔁</span>':''}</span>`;
+
+const need=x=>4*x*x+22*x, tot=x=>(7+2*x)*(4+2*x), XS=(-11+Math.sqrt(161))/4;
+const fmt=(n,d=2)=>{const p=Math.pow(10,d),r=Math.round(n*p)/p;return (Object.is(r,-0)?0:r).toLocaleString('en-US',{maximumFractionDigits:d});};
+const okN=(R,k,v)=>R.filter(s=>Qq(s,k)===v).length;
+const S1=s=>W(s).s1||{}, S3=s=>W(s).s3||{}, Ee=(s,k)=>((W(s).e||{})[k])||{};
+const exCell=(s,ks)=>{ const es=ks.map(k=>Ee(s,k)); const ok=es.every(e=>e.ok), n=es.reduce((a,e)=>a+(e.n||0),0), any=es.some(e=>e.ok||e.n||e.v);
+  if(!any) return '<span class="dim">—</span>'; return `<span class="pc ${ok?'ok':'no'}">${ok?'✓':'…'}${n?` <span class="tries">(${n} wrong)</span>`:''}</span>`; };
+const chCell=(s,k,good)=>{ const v=Qq(s,k); if(!v) return '<span class="dim">—</span>'; const n=Qq(s,k+'N')||1; return `<span class="pc ${v===good?'ok':'no'}">${v===good?'✓':'✗'}${n>1?` <span class="tries">(${n} picks)</span>`:''}</span>`; };
+const vword=x=>{const d=need(x)-10;return Math.abs(d)<0.005?'looks perfect':d<0?'left over':'not enough';};
+function dotPlotT(vals,showExact){
+  if(!vals.length) return '<div class="empty">No guesses yet.</div>';
+  let lo=Math.min(0.3,...vals), hi=Math.max(0.55,...vals); lo=Math.floor(lo*20)/20; hi=Math.ceil(hi*20)/20; if(hi-lo>1.2){lo=Math.max(0,lo);hi=Math.min(1.5,hi);}
+  const Wd=720,H=170,x0=24,x1=Wd-24,yb=124, X=v=>x0+(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*(x1-x0), step=(hi-lo)>0.6?0.1:0.05;
+  let t=''; for(let v=lo;v<=hi+1e-9;v+=step) t+=`<line x1="${X(v)}" x2="${X(v)}" y1="${yb}" y2="${yb+6}" stroke="#5B6678"/><text x="${X(v)}" y="${yb+22}" text-anchor="middle" font-size="12" fill="#5B6678">${fmt(v)}</text>`;
+  const bins={}; let d=''; vals.slice().sort((a,b)=>a-b).forEach(v=>{const b=Math.round(X(v)/9); bins[b]=(bins[b]||0)+1; d+=`<circle cx="${X(v)}" cy="${yb-8-(bins[b]-1)*13}" r="6" fill="#4B9CD3" stroke="#fff" stroke-width="1.5"/>`;});
+  const ex=showExact?`<line x1="${X(XS)}" x2="${X(XS)}" y1="10" y2="${yb}" stroke="#1E9E5A" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${X(XS)}" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#1E9E5A">exact ≈ 0.4221</text>`:'';
+  return `<svg viewBox="0 0 ${Wd} ${H}" style="width:100%;height:auto;display:block"><line x1="${x0}" x2="${x1}" y1="${yb}" y2="${yb}" stroke="#5B6678" stroke-width="1.5"/>${t}${ex}${d}</svg>`;
+}
+/* Stage 1 */
+function v1(){
+  const R=real(); if(!R.length) return V(none());
+  const rev=!!(ST.s1&&ST.s1.revealed), sub=R.filter(s=>S1(s).guess!=null);
+  const rows=R.map(s=>({s,g:S1(s).guess,n:(S1(s).tries||[]).length})).sort((a,b)=>rev?((a.g==null)-(b.g==null)||Math.abs((a.g??9)-XS)-Math.abs((b.g??9)-XS)):(a.s.joined||0)-(b.s.joined||0));
+  const best=rev&&sub.length?Math.min(...sub.map(s=>Math.abs(S1(s).guess-XS))):null;
+  V(`<div class="pills">${pill('Logged 3+ cuts',R.filter(s=>(S1(s).tries||[]).length>=3).length,R)}${pill('Too thick → not enough',okN(R,'q1thick','short'),R)}${pill('Submitted a guess',sub.length,R)}</div>
+  <div class="grid2 wl"><div class="card"><h2>Best guesses</h2>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+      ${!rev?`<button class="btn primary big" id="rev" ${sub.length?'':'disabled'}>🎉 Reveal who was closest</button><span class="note" style="margin:0">Guesses stay hidden until you reveal. Revealing also shares the class's guesses (no names) for Stage 3.</span>`
+        :`<button class="btn" id="rev2">↻ Update with new guesses</button><button class="btn" id="unrev">Hide results</button>`}</div>
+    <div style="overflow:auto"><table class="tbl"><thead><tr><th>${rev?'#':''}</th><th>Student</th><th class="c">Cuts logged</th><th class="c">Best guess (in)</th><th class="c">${rev?'Off by':''}</th></tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr${rev&&r.g!=null&&Math.abs(r.g-XS)===best?' style="background:#FFF4EC"':''}><td>${rev&&r.g!=null?i+1:''}</td><td>${nameOf(r.s)}</td><td class="c">${r.n||'<span class="dim">0</span>'}</td>
+      <td class="c">${r.g==null?'<span class="dim">—</span>':rev?`<b>${fmt(r.g,4)}</b>`:'<span class="ok">submitted ✓</span>'}</td>
+      <td class="c">${rev&&r.g!=null?`${fmt(Math.abs(r.g-XS),4)}${Math.abs(r.g-XS)===best?' 🏆':''}`:''}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">${rev?'The exact thickness is x = (−11 + √161)/4 ≈ 0.42214 in. Keep that to yourself for now: students discover it in Stage 3.':'Discussion: "How did you decide how thick to make it? How did you know when a thickness was too big or too small? Is it possible to get it exactly?"'}</p></div>
+  <div class="stack">${rev?`<div class="card"><h2>Class guesses</h2>${dotPlotT(sub.map(s=>S1(s).guess),false)}</div>`:''}
+  ${tally('Too thick means…',R,s=>Qq(s,'q1thick'),[{id:'short',label:'not enough material'},{id:'left',label:'leftover material'},{id:'same',label:'nothing changes'}],'short')}
+  <div class="card"><h2>Latest cuts</h2>${R.filter(s=>(S1(s).tries||[]).length).map(s=>{const t=S1(s).tries; return `<div class="wl"><b>${nameOf(s)}:</b> ${t.slice(-6).map(x=>`${fmt(x.x,4)} <span class="tries">(${vword(x.x)})</span>`).join(', ')}</div>`;}).join('')||'<div class="empty">No cuts logged yet.</div>'}</div></div></div>`);
+  const share=()=>DB.update(`${base()}/state/s1`,{revealed:true,guesses:real().map(s=>S1(s).guess).filter(g=>g!=null&&isFinite(g))});
+  const r=$('#rev'); if(r) r.onclick=share; const r2=$('#rev2'); if(r2) r2.onclick=share;
+  const u=$('#unrev'); if(u) u.onclick=()=>DB.update(`${base()}/state/s1`,{revealed:false});
+}
+/* Stage 2 */
+function v2(){
+  const R=real(); if(!R.length) return V(none());
+  const fl=(s,f)=>['len','wid','eq1','cor','top','sid','fr'].some(k=>(Ee(s,k).fl||{})[f]);
+  V(`<div class="pills">${pill('Total 38',R.filter(s=>Qq(s,'totOk')).length,R)}${pill('7 + 2x, 4 + 2x',R.filter(s=>Ee(s,'len').ok&&Ee(s,'wid').ok).length,R)}${pill('Equation #1',R.filter(s=>Ee(s,'eq1').ok).length,R)}${pill('4x² + 22x',R.filter(s=>Ee(s,'fr').ok).length,R)}${pill('Han',okN(R,'han','corners'),R)}</div>
+  <div class="card"><h2>Writing the equations</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th><th class="c">Total area</th><th class="c">Outer L &amp; W</th><th class="c">(7+2x)(4+2x)=38</th><th class="c">Pieces</th><th class="c">Frame area</th><th class="c">Which eq.</th><th class="c">Same eq.?</th><th class="c">Han</th><th>Watch for</th></tr></thead><tbody>
+  ${R.map(s=>`<tr><td>${nameOf(s)}</td><td class="c">${triesCell(Qq(s,'totOk'),Qq(s,'totTries')||0)}</td><td class="c">${exCell(s,['len','wid'])}</td><td class="c">${exCell(s,['eq1'])}</td><td class="c">${exCell(s,['cor','top','sid'])}</td><td class="c">${exCell(s,['fr'])}</td>
+    <td class="c">${chCell(s,'q2eq','both')}</td><td class="c">${chCell(s,'q2same','yes')}</td><td class="c">${chCell(s,'han','corners')}</td>
+    <td>${[fl(s,'oneX')?'<span class="half">only one x</span>':'',fl(s,'perim')?'<span class="half">perimeter</span>':'',fl(s,'xx')?'<span class="half">x + x vs x·x</span>':'',fl(s,'noCorner')||fl(s,'corners')?'<span class="half">corners</span>':''].join(' ')}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Watch for: <span class="half">only one x</span> wrote 7 + x (frame on one end only) · <span class="half">perimeter</span> added sides instead of multiplying · <span class="half">x + x vs x·x</span> mixed up adding lengths and multiplying for area · <span class="half">corners</span> left out (or miscounted) the x² corners, like Han.</p></div>
+  <div style="height:14px"></div>
+  <div class="grid2">${tally('Which equation describes the problem?',R,s=>Qq(s,'q2eq'),[{id:'both',label:'Both'},{id:'a',label:'4x² + 22x = 10 only'},{id:'b',label:'4x² + 22x + 28 = 38 only'}],'both')}
+  ${tally('Are the two equations the same?',R,s=>Qq(s,'q2same'),[{id:'yes',label:'Yes: expand to check'},{id:'no',label:'No: different solutions'},{id:'no38',label:'No: different frames'}],'yes')}
+  ${tally('Han\'s 9 strips',R,s=>Qq(s,'han'),[{id:'corners',label:'Disagree: corners'},{id:'agree',label:'Agree: 22.5 > 22'},{id:'nine',label:'Disagree: too many'}],'corners','Students who agree with Han are a great share: "Where do the strips go at the corners?"')}</div>`);
+}
+/* Stage 3 */
+function v3(){
+  const R=real(); if(!R.length) return V(none());
+  const bestRow=s=>{const r=S3(s).rows||[]; return r.length?r.reduce((a,b)=>Math.abs(tot(b)-38)<Math.abs(tot(a)-38)?b:a):null;};
+  V(`<div class="pills">${pill('Solution = thickness',okN(R,'q3mean','thick'),R)}${pill('Tested guess',R.filter(s=>Qq(s,'g3Ok')).length,R)}${pill('Within 0.01 of 38',R.filter(s=>Qq(s,'hunt')).length,R)}${pill('Only positive makes sense',okN(R,'q3neg','pos'),R)}${pill('Zoomed all the way',R.filter(s=>(S3(s).zoom||0)>=6).length,R)}</div>
+  <div class="grid2 wl"><div class="card"><h2>Hunting for 38</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th><th class="c">Guess</th><th class="c">Tested it</th><th class="c">Tries</th><th class="c">Closest x</th><th class="c">Its area</th></tr></thead><tbody>
+  ${R.map(s=>{const b=bestRow(s), g=S1(s).guess; return `<tr><td>${nameOf(s)}</td><td class="c">${g==null?'<span class="dim">—</span>':fmt(g,4)}</td><td class="c">${triesCell(Qq(s,'g3Ok'),Qq(s,'g3Tries')||0)}</td><td class="c">${(S3(s).rows||[]).length||'<span class="dim">0</span>'}</td>
+    <td class="c">${b==null?'<span class="dim">—</span>':`<b>${fmt(b,6)}</b>`}</td><td class="c">${b==null?'':`<span class="${Math.abs(tot(b)-38)<0.01?'ok':''}">${fmt(tot(b),6)}</span>`}</td></tr>`;}).join('')}</tbody></table></div>
+    <p class="note">Discussion: "Did anyone get exactly 38? How many decimal places would you need?" The exact answer is (−11 + √161)/4 = 0.42214438…, so no one can.</p></div>
+  <div class="stack"><div class="card"><h2>Guesses vs. the exact answer</h2>${dotPlotT(R.map(s=>S1(s).guess).filter(g=>g!=null),true)}</div>
+  ${tally('A solution to (7 + 2x)(4 + 2x) = 38 means…',R,s=>Qq(s,'q3mean'),[{id:'thick',label:'the thickness (all 10 in² used)'},{id:'area',label:'the framed area'},{id:'mat',label:'the material we have'}],'thick')}
+  ${tally('x ≈ 0.42 or x ≈ −5.92?',R,s=>Qq(s,'q3neg'),[{id:'pos',label:'only 0.42'},{id:'both',label:'both'},{id:'neg',label:'only −5.92'}],'pos')}</div></div>`);
+}
+/* Stage 4 */
+function v4(){
+  const R=real(); if(!R.length) return V(none());
+  V(`<div class="pills">${pill('Big − small',okN(R,'d1','sub'),R)}${pill('= 50 meaning',okN(R,'d2','f50'),R)}${pill('22 in²',R.filter(s=>Qq(s,'d2bOk')).length,R)}${pill('Why quadratic',okN(R,'d3','sq'),R)}${pill('Cool-down done',R.filter(s=>Qq(s,'c1Ok')&&Qq(s,'c2')==='ok').length,R)}</div>
+  <div class="grid2"><div class="card"><h2>Cool-down</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th><th class="c">8 by 10</th><th class="c">Meaning of 100</th><th class="c">Debrief</th></tr></thead><tbody>
+  ${R.map(s=>`<tr><td>${nameOf(s)}</td><td class="c">${triesCell(Qq(s,'c1Ok'),Qq(s,'c1Tries')||0)}</td><td class="c">${chCell(s,'c2','ok')}</td><td class="c">${['d1','d2','d3'].map(k=>chCell(s,k,{d1:'sub',d2:'f50',d3:'sq'}[k])).join(' ')}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Common cool-down mix-up: thinking 100 is the frame material (it's the whole framed area; the frame alone would be 20 in²).</p></div>
+  <div class="stack">${tally('Solution to 100 = (8 + 2x)(10 + 2x) means…',R,s=>Qq(s,'c2'),[{id:'ok',label:'thickness for 100 in² total'},{id:'mat',label:'thickness for 100 in² of material'},{id:'x100',label:'frame is 100 in thick'}],'ok')}
+  ${tally('(2x + 7)(2x + 4) = 50 means…',R,s=>Qq(s,'d2'),[{id:'f50',label:'50 in² framed picture'},{id:'m50',label:'50 in² of material'},{id:'p50',label:'picture is 50 in²'}],'f50')}
+  ${tally('Why "quadratic"?',R,s=>Qq(s,'d3'),[{id:'sq',label:'gives an x² term'},{id:'four',label:'four sides'},{id:'two',label:'two parentheses'}],'sq')}</div></div>`);
+}
+/* Roster */
+function v5(){
+  const R=roster(); if(!R.length) return V(none());
+  const ago=t=>{if(!t)return '—';const s=Math.round((DB.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':'over an hour ago';};
+  V(`<div class="card"><h2>Roster</h2><table class="tbl"><thead><tr><th>Student</th><th class="c">On stage</th><th>Last active</th><th></th></tr></thead><tbody>
+    ${R.map(s=>`<tr><td><span class="online ${online(s)?'y':''}"></span>${nameOf(s)}</td><td class="c">${s.stage||1}</td><td>${ago(s.seen)}</td><td style="text-align:right"><button class="btn danger" data-kick="${s.sid}">Remove</button></td></tr>`).join('')}
+  </tbody></table><p class="note">Remove a duplicate or misspelled name. That student goes back to the join screen. A student who rejoins with the same name gets their work back.</p></div>`);
+  $$('[data-kick]').forEach(b=>b.onclick=async()=>{ if(!confirm('Remove this student and their work from the session?')) return; await DB.set(`${base()}/kicked/${b.dataset.kick}`,true); await DB.remove(`${base()}/students/${b.dataset.kick}`); });
+}
+landing();
+})();
+</script>
+</body>
+</html>

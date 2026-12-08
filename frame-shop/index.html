@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1: The Frame Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#4B9CD3; --blue-d:#2F7AB0; --navy:#13294B; --orange:#F56600; --orange-l:#FFE3CF;
+  --bg:#F4F8FC; --card:#fff; --ink:#1B2433; --muted:#5B6678; --line:#DCE5EF; --good:#1E9E5A; --bad:#D64545;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff}
+.hwrap{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--orange);display:grid;place-items:center;font-size:24px}
+.brand h1{margin:0;font-size:1.35rem}.brand p{margin:0;font-size:.85rem;color:#BFD8EE}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.reset{background:transparent;border:1px solid #4A6488;color:#DCE8F5;border-radius:10px;padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none}
+.reset:hover{background:#1F3A63}
+nav#steps{max-width:1180px;margin:0 auto;padding:0 20px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:0;background:#1F3A63;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.step .num{width:30px;height:30px;border-radius:50%;background:#2E4E7D;display:grid;place-items:center;font-weight:700;flex:none;font-size:.9rem}
+.step b{font-size:.9rem;display:block}.step small{display:block;color:#A9C3DD;font-size:.72rem}
+.step.cur{background:var(--blue)} .step.cur .num{background:#fff;color:var(--blue-d)} .step.cur small{color:#EAF4FC}
+.step.done .num{background:var(--good)}
+.step.locked{opacity:.5;cursor:not-allowed}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:0 16px 24px}
+.intro{margin-bottom:16px}
+.tag{display:inline-block;background:var(--orange-l);color:#B44A00;font-weight:700;font-size:.75rem;padding:4px 10px;border-radius:99px;letter-spacing:.04em;text-transform:uppercase}
+.intro h2{margin:8px 0 6px;font-size:1.6rem;color:var(--navy)}
+.intro p{margin:0;max-width:860px;line-height:1.55;color:#33405A}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.split.nar{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+@media(max-width:860px){.split,.split.nar{grid-template-columns:1fr} nav#steps{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(19,41,75,.06),0 6px 24px rgba(19,41,75,.06);border:1px solid var(--line)}
+.sticky{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:860px){.sticky{position:static}}
+.panel{display:flex;flex-direction:column;gap:14px}
+.panel p{margin:0;line-height:1.5;font-size:.95rem}
+.ph{margin:0;color:var(--navy);font-size:1.1rem}
+.small{font-size:.86rem;color:var(--muted)}
+
+/* scene */
+.scene{width:100%;height:min(600px,70vh);display:block}
+.sky{fill:url(#skyg)}
+.bld{fill:#5B6B82}.bldTop{fill:#46556B}.win{fill:#BFD8EE;opacity:.75}
+.ground{fill:#7FB069}.groundLine{stroke:#4E7A3E;stroke-width:2}
+.rock{fill:#6B5B4B;stroke:#3E342A;stroke-width:2}
+.ghost{fill:#6B5B4B;opacity:.35}
+.snapLab{fill:var(--navy);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.ruler{stroke:#33405A;stroke-width:1.5}.rtk{fill:#33405A}
+.brk{fill:none;stroke-width:3}
+.brk.f{stroke:var(--orange)}.brk.h{stroke:var(--blue-d)}
+.brkLab{font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.thud{fill:#C9A877;opacity:.8}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.readout{font-weight:700;color:var(--navy);font-size:1.05rem;margin-left:auto}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+
+.btn{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px 16px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--blue)}
+.btn.big{padding:14px 18px;font-size:1rem;width:100%}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--blue-d)}
+.btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{flex:1;min-width:140px;font:inherit;font-weight:600;font-size:.92rem;border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:center}
+.choice:hover:not(:disabled){border-color:var(--blue)}
+.choice.ok{border-color:var(--good);background:#EAF8F0}.choice.no{border-color:var(--bad);background:#FDEEEE}
+.choice:disabled{cursor:default}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.95rem}
+.tbl th{background:#EEF5FB;color:var(--navy);font-weight:600;padding:7px 8px;text-align:center;border:1px solid var(--line)}
+.tbl td{padding:6px 8px;text-align:center;border:1px solid var(--line)}
+.tbl td.hl{color:var(--orange);font-weight:700}
+.tbl td.bl{color:var(--blue-d);font-weight:700}
+.tbl tr.new td{animation:flash 1s}
+@keyframes flash{from{background:#FFF1E6}to{background:transparent}}
+.tbl input{width:100%;max-width:90px;font:inherit;padding:5px;border:2px solid var(--line);border-radius:8px;text-align:center}
+.tbl .dim{color:#B5BFCC}
+
+.qstep{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.qstep.fresh{animation:pop .35s}
+.qstep.doneStep{background:#F7FBF8;border-color:#CDE9D7}
+.qstep h4 .eq{text-transform:none;letter-spacing:0;font-size:1.1rem;color:var(--navy)}
+.qstep h4{margin:0 0 6px;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;justify-content:space-between}
+.qstep h4 .ck{color:var(--good)}
+.qstep p{margin:4px 0}
+@keyframes pop{0%{transform:scale(.95);opacity:0}100%{transform:none;opacity:1}}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.num{width:100px;font:inherit;font-size:1.05rem;padding:7px 9px;border:2px solid var(--line);border-radius:10px;text-align:center}
+input.ok{border-color:var(--good)!important;background:#EAF8F0} input.no{border-color:var(--bad)!important;background:#FDEEEE}
+.fb{font-size:.88rem;font-weight:600;line-height:1.45;margin-top:6px}.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}.fb.tip{color:#7A3A0B}
+.exrow{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.exrow .lhs{font-family:"Cambria Math",Cambria,serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
+.ex{flex:1;min-width:150px;font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:1.2rem;padding:8px 10px;border:2px solid var(--line);border-radius:10px}
+.ex:focus,.num:focus{outline:none;border-color:var(--blue)}
+.keys{display:flex;gap:6px;flex-wrap:wrap}
+.key{font:inherit;font-family:"Cambria Math",Cambria,serif;font-size:1.05rem;min-width:40px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:#F8FBFE;cursor:pointer;color:var(--navy)}
+.preview{font-size:.85rem;color:var(--muted);min-height:1.2em}
+.reveal{background:#FFF4EC;border-left:4px solid var(--orange);padding:10px 12px;border-radius:8px;font-size:.93rem;line-height:1.5}
+.fact{background:#EEF5FB;border-left:4px solid var(--blue);padding:10px 12px;border-radius:8px;font-size:.9rem;line-height:1.5}
+.eq{font-family:"Cambria Math",Cambria,"Times New Roman",serif}
+.celebrate{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;border-radius:14px;padding:16px;animation:pop .4s;line-height:1.5}
+.celebrate b{color:#FFD2B0}
+.waitbox{background:#EEF5FB;border:1px dashed #A9CBE8;border-radius:12px;padding:12px;text-align:center;color:var(--navy);font-weight:600;font-size:.92rem}
+
+/* graph */
+svg.graph{width:100%;height:auto;display:block}
+.gl{stroke:#EDF1F6;stroke-width:1}.axis{stroke:#5B6678;stroke-width:1.5}
+.tk{font-size:12px;fill:var(--muted)}.axt{font-size:13px;font-weight:600;fill:var(--navy)}
+.cv{fill:none;stroke-width:3.5;stroke-linecap:round}
+.cv.o{stroke:var(--orange)}.cv.b{stroke:var(--blue-d)}.cv.g{stroke:#8E5BC7}.cv.r{stroke:var(--bad);stroke-dasharray:8 6}
+.pt{stroke:#fff;stroke-width:2}.pt.o{fill:var(--orange)}.pt.b{fill:var(--blue-d)}.pt.g{fill:#8E5BC7}.pt.x{fill:var(--bad)}
+.refl{stroke:#7FB069;stroke-width:2;stroke-dasharray:6 5}.reft{font-size:12px;fill:#4E7A3E;font-weight:700}
+.glab{font-size:13px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.gnote{font-size:.85rem;color:var(--muted);margin-top:8px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.lg{display:inline-flex;align-items:center;gap:6px}.lg i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.slider{width:100%;accent-color:var(--orange)}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.race>div{border-radius:12px;padding:10px 12px;font-size:.9rem}
+.race .q{background:#FFF1E6}.race .e{background:#F3ECFB}
+.race b{display:block;font-size:1.3rem;color:var(--navy)}
+.lead{font-size:.75rem;font-weight:700;color:var(--good);text-transform:uppercase;letter-spacing:.04em}
+.who{background:#1F3A63;border-radius:10px;padding:7px 12px;font-size:.85rem;color:#DCE8F5}.who b{color:#fff}
+.join{max-width:460px;margin:24px auto;display:flex;flex-direction:column;gap:14px}
+.join h2{margin:0;color:var(--navy);font-size:1.5rem}
+.join label{font-weight:600;font-size:.9rem;color:var(--navy);display:block;margin-bottom:6px}
+.txt{width:100%;font:inherit;font-size:1.1rem;padding:12px 14px;border:2px solid var(--line);border-radius:12px}
+.txt:focus{outline:none;border-color:var(--blue)}
+.code-in{text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:1.6rem;text-align:center}
+.err{color:var(--bad);font-weight:600;font-size:.9rem;min-height:1.2em;margin:0}
+.linkbtn{background:none;border:0;color:var(--blue-d);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.muted{color:var(--muted);font-size:.9rem;text-align:center;margin:0}
+.banner{background:#FFF4EC;border:1px solid #FFD2B0;border-radius:12px;padding:10px 12px;font-size:.88rem;color:#7A3A0B}
+.freeze{position:fixed;inset:0;background:rgba(19,41,75,.94);color:#fff;display:grid;place-items:center;text-align:center;z-index:50;padding:20px}
+.freeze div{font-size:2.2rem;font-weight:800}.freeze small{display:block;font-size:1rem;font-weight:400;color:#BFD8EE;margin-top:8px}
+.desmos{background:#fff;color:var(--navy);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.desmos:hover{background:#EAF3FB}
+.t2{margin-top:10px;overflow-x:auto}.t2 .tbl{font-size:.9rem}.t2 .tbl td,.t2 .tbl th{padding:5px 6px;white-space:nowrap}
+.t2 .tbl th{text-align:left;font-size:.8rem}.t2 td.past{color:var(--bad)!important;background:#FDEEEE}.t2 td.tall{background:#EEF5FB}
+.t2 .tnote{font-size:.78rem;color:var(--muted);margin-top:4px}
+footer a{color:var(--muted)}
+.wb{background:#FFF8E6;border:2px dashed #E8B84A;border-radius:12px;padding:8px 12px;font-size:.92rem;line-height:1.45;color:#5C4300;margin:6px 0 8px}
+/* Floating Desmos window */
+#calc{position:fixed;right:20px;bottom:20px;width:min(560px,calc(100vw - 32px));height:min(600px,calc(100vh - 110px));min-width:300px;min-height:300px;background:#fff;border:2px solid var(--navy);border-radius:14px;box-shadow:0 18px 50px rgba(15,40,60,.28);z-index:60;display:none;flex-direction:column;overflow:hidden;resize:both}
+#calc.open{display:flex}
+#calc .cbar{background:var(--navy);color:#fff;padding:6px 8px 6px 14px;display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none}
+#calc .cbar b{flex:1;font-size:.95rem}
+#calc .cbar a,#calc .cbar button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:7px;padding:3px 9px;font-size:.85rem;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+#calc .cbar button.close{font-size:1.1rem;line-height:1;padding:2px 9px}
+#calc iframe{flex:1;border:0;width:100%;display:block}
+#calc.dragging iframe{pointer-events:none}
+#calc .grip{position:absolute;right:2px;bottom:0;font-size:12px;color:#8FA6B8;pointer-events:none}
+@media (max-width:560px){#calc{left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;height:62vh!important;resize:none}}
+[hidden]{display:none!important}
+.bigeq{font-family:"Cambria Math",Cambria,serif;font-size:1.8rem;font-weight:700;color:var(--navy);text-align:center;background:#F4F8FC;border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:8px 0 6px}
+.exbox{background:#EEF6FD;border:1px solid #BFDDF4;border-radius:10px;padding:8px 12px;font-size:.92rem;margin:6px 0 4px;line-height:1.5}
+.exbox .howeq{font-size:1.15rem}
+/* frame shop */
+.scene2{width:100%;height:auto;display:block;max-height:52vh}
+.pic{stroke:#13294B;stroke-width:.04}
+.wood{fill:#C08A55;stroke:#7A4E24;stroke-width:.035}
+.wood.short{fill:#E58B8B;stroke:#B03A3A}
+.pcC{fill:#F7A35C;stroke:#B44A00;stroke-width:.035}.pcT{fill:#8EC1E6;stroke:#2F7AB0;stroke-width:.035}.pcS{fill:#9ED6B0;stroke:#1E9E5A;stroke-width:.035}
+.pcl{font-size:.42px;font-weight:700;fill:#13294B;text-anchor:middle;dominant-baseline:middle;font-family:"Cambria Math",Cambria,serif}
+.dl{font-size:.46px;font-weight:700;fill:#13294B;text-anchor:middle;font-family:Lexend,system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:.12px}
+.dl.x{fill:#B44A00;font-family:"Cambria Math",Cambria,serif;font-style:italic}
+.dline{stroke:#13294B;stroke-width:.03}
+.matbox{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;margin-top:12px;background:#F7FAFD;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.matbox svg{width:150px;height:auto;display:block}
+.sheet{fill:#fff;stroke:#13294B;stroke-width:.04}
+.need{fill:#C08A55}.left{fill:url(#hatch)}.miss{fill:#FDEEEE;stroke:#D64545;stroke-width:.05;stroke-dasharray:.15 .1}
+.mlab{font-size:.34px;font-weight:700;text-anchor:middle;font-family:Lexend,system-ui,sans-serif}
+.verdict{font-weight:700;font-size:1rem;line-height:1.4;color:var(--navy)}
+.verdict.short{color:var(--bad)}.verdict.left{color:#7A5600}.verdict.perf{color:var(--good)}
+.vsmall{font-size:.82rem;color:var(--muted);margin-top:4px}
+.thick{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:12px}
+.thick b{color:var(--navy)}
+.thick input[type=range]{width:100%;accent-color:var(--orange);height:28px}
+.trytbl td.v{text-align:left}
+.dotplot{width:100%;height:auto;display:block}
+.zoomt td{font-variant-numeric:tabular-nums}
+.zoomt td.lo{color:#7A5600}.zoomt td.hi{color:var(--bad)}
+.eqline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eqline .ex{min-width:180px}
+.eqline .rhs{font-family:"Cambria Math",Cambria,serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
+.pclegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:.85rem;margin-top:6px}
+.pclegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.big38{font-size:1.15rem;font-weight:700;color:var(--navy)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand"><div class="logo">🖼️</div><div><h1>Lesson 1: The Frame Shop</h1><p>Finding unknown inputs</p></div></div>
+    <div class="hbtns"><button class="desmos" id="desmosBtn" title="Show or hide the NC Desmos graphing calculator">🧮 Desmos calculator</button><span class="hbtns" id="hbtns"></span></div>
+  </div>
+  <nav id="steps"></nav>
+</header>
+<main id="stage"></main>
+<footer>Honors Math 1 · Unit 8 Lesson 1 · Finding Unknown Inputs · <a href="teacher.html">Teacher dashboard</a></footer>
+<div id="calc" role="dialog" aria-label="Desmos graphing calculator">
+  <div class="cbar" id="calcbar">
+    <b>🧮 Desmos · NC test version</b>
+    <a href="https://www.desmos.com/testing/northcarolina/graphing" target="_blank" rel="noopener" title="Open in a new tab">↗ New tab</a>
+    <button class="close" id="calcclose" title="Hide (your graph stays)">×</button>
+  </div>
+  <span class="grip">◢</span>
+</div>
+<div class="freeze" id="freeze" hidden><div>👀 Eyes up front!<small>Your teacher paused the screens.</small></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDkuZVoCbhVotMLGi_iI8wGYCrRKie8ex8",
+  authDomain: "exponentproperties-7198b.firebaseapp.com",
+  databaseURL: "https://exponentproperties-7198b-default-rtdb.firebaseio.com",
+  projectId: "exponentproperties-7198b",
+  appId: "1:189445254765:web:3e6f1c783f9b6fdfa85964"
+};
+const DB = (() => {
+  const live = !!FIREBASE_CONFIG.databaseURL && typeof firebase !== 'undefined';
+  if (live) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const fdb = firebase.database();
+    let offset = 0;
+    fdb.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+    return {
+      mode: 'live', ts: () => firebase.database.ServerValue.TIMESTAMP, now: () => Date.now() + offset,
+      set: (p, v) => fdb.ref(p).set(v), update: (p, v) => fdb.ref(p).update(v), remove: p => fdb.ref(p).remove(),
+      once: p => fdb.ref(p).once('value').then(s => s.val()),
+      on: (p, cb) => { const r = fdb.ref(p); const h = r.on('value', s => cb(s.val())); return () => r.off('value', h); }
+    };
+  }
+  const KEY = 'frame:tree', subs = [];
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const get = (t, p) => { const v = p.split('/').reduce((o, k) => (o == null ? null : o[k]), t); return v === undefined ? null : v; };
+  const clone = v => (v == null ? null : JSON.parse(JSON.stringify(v)));
+  const notify = () => { const t = read(); subs.slice().forEach(s => s.cb(clone(get(t, s.p)))); };
+  window.addEventListener('storage', e => { if (e.key === KEY) notify(); });
+  function write(p, v) {
+    const t = read(), ks = p.split('/'); let o = t;
+    ks.slice(0, -1).forEach(k => { if (typeof o[k] !== 'object' || o[k] === null) o[k] = {}; o = o[k]; });
+    if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v;
+    localStorage.setItem(KEY, JSON.stringify(t)); notify();
+  }
+  return {
+    mode: 'local', ts: () => Date.now(), now: () => Date.now(),
+    set: (p, v) => { write(p, clone(v)); return Promise.resolve(); },
+    update: (p, v) => { Object.keys(v).forEach(k => write(p + '/' + k, clone(v[k]))); return Promise.resolve(); },
+    remove: p => { write(p, null); return Promise.resolve(); },
+    once: p => Promise.resolve(clone(get(read(), p))),
+    on: (p, cb) => { const s = { p, cb }; subs.push(s); setTimeout(() => { if (subs.includes(s)) cb(clone(get(read(), p))); }, 0); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; }
+  };
+})();
+</script>
+<script>
+(function(){
+const KEY='frameShop.v1', APP='frame-shop';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>{const p=Math.pow(10,d),r=Math.round(n*p)/p;return (Object.is(r,-0)?0:r).toLocaleString('en-US',{maximumFractionDigits:d});};
+const fm=(n,d=2)=>fmt(n,d).replace('-','−');
+const num=v=>parseFloat(String(v).replace(/[−–—]/g,'-').replace(/[,\s]/g,''));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const close=(a,b,tol=1e-6)=>isFinite(a)&&Math.abs(a-b)<=tol;
+
+/* the math of the frame */
+const need=x=>4*x*x+22*x;               // framing material needed (in²)
+const tot=x=>(7+2*x)*(4+2*x);           // area of the framed picture (in²)
+const XS=(-11+Math.sqrt(161))/4;        // 0.42214…
+const XN=(-11-Math.sqrt(161))/4;        // −5.92…
+const XMIN=0.05, XMAX=0.8;
+
+function defaults(){return{unlocked:1,stage:1,q:{},e:{},s1:{x:0.25,tries:[],guess:null},s3:{rows:[],zoom:0}};}
+function merge(d){ const b=defaults(); if(!d||!d.q) return b;
+  return {...b,...d,q:d.q||{},e:d.e||{},s1:{...b.s1,...(d.s1||{}),tries:(d.s1&&d.s1.tries)||[]},s3:{...b.s3,...(d.s3||{}),rows:(d.s3&&d.s3.rows)||[]}}; }
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
+const params=new URLSearchParams(location.search), teacherAll=params.has('teacher');
+let state=defaults();
+let LIVE=null, CLS={stage:1,freeze:false,s1:null}, unsubs=[], firstState=true, heartbeat=null, syncT=null;
+const base=()=>`sessions/${LIVE.code}`;
+const maxStage=()=>LIVE?clamp(CLS.stage||1,1,4):state.unlocked;
+function persist(){
+  if(LIVE){ clearTimeout(syncT); syncT=setTimeout(pushMe,350); LS.set('frame:live:work:'+LIVE.code,state); }
+  else LS.set(KEY,state);
+}
+const dbSafe=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).map(([a,b])=>[(a===''?'_c':a).replace(/[.#$\/\[\]]/g,'_'),b])):v;
+function pushMe(){ if(!LIVE) return; try{ DB.update(`${base()}/students/${LIVE.sid}`,{name:LIVE.name,demo:!!LIVE.demo,stage:state.stage,seen:DB.ts(),work:JSON.parse(JSON.stringify(state,dbSafe))}).catch(e=>console.warn('save failed',e)); }catch(e){ console.warn('save failed',e); } }
+function cleanup(){ unsubs.forEach(u=>u()); unsubs=[]; if(heartbeat) clearInterval(heartbeat); heartbeat=null; }
+function renderHeader(){
+  $('#hbtns').innerHTML = LIVE
+    ? `<span class="who">👤 <b>${esc(LIVE.name)}</b> · Class ${esc(LIVE.code)}</span>${LIVE.demo?'':'<button class="reset" id="leave">Leave</button>'}`
+    : `<a class="reset" href="../">← All Unit 8 activities</a>${$('#steps').innerHTML?'<button class="reset" id="reset">↺ Start over</button>':''}`;
+  const lv=$('#leave'); if(lv) lv.onclick=()=>{ if(!confirm('Leave this class session? Your work is saved and you can rejoin with the same code and name.')) return; cleanup(); LS.del('frame:live'); LIVE=null; showJoin(); };
+  const rs=$('#reset'); if(rs) rs.onclick=()=>{ if(!confirm('Start over? This clears your answers on this device.')) return; state=defaults(); if(teacherAll) state.unlocked=4; persist(); render(); };
+}
+function showJoin(msg){
+  cleanup(); $('#steps').innerHTML=''; $('#freeze').hidden=true; renderHeader();
+  const saved=LS.get('frame:live')||{};
+  const qcode=(params.get('code')||saved.code||'').toUpperCase();
+  $('#stage').innerHTML=`<div class="join card">
+    <h2>Join your class</h2>
+    ${DB.mode==='local'?'<div class="banner"><b>Practice mode:</b> the live connection isn\'t available, so this only syncs between tabs of this browser.</div>':''}
+    <div><label for="code">Class code</label><input id="code" class="txt code-in" maxlength="4" autocomplete="off" value="${esc(qcode)}" placeholder="ABCD"></div>
+    <div><label for="name">Your first name and last initial</label><input id="name" class="txt" maxlength="24" autocomplete="off" value="${esc(saved.name||params.get('name')||'')}" placeholder="e.g. Jordan M."></div>
+    <button class="btn primary big" id="joinBtn">Join class</button>
+    <p class="err" id="err">${esc(msg||'')}</p>
+    <p class="muted">No code? <button class="linkbtn" id="solo">Work on my own</button></p></div>`;
+  const go=()=>joinLive($('#code').value.trim().toUpperCase(),$('#name').value.trim(),!!params.get('demo'));
+  $('#joinBtn').onclick=go; $$('.txt').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go();});
+  $('#solo').onclick=startSolo; (qcode?$('#name'):$('#code')).focus();
+}
+async function joinLive(code,name,demo){
+  const err=m=>{const e=$('#err');if(e)e.textContent=m;};
+  if(!/^[A-Z]{4}$/.test(code)) return err('Enter the 4-letter class code.');
+  if(!name) return err('Enter your name.');
+  err('Joining…');
+  try{
+    const st=await DB.once(`sessions/${code}/state`);
+    if(!st) return err('No class found with that code. Check with your teacher.');
+    if((await DB.once(`sessions/${code}/app`))!==APP) return err('That code is for a different activity.');
+    const studs=await DB.once(`sessions/${code}/students`)||{};
+    const saved=LS.get('frame:live');
+    let sid=(saved&&saved.code===code&&studs[saved.sid]&&(studs[saved.sid].name||'').toLowerCase()===name.toLowerCase())?saved.sid:null;
+    if(!sid) sid=Object.keys(studs).find(k=>(studs[k].name||'').trim().toLowerCase()===name.toLowerCase())||null;
+    let work=sid&&studs[sid]?studs[sid].work:null;
+    if(!sid) sid='s'+Math.random().toString(36).slice(2,10);
+    LIVE={code,sid,name,demo}; LS.set('frame:live',{code,sid,name,demo});
+    state=merge(work); firstState=true;
+    await DB.update(`sessions/${code}/students/${sid}`,{name,demo:!!demo,stage:state.stage,joined:DB.ts(),seen:DB.ts(),work:JSON.parse(JSON.stringify(state,dbSafe))});
+    startLive();
+  }catch(e){ err('Could not connect. Ask your teacher to check the setup.'); }
+}
+function startLive(){
+  cleanup();
+  unsubs.push(DB.on(`${base()}/state`,st=>{
+    if(!st){ LS.del('frame:live'); return showJoin('That class session has ended.'); }
+    const prev=CLS.stage, prevS1=JSON.stringify(CLS.s1||null);
+    CLS={stage:st.stage||1,freeze:!!st.freeze,s1:st.s1||null};
+    $('#freeze').hidden=!CLS.freeze||!!(LIVE&&LIVE.demo);
+    if(firstState){ firstState=false; state.stage=CLS.stage; persist(); render(); return; }
+    if(CLS.stage!==prev){ go(CLS.stage); return; }
+    if(JSON.stringify(CLS.s1||null)!==prevS1){ if(state.stage===1) upd1(); if(state.stage===3) upd3(); }
+  }));
+  unsubs.push(DB.on(`${base()}/kicked/${LIVE.sid}`,k=>{ if(k){ DB.remove(`${base()}/kicked/${LIVE.sid}`); LS.del('frame:live'); LIVE=null; showJoin('You were removed from the class. Rejoin with your correct name.'); } }));
+  heartbeat=setInterval(()=>{ if(LIVE) DB.update(`${base()}/students/${LIVE.sid}`,{seen:DB.ts(),stage:state.stage}).catch(()=>{}); },30000);
+}
+function startSolo(){
+  cleanup(); LIVE=null; LS.del('frame:live');
+  state=merge(LS.get(KEY)); if(teacherAll) state.unlocked=4;
+  if(state.stage>state.unlocked) state.stage=state.unlocked;
+  render();
+}
+// Floating Desmos window (same calculator students use on the NC state test). Closing only hides it, so the graph stays.
+const calcBox=document.getElementById('calc');
+function openCalc(){
+  if(!calcBox.querySelector('iframe')){ const f=document.createElement('iframe'); f.src='https://www.desmos.com/testing/northcarolina/graphing'; f.title='Desmos graphing calculator'; f.allow='clipboard-write'; calcBox.insertBefore(f,calcBox.querySelector('.grip')); }
+  calcBox.classList.toggle('open');
+}
+$('#desmosBtn').onclick=openCalc;
+document.getElementById('calcclose').onclick=()=>calcBox.classList.remove('open');
+(function(){ const bar=document.getElementById('calcbar'); let sx,sy,ox,oy;
+  bar.addEventListener('pointerdown',e=>{ if(e.target.closest('a,button')) return; const r=calcBox.getBoundingClientRect(); sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;
+    calcBox.style.left=ox+'px';calcBox.style.top=oy+'px';calcBox.style.right='auto';calcBox.style.bottom='auto';calcBox.classList.add('dragging');bar.setPointerCapture(e.pointerId); });
+  bar.addEventListener('pointermove',e=>{ if(!calcBox.classList.contains('dragging')) return;
+    calcBox.style.left=Math.min(Math.max(0,ox+e.clientX-sx),window.innerWidth-80)+'px'; calcBox.style.top=Math.min(Math.max(0,oy+e.clientY-sy),window.innerHeight-40)+'px'; });
+  const stop=()=>calcBox.classList.remove('dragging'); bar.addEventListener('pointerup',stop); bar.addEventListener('pointercancel',stop);
+})();
+
+/* ---------- navigation ---------- */
+const STAGES=[{n:1,t:'Frame it',s:'Activity 3'},{n:2,t:'Write the equation',s:'Activity 4 #1'},{n:3,t:'Is there a nice answer?',s:'Activity 4 #2'},{n:4,t:'Debrief + cool-down',s:'Wrap-up'}];
+function renderSteps(){
+  const mx=maxStage();
+  $('#steps').innerHTML=STAGES.map(p=>{const locked=p.n>mx,cur=p.n===state.stage,done=p.n<mx&&!cur;
+    return `<button class="step ${cur?'cur':''} ${locked?'locked':''} ${done?'done':''}" data-n="${p.n}" ${locked?'disabled':''}><span class="num">${locked?'🔒':(done?'✓':p.n)}</span><span><b>${p.t}</b><small>${p.s}</small></span></button>`;}).join('');
+  $$('#steps .step').forEach(b=>b.onclick=()=>go(+b.dataset.n));
+}
+function go(n){if(n>maxStage())return;state.stage=n;persist();render();window.scrollTo({top:0,behavior:'smooth'});}
+function unlock(n){if(LIVE)return;state.unlocked=Math.max(state.unlocked,n);persist();renderSteps();}
+function nextBtn(n,label,id){ if(n<=maxStage()) return `<button class="btn primary big" id="${id}">${label}</button>`; return `<div class="waitbox">⏳ Nice work! Your teacher will open Stage ${n} soon.</div>`; }
+function render(){renderSteps();renderHeader();[null,buildS1,buildS2,buildS3,buildS4][state.stage]();}
+
+/* ---------- shared UI helpers ---------- */
+const head=(n,title,ok)=>`<h4><span>${n?`${n} · `:''}${title}</span>${ok?'<span class="ck">✓ Done</span>':''}</h4>`;
+const fbSet=(id,cls,msg)=>{const e=$('#'+id);if(e){e.className='fb '+cls;e.innerHTML=msg;}};
+const mark=(el,ok)=>{el.classList.remove('ok','no');el.classList.add(ok?'ok':'no');};
+function shuffledIdx(n,key){
+  const str=(LIVE?LIVE.sid:'solo')+'|'+key; let h=2166136261;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+  const rnd=()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
+  const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a;
+}
+function choiceRow(name,opts,picked,correct){
+  opts=shuffledIdx(opts.length,name).map(i=>opts[i]);
+  return `<div class="choices">${opts.map(o=>`<button class="choice ${picked===o.id?(o.id===correct?'ok':'no'):''}" data-c="${name}" data-v="${o.id}" ${picked===correct?'disabled':''}>${o.label}</button>`).join('')}</div>`;
+}
+const fbChoice=(picked,correct,msgs)=>picked?`<div class="fb ${picked===correct?'ok':'no'}">${msgs[picked]||''}</div>`:'';
+function scrollCard(id){ const el=$('#card_'+id); if(!el) return; const nx=el.nextElementSibling&&el.nextElementSibling.classList.contains('qstep')?el.nextElementSibling:el; nx.classList.add('fresh'); nx.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+const Q=(k,v)=>{ if(v===undefined) return state.q[k]; state.q[k]=v; persist(); };
+const numIn=(id,val,ok,w=90)=>`<input class="num ${ok?'ok':''}" id="${id}" inputmode="decimal" autocomplete="off" style="width:${w}px" value="${esc(val==null?'':val)}" ${ok?'readonly':''}>`;
+const WB=(pg,txt)=>`<div class="wb">📓 <b>Workbook (${pg}):</b> ${txt}</div>`;
+const qcard=(key,n,title,body,ok)=>`<div class="qstep ${ok?'doneStep':''}" id="card_${key}">${head(n,title,ok)}${body}</div>`;
+function cq(key,n,title,prompt,opts,good,msgs){
+  const pk=Q(key);
+  return qcard(key,n,title,`${prompt?`<p>${prompt}</p>`:''}${choiceRow(key,opts,pk,good)}${fbChoice(pk,good,msgs)}`,pk===good);
+}
+function bindChoices(root,rerender){
+  $$('[data-c]',root).forEach(b=>{ b.onclick=()=>{ const k=b.dataset.c; Q(k,b.dataset.v); Q(k+'N',(Q(k+'N')||0)+1); pushMe(); rerender(k); }; });
+}
+/* numeric question: NQ[key]={want, tol, hint(v)->msg} */
+function nq(key,n,title,prompt,okMsg,{w=110,unit=''}={}){
+  const ok=Q(key+'Ok');
+  return qcard(key,n,title,`<p>${prompt}</p><div class="row">${numIn('n_'+key,ok?Q(key+'v'):Q(key+'v'),ok,w)}${unit?` <span>${unit}</span>`:''} ${ok?'':`<button class="btn" data-nq="${key}">Check</button>`}</div>
+    <div class="fb ${ok?'ok':''}" id="fb_${key}">${ok?okMsg:''}</div>`,ok);
+}
+function bindNums(root,defs,rerender){
+  $$('[data-nq]',root).forEach(b=>b.onclick=()=>{ const key=b.dataset.nq, d=defs[key], el=$('#n_'+key), v=num(el.value);
+    Q(key+'v',el.value); if(!el.value.trim()) return fbSet('fb_'+key,'no','Type a number first.');
+    Q(key+'Tries',(Q(key+'Tries')||0)+1);
+    const want=typeof d.want==='function'?d.want():d.want;
+    if(close(v,want,d.tol||1e-6)){ Q(key+'Ok',true); pushMe(); rerender(key); return; }
+    mark(el,false); pushMe(); fbSet('fb_'+key,'no',(d.hint&&d.hint(v))||'Not quite. Try again.'); });
+  $$('input[id^="n_"]',root).forEach(el=>el.addEventListener('input',()=>{ Q(el.id.slice(2)+'v',el.value); el.classList.remove('no'); }));
+}
+
+/* ---------- expression parser (variable x) ---------- */
+function norm(src){ return String(src||'').replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/[×·•∙*]/g,'*').replace(/²/g,'^2').replace(/÷/g,'/').toLowerCase(); }
+function parseExpr(src){
+  const s=norm(src); if(!s) throw 0;
+  const toks=[];let i=0;
+  while(i<s.length){const c=s[i];
+    if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const v=parseFloat(s.slice(i,j));if(isNaN(v))throw 0;toks.push({t:'n',v});i=j;continue;}
+    if(c==='x'){toks.push({t:'v'});i++;continue;}
+    if('+-*/^()'.includes(c)){toks.push({t:c});i++;continue;}
+    throw 0;}
+  const out=[];toks.forEach((b,k)=>{const a=toks[k-1];if(a&&(a.t==='n'||a.t==='v'||a.t===')')&&(b.t==='n'||b.t==='v'||b.t==='('))out.push({t:'*'});out.push(b);});
+  let p=0;const peek=()=>out[p],eat=t=>{if(out[p]&&out[p].t===t){p++;return true;}return false;};
+  function expr(){let f=term();while(peek()&&(peek().t==='+'||peek().t==='-')){const op=out[p++].t,g=term(),F=f;f=op==='+'?(x=>F(x)+g(x)):(x=>F(x)-g(x));}return f;}
+  function term(){let f=unary();while(peek()&&(peek().t==='*'||peek().t==='/')){const op=out[p++].t,g=unary(),F=f;f=op==='*'?(x=>F(x)*g(x)):(x=>F(x)/g(x));}return f;}
+  function unary(){if(eat('-')){const g=unary();return x=>-g(x);}if(eat('+'))return unary();return power();}
+  function power(){const b=atom();if(eat('^')){const e=unary();return x=>Math.pow(b(x),e(x));}return b;}
+  function atom(){const t=out[p++];if(!t)throw 0;if(t.t==='n')return()=>t.v;if(t.t==='v')return x=>x;if(t.t==='('){const f=expr();if(!eat(')'))throw 0;return f;}throw 0;}
+  const f=expr(); if(p!==out.length) throw 0; return f;
+}
+const tryParse=t=>{try{return parseExpr(t);}catch(e){return null;}};
+const XT=[0.5,2,-3,7,-1.25,10];
+const eqv=(f,g)=>!!f&&XT.every(x=>{const a=f(x),b=g(x);return isFinite(a)&&Math.abs(a-b)<1e-6*(1+Math.abs(b));});
+const pretty=t=>esc(norm(t)).replace(/\*/g,' · ').replace(/\^2/g,'²').replace(/-/g,' − ').replace(/\+/g,' + ').replace(/\s+/g,' ').replace(/\(\s/g,'(').replace(/\s\)/g,')').trim();
+const E=k=>{ state.e[k]=state.e[k]||{v:'',ok:false,n:0,fl:{}}; if(!state.e[k].fl) state.e[k].fl={}; return state.e[k]; };
+/* expression input with keypad */
+function exRow(id,lhs,val,ok,rhs=''){
+  return `<div class="eqline">${lhs?`<span class="lhs eq">${lhs}</span>`:''}<input class="ex ${ok?'ok':''}" id="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(val||'')}" ${ok?'readonly':''} placeholder="type with x">${rhs?`<span class="rhs">${rhs}</span>`:''}</div>
+  ${ok?'':`<div class="keys">${['x','²','(',')','+','−'].map(k=>`<button class="key" data-for="${id}" data-k="${k}">${k}</button>`).join('')}</div><div class="preview" id="${id}Pv"></div>`}`;
+}
+function bindKeys(root){
+  $$('.key',root).forEach(b=>b.onclick=()=>{const el=$('#'+b.dataset.for),map={'−':'-'},ins=map[b.dataset.k]||b.dataset.k;
+    const st=el.selectionStart??el.value.length,en=el.selectionEnd??el.value.length;el.value=el.value.slice(0,st)+ins+el.value.slice(en);el.focus();el.selectionStart=el.selectionEnd=st+ins.length;el.dispatchEvent(new Event('input'));});
+  $$('.ex',root).forEach(el=>{const pv=$('#'+el.id+'Pv');const upd=()=>{if(!pv)return;const v=el.value.trim();if(!v){pv.textContent='';return;}pv.innerHTML=tryParse(v)?`Reads as: <b>${pretty(v)}</b>`:'<span style="color:var(--bad)">Check your typing (missing parenthesis?)</span>';};
+    el.addEventListener('input',()=>{el.classList.remove('no');const k=el.dataset.ek;if(k){E(k).v=el.value;persist();}upd();});upd();});
+}
+/* expression card. EX[key]={want:f, hint:(f,src)->{msg,flag}|null} ; multi: several inputs checked together */
+function exCard(key,n,title,prompt,rows,okMsg,extra=''){
+  const ok=rows.every(r=>E(r.k).ok);
+  let h=`${prompt?`<p>${prompt}</p>`:''}${extra}`;
+  rows.forEach(r=>{ const e=E(r.k); h+=exRow('ex_'+r.k,r.lhs,e.v,ok,r.rhs||'').replace(`id="ex_${r.k}"`,`id="ex_${r.k}" data-ek="${r.k}"`); });
+  h+=`${ok?'':`<button class="btn" data-ex="${key}" style="margin-top:6px">Check</button>`}<div class="fb ${ok?'ok':''}" id="fb_${key}">${ok?okMsg:''}</div>`;
+  return qcard(key,n,title,h,ok);
+}
+function bindEx(root,defs,rerender){
+  bindKeys(root);
+  $$('[data-ex]',root).forEach(b=>b.onclick=()=>{ const key=b.dataset.ex, rows=defs[key]; let all=true, msg='';
+    for(const r of rows){ const e=E(r.k), el=$('#ex_'+r.k), t=el.value.trim(); e.v=t;
+      if(!t){ all=false; mark(el,false); msg=msg||'Fill in every box first.'; continue; }
+      const f=tryParse(t);
+      if(!f){ all=false; mark(el,false); msg=msg||'I can\'t read one of your expressions. Check the parentheses.'; continue; }
+      if(eqv(f,r.want)){ mark(el,true); continue; }
+      all=false; mark(el,false); e.n=(e.n||0)+1; e.last=t;
+      const h=r.hint?r.hint(f,t):null; if(h&&h.flag) e.fl[h.flag]=true;
+      msg=msg||(h&&h.msg)||'Not quite. Check this one again.'; }
+    if(all){ rows.forEach(r=>{E(r.k).ok=true;}); persist(); pushMe(); rerender(key); return; }
+    persist(); pushMe(); fbSet('fb_'+key,'no',msg); });
+}
+
+/* =====================================================================
+   PICTURES: the framed picture and the framing material
+   ===================================================================== */
+function art(){
+  return `<defs><linearGradient id="skyA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE0F6"/><stop offset="1" stop-color="#FFE3CF"/></linearGradient>
+    <pattern id="hatch" width=".25" height=".25" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".25" height=".25" fill="#FFF8E6"/><line x1="0" y1="0" x2="0" y2=".25" stroke="#E8B84A" stroke-width=".08"/></pattern></defs>
+    <rect x="0" y="0" width="7" height="4" fill="url(#skyA)"/>
+    <circle cx="5.3" cy="1.2" r=".55" fill="#F56600" opacity=".9"/>
+    <polygon points="0,4 1.4,1.9 2.4,3 3.6,1.4 5.2,3.3 6.1,2.5 7,3.2 7,4" fill="#4B9CD3"/>
+    <polygon points="0,4 1.1,3.1 2.2,3.6 3.4,2.7 4.8,3.7 6,3.3 7,3.8 7,4" fill="#13294B"/>
+    <rect x="0" y="0" width="7" height="4" class="pic" fill="none"/>`;
+}
+/* mode: 'strips' (Stage 1) | 'label' (outer dims) | 'pieces' (4 corners + 4 strips) */
+function frameSVG(x,{mode='strips',bad=false,showX=true}={}){
+  let g=art(), f='';
+  if(mode==='pieces'){
+    [[-x,-x],[7,-x],[-x,4],[7,4]].forEach(([a,b])=>f+=`<rect class="pcC" x="${a}" y="${b}" width="${x}" height="${x}"/>`);
+    f+=`<rect class="pcT" x="0" y="${-x}" width="7" height="${x}"/><rect class="pcT" x="0" y="4" width="7" height="${x}"/>`;
+    f+=`<rect class="pcS" x="${-x}" y="0" width="${x}" height="4"/><rect class="pcS" x="7" y="0" width="${x}" height="4"/>`;
+    f+=`<text class="pcl" x="${-x/2}" y="${-x/2}">x²</text><text class="pcl" x="${7+x/2}" y="${-x/2}">x²</text><text class="pcl" x="${-x/2}" y="${4+x/2}">x²</text><text class="pcl" x="${7+x/2}" y="${4+x/2}">x²</text>`;
+    f+=`<text class="pcl" x="3.5" y="${-x/2}">7x</text><text class="pcl" x="3.5" y="${4+x/2}">7x</text><text class="pcl" x="${-x/2}" y="2">4x</text><text class="pcl" x="${7+x/2}" y="2">4x</text>`;
+  } else {
+    const c='wood'+(bad?' short':'');
+    f+=`<rect class="${c}" x="${-x}" y="${-x}" width="${7+2*x}" height="${x}"/><rect class="${c}" x="${-x}" y="4" width="${7+2*x}" height="${x}"/>`;
+    f+=`<rect class="${c}" x="${-x}" y="0" width="${x}" height="4"/><rect class="${c}" x="7" y="0" width="${x}" height="4"/>`;
+  }
+  let L='';
+  if(mode!=='strips'){
+    // inner dims
+    L+=`<text class="dl" x="3.5" y="0.6">7 in</text><text class="dl" x="0.55" y="2.15" transform="rotate(-90 0.55 2.15)">4 in</text>`;
+  }
+  if(showX){
+    // thickness label on left and top
+    L+=`<line class="dline" x1="${-x}" y1="${2.9}" x2="0" y2="2.9"/><text class="dl x" x="${-x-0.3}" y="3.05">x</text>`;
+    L+=`<line class="dline" x1="1.1" y1="${-x}" x2="1.1" y2="0"/><text class="dl x" x="1.1" y="${-x-0.2}">x</text>`;
+  }
+  if(mode==='label'){
+    L+=`<line class="dline" x1="${-x}" y1="${4+x+0.35}" x2="${7+x}" y2="${4+x+0.35}"/><text class="dl" x="3.5" y="${4+x+0.85}">outer length = ?</text>`;
+    L+=`<line class="dline" x1="${7+x+0.35}" y1="${-x}" x2="${7+x+0.35}" y2="${4+x}"/><text class="dl" x="${7+x+0.6}" y="2" transform="rotate(90 ${7+x+0.6} 2)">outer width = ?</text>`;
+  }
+  return `<svg class="scene2" viewBox="-1.5 -1.4 10.3 7.5" role="img" aria-label="A 7 by 4 inch picture with a frame of thickness x">${g}${f}${L}</svg>`;
+}
+function matSVG(x){
+  const A=need(x), f=A/10, H=2.5, h=H*Math.min(f,1);
+  let s=`<svg viewBox="-0.5 -2.95 5 6.15" role="img" aria-label="Framing material needed compared with the 4 by 2.5 inch sheet"><defs><pattern id="hatch2" width=".25" height=".25" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".25" height=".25" fill="#FFF8E6"/><line x1="0" y1="0" x2="0" y2=".25" stroke="#E8B84A" stroke-width=".08"/></pattern></defs>`;
+  if(f>1){ const o=H*(f-1); s+=`<rect class="miss" x="0" y="${-o}" width="4" height="${o}"/><text class="mlab" x="2" y="${-o/2+0.12}" fill="#B03A3A">missing!</text>`; }
+  s+=`<rect class="sheet" x="0" y="0" width="4" height="${H}"/>`;
+  if(f<1) s+=`<rect x="0" y="0" width="4" height="${H-h}" fill="url(#hatch2)"/>${H-h>0.45?`<text class="mlab" x="2" y="${(H-h)/2+0.12}" fill="#7A5600">leftover</text>`:''}`;
+  s+=`<rect class="need" x="0" y="${H-h}" width="4" height="${h}"/>${h>0.45?`<text class="mlab" x="2" y="${H-h/2+0.12}" fill="#fff">used</text>`:''}<rect class="sheet" x="0" y="0" width="4" height="${H}" style="fill:none"/>`;
+  s+=`<text class="mlab" x="2" y="3.0" fill="#13294B">your sheet: 4 in × 2.5 in</text></svg>`;
+  return s;
+}
+function verdict(x){
+  const d=need(x)-10;
+  if(Math.abs(d)<0.005) return {k:'perf',icon:'🤩',t:'Looks perfect to the eye… but is it exact?'};
+  if(d<0){ if(d>-0.15) return {k:'left',icon:'🟡',t:'Almost! A thin sliver of material is left over.'};
+    if(d>-1) return {k:'left',icon:'🟠',t:'Some material is left over (wasted).'};
+    return {k:'left',icon:'🟠',t:'Lots of material left over (wasted).'}; }
+  if(d<0.15) return {k:'short',icon:'🔴',t:'So close! Just barely not enough material.'};
+  if(d<1) return {k:'short',icon:'🔴',t:'Not enough material: there would be gaps.'};
+  return {k:'short',icon:'🔴',t:'Way too little material for this frame.'};
+}
+const vshort=x=>{const d=need(x)-10;return Math.abs(d)<0.005?'looks perfect':d<0?(d>-0.15?'sliver left over':'left over'):(d<0.15?'barely short':'not enough');};
+
+/* =====================================================================
+   STAGE 1: A Trip to the Frame Shop (Activity 3)
+   ===================================================================== */
+function buildS1(){
+  const s=state.s1;
+  $('#stage').innerHTML=`<section>
+    <div class="intro"><span class="tag">Stage 1 · Activity 3 · p. 143</span><h2>A Trip to the Frame Shop</h2>
+    <p>Your picture is <b>7 in by 4 in</b>. You have one sheet of framing material, <b>4 in by 2.5 in</b>. Cut it into a frame that is the <b>same thickness all the way around</b>, with <b>no overlaps</b> and <b>no leftovers</b> (framing material is expensive!). How thick should the frame be?</p></div>
+    <div class="split"><div class="card sticky">
+      <div id="fr1"></div>
+      <div class="thick"><b>Thickness</b><input type="range" id="xs" min="${XMIN}" max="${XMAX}" step="0.01" value="${s.x}"><span class="row" style="margin:0">${numIn('xn',s.x,false,84)}<span>in</span></span></div>
+      <div class="matbox"><div id="mat"></div><div><div class="verdict" id="vd"></div><div class="vsmall">The picture shows how much of your sheet this frame would use. No measuring tools at the frame shop: trust your eyes!</div>
+      <button class="btn orange" id="tryBtn" style="margin-top:10px">✂️ Cut it! (log this try)</button></div></div>
+    </div><div class="card panel" id="p1"></div></div></section>`;
+  const xs=$('#xs'), xn=$('#xn');
+  const setX=(v,fromBox)=>{ if(!isFinite(v)) return; s.x=clamp(Math.round(v*10000)/10000,0.01,1); if(!fromBox){ xn.value=s.x; } xs.value=clamp(s.x,XMIN,XMAX); drawS1(); persist(); };
+  xs.oninput=()=>setX(+xs.value,false);
+  xn.addEventListener('input',()=>{ const v=num(xn.value); if(isFinite(v)&&v>0&&v<=1) setX(v,true); });
+  xn.addEventListener('change',()=>{ const v=num(xn.value); if(!(isFinite(v)&&v>0&&v<=1)) xn.value=s.x; });
+  $('#tryBtn').onclick=()=>{ s.tries.push({x:s.x,A:Math.round(need(s.x)*10000)/10000}); if(s.tries.length>30) s.tries.shift(); persist(); pushMe(); upd1('tries'); };
+  drawS1(); upd1();
+}
+function drawS1(){
+  const x=state.s1.x, v=verdict(x);
+  $('#fr1').innerHTML=frameSVG(x,{bad:v.k==='short'});
+  $('#mat').innerHTML=matSVG(x);
+  const d=$('#vd'); d.className='verdict '+v.k; d.textContent=`${v.icon} ${v.t}`;
+}
+function upd1(scrollId){
+  const P=$('#p1'); if(!P) return; const s=state.s1, n=s.tries.length; let h='';
+  h+=WB('p. 143','Keep a table of each thickness you try and what happened. How will you decide what to try next?');
+  h+=qcard('tries',1,'Your cuts',n?`<div style="max-height:260px;overflow:auto"><table class="tbl trytbl"><tr><th>#</th><th>Thickness (in)</th><th>What happened</th></tr>${s.tries.map((t,i)=>`<tr${i===n-1?' class="new"':''}><td>${i+1}</td><td><b>${fmt(t.x,4)}</b></td><td class="v">${verdict(t.x).icon} ${vshort(t.x)}</td></tr>`).join('')}</table></div>`
+    :'<p class="small">Pick a thickness with the slider (or type one), look at your sheet, then press <b>✂️ Cut it!</b> to log the try.</p>',n>=3);
+  let prev=n>=2;
+  if(prev){ h+=cq('q1thick',2,'Too thick?','When the frame is too thick, what happens to the framing material?',
+    [{id:'short',label:'You run out (gaps in the frame)'},{id:'left',label:'You have some left over'},{id:'same',label:'Nothing changes'}],'short',
+    {short:'✓ A thicker frame needs more material. Too thick → not enough. Too thin → leftovers.',left:'Look at the sheet as you slide the thickness up. Does the frame need more or less?',same:'Slide the thickness and watch the sheet. Something changes!'}); prev=Q('q1thick')==='short'&&n>=3; }
+  if(n>=2&&Q('q1thick')==='short'&&n<3) h+=`<div class="waitbox">Log at least 3 cuts, then submit your best thickness.</div>`;
+  if(prev){
+    const g=s.guess, locked=g!=null;
+    h+=qcard('guess',3,'Your best thickness',locked
+      ?`<p>You submitted <b class="big38">${fmt(g,4)} in</b>.</p>${guessStatus()}`
+      :`<p>How thick should the frame be so you use <b>all</b> the material with nothing left? Be as precise as you like.</p>
+        <div class="row">${numIn('gIn',Q('gDraft')||'',false,110)} <span>in</span> <button class="btn primary" id="gBtn">Submit my best guess</button></div><div class="fb" id="fb_guess"></div>`,locked);
+    if(locked){ unlock(2); h+=nextBtn(2,'Next: Write an equation →','to2'); }
+  }
+  P.innerHTML=h;
+  bindChoices(P,k=>upd1(k));
+  const gi=$('#gIn'); if(gi) gi.addEventListener('input',()=>Q('gDraft',gi.value));
+  const gb=$('#gBtn'); if(gb) gb.onclick=()=>{ const v=num($('#gIn').value); if(!(isFinite(v)&&v>0&&v<2)) return fbSet('fb_guess','no','Type a thickness in inches, like 0.35.');
+    if(!confirm(`Submit ${fmt(v,4)} in as your best guess? You can't change it after.`)) return;
+    s.guess=Math.round(v*10000)/10000; persist(); pushMe(); upd1('guess'); };
+  const n2=$('#to2'); if(n2) n2.onclick=()=>go(2);
+  if(scrollId) scrollCard(scrollId);
+}
+function guessStatus(){
+  if(!LIVE) return `<div class="reveal">Saved! In Stage 3 you'll test your guess with an equation and find out how close you were.</div>`;
+  const r=CLS.s1&&CLS.s1.revealed;
+  return r?`<div class="celebrate">🎉 Results are up! Look at your teacher's screen to see who got closest.</div>`:`<div class="waitbox">⏳ Your teacher will reveal who got the closest.</div>`;
+}
+
+/* =====================================================================
+   STAGE 2: Representing the Framing Problem (Activity 4 #1)
+   ===================================================================== */
+const F={
+  len:x=>7+2*x, wid:x=>4+2*x, eq1:x=>(7+2*x)*(4+2*x), cor:x=>x*x, top:x=>7*x, sid:x=>4*x, fr:x=>4*x*x+22*x
+};
+const EX2={
+  dims:[
+    {k:'len',lhs:'Outer length =',want:F.len,hint:f=>eqv(f,x=>7+x)?{msg:'The frame is on <b>both</b> ends: the left side and the right side. How many x\'s get added to 7?',flag:'oneX'}:eqv(f,x=>7*x)||eqv(f,x=>14*x)?{msg:'Lengths add here. Start with the picture\'s 7 in, then add the frame on each end.'}:{msg:'Start with the picture\'s 7 inches. Then add the frame\'s thickness on the left and on the right.'}},
+    {k:'wid',lhs:'Outer width =',want:F.wid,hint:f=>eqv(f,x=>4+x)?{msg:'The frame is on the top <b>and</b> the bottom. How many x\'s get added to 4?',flag:'oneX'}:{msg:'Start with the picture\'s 4 inches. Then add the frame on the top and on the bottom.'}}],
+  eq1:[{k:'eq1',lhs:'',rhs:'= 38',want:F.eq1,hint:f=>eqv(f,x=>(7+x)*(4+x))?{msg:'Use the outer length and width you just found: each has <b>2x</b>.',flag:'oneX'}:eqv(f,x=>7+2*x+4+2*x)||eqv(f,x=>2*(7+2*x)+2*(4+2*x))?{msg:'That adds the sides (perimeter). Area of a rectangle = length <b>times</b> width.',flag:'perim'}:{msg:'Area of the framed picture = (outer length)(outer width). Use parentheses!'}}],
+  pcs:[
+    {k:'cor',lhs:'One corner =',want:F.cor,hint:f=>eqv(f,x=>2*x)||eqv(f,x=>4*x)?{msg:'Each corner is a square, x by x. Area = side × side, not side + side.',flag:'xx'}:{msg:'A corner is a square that is x by x.'}},
+    {k:'top',lhs:'Top strip =',want:F.top,hint:f=>eqv(f,x=>7+x)?{msg:'Area multiplies: the strip is 7 long and x thick.',flag:'xx'}:{msg:'The top strip is 7 in long and x in thick.'}},
+    {k:'sid',lhs:'Side strip =',want:F.sid,hint:f=>eqv(f,x=>4+x)?{msg:'Area multiplies: the strip is 4 long and x thick.',flag:'xx'}:{msg:'A side strip is 4 in long and x in thick.'}}],
+  fr:[{k:'fr',lhs:'Frame area =',rhs:'',want:F.fr,hint:f=>eqv(f,x=>22*x)?{msg:'You left out the corners! Han made this same mistake. Add the four x by x squares.',flag:'noCorner'}:eqv(f,x=>x*x+22*x)||eqv(f,x=>2*x*x+22*x)?{msg:'How many corners are there?',flag:'corners'}:eqv(f,x=>4*x*x+11*x)?{msg:'There are <b>two</b> 7x strips and <b>two</b> 4x strips.'}:{msg:'Add up all 8 pieces: 4 corners, 2 top/bottom strips, and 2 side strips.'}}]
+};
+const NQ2={tot:{want:38,hint:v=>close(v,28)?'That\'s just the picture (7 × 4). Add the framing material too.':close(v,10)?'That\'s just the framing material (4 × 2.5). Add the picture too.':close(v,22)||close(v,13.5)?'Those look like perimeters. We need area: picture area + material area.':'Picture area (7 × 4) + material area (4 × 2.5).'}};
+function buildS2(){
+  $('#stage').innerHTML=`<section>
+    <div class="intro"><span class="tag">Stage 2 · Activity 4 #1 · p. 144</span><h2>Representing the Framing Problem</h2>
+    <p>Trial and error got us close, but never exact. Let's write an <b>equation</b>. Call the thickness of the frame <b class="eq">x</b> inches. The picture is 7 in by 4 in, and all 10 in² of material gets used.</p></div>
+    <div class="split"><div class="card sticky"><div id="fr2"></div><div id="leg2"></div></div><div class="card panel" id="p2"></div></div></section>`;
+  upd2();
+}
+function drawS2(){
+  const pieces=E('eq1').ok;
+  $('#fr2').innerHTML=frameSVG(0.75,{mode:pieces?'pieces':'label'});
+  $('#leg2').innerHTML=pieces?`<div class="pclegend"><span><i style="background:#F7A35C"></i>4 corners</span><span><i style="background:#8EC1E6"></i>top &amp; bottom</span><span><i style="background:#9ED6B0"></i>left &amp; right</span></div><p class="small" style="text-align:center;margin:6px 0 0">Method 2: cut the frame into 8 pieces.</p>`
+    :`<p class="small" style="text-align:center;margin:6px 0 0">Method 1: the whole framed picture is one big rectangle.</p>`;
+}
+function upd2(scrollId){
+  const P=$('#p2'); if(!P) return; let h='', n=1, prev=true;
+  h+=WB('p. 144','Label the diagram with everything you know. Write each equation in your workbook and be ready to explain what each part means.');
+  h+=`<p class="ph">Method 1: One big rectangle</p>`;
+  h+=nq('tot',n++,'Total area','The picture and <b>all</b> the framing material together cover how many square inches?','✓ 7 · 4 + 4 · 2.5 = 28 + 10 = <b>38 in²</b>. That\'s the area of the framed picture.',{unit:'in²'});
+  prev=Q('totOk');
+  if(prev){ h+=exCard('dims',n++,'Outer length and width','The frame adds thickness x to the picture. Write expressions for the outside of the framed picture.',EX2.dims,'✓ The frame is on both ends, so each side gets <b>2x</b> added: 7 + 2x and 4 + 2x.'); prev=E('len').ok&&E('wid').ok; }
+  if(prev){ h+=exCard('eq1',n++,'Equation #1','The framed picture is a rectangle with area 38 in². Write an equation.',EX2.eq1,'✓ <b class="eq">(7 + 2x)(4 + 2x) = 38</b> &nbsp;Length × width of the framed picture = 38 in².'); prev=E('eq1').ok; }
+  if(prev){ h+=`<p class="ph" style="margin-top:6px">Method 2: Cut the frame into pieces</p>`;
+    h+=exCard('pcs',n++,'Area of each piece','Look at the colored diagram. Write the area of each kind of piece.',EX2.pcs,'✓ Corner: x², top/bottom strip: 7x, side strip: 4x.'); prev=E('cor').ok&&E('top').ok&&E('sid').ok; }
+  if(prev){ h+=exCard('fr',n++,'Total frame area','Add up <b>all 8 pieces</b> of the frame. Combine like terms.',EX2.fr,'✓ 4x² + 2(7x) + 2(4x) = <b class="eq">4x² + 22x</b>.'); prev=E('fr').ok; }
+  if(prev){ h+=cq('q2eq',n++,'Equation #2','The frame uses all 10 in² of material, and the picture is 28 in². Which equation describes the problem?',
+    [{id:'a',label:'<span class="eq">4x² + 22x = 10</span>'},{id:'b',label:'<span class="eq">4x² + 22x + 28 = 38</span>'},{id:'both',label:'Both of these'}],'both',
+    {both:'✓ Frame = 10 works, and so does frame + picture = 38. Subtract 28 from both sides of one to get the other.',a:'That one works! Is it the only one? What about adding the picture\'s 28 in²?',b:'That one works! Is it the only one? What does the frame alone add up to?'}); prev=Q('q2eq')==='both'; }
+  if(prev){ h+=cq('q2same',n++,'Same equation?','Are <b class="eq">(7 + 2x)(4 + 2x) = 38</b> and <b class="eq">4x² + 22x + 28 = 38</b> really the same equation?',
+    [{id:'yes',label:'Yes: multiply out (7 + 2x)(4 + 2x) and you get 4x² + 22x + 28'},{id:'no',label:'No: one is factored, so they have different solutions'},{id:'no38',label:'No: they describe different frames'}],'yes',
+    {yes:'✓ Use a box (like Unit 7): 7·4 = 28, 7·2x + 2x·4 = 22x, 2x·2x = 4x². Same expression, same solutions.',no:'Try the box method on (7 + 2x)(4 + 2x). What do you get?',no38:'Both describe the same frame. Try multiplying out (7 + 2x)(4 + 2x).'}); prev=Q('q2same')==='yes'; }
+  if(prev){ h+=cq('han',n++,'Are you ready for more? Han\'s idea',
+    'Han says, "The perimeter of the picture is 22 inches. If I cut the framing material into 9 pieces, each one 2.5 in by 4/9 in, I\'ll have more than enough to go around the picture, because those pieces would make 22.5 inches of frame." Do you agree?',
+    [{id:'corners',label:'Disagree: his pieces don\'t fill the 4 corners'},{id:'agree',label:'Agree: 22.5 in is more than 22 in'},{id:'nine',label:'Disagree: 9 pieces is too many to cut'}],'corners',
+    {corners:'✓ The outside edge of a frame is longer than the picture\'s perimeter. With x = 4/9, the frame needs 4(4/9)² + 22(4/9) ≈ 10.57 in². That\'s more than 10!',agree:'Look at the colored diagram. Do strips along the 22-inch perimeter cover the orange corners?',nine:'Cutting 9 pieces is possible. What part of the frame do Han\'s strips miss?'}); prev=Q('han')==='corners'; }
+  if(prev){ unlock(3); h+=`<div class="reveal">📓 In your workbook, write both equations and label what each part means (length, width, corners, strips, 38, 10).</div>`+nextBtn(3,'Next: Is there a nice answer? →','to3'); }
+  P.innerHTML=h; drawS2();
+  bindNums(P,NQ2,k=>upd2(k)); bindEx(P,EX2,k=>upd2(k)); bindChoices(P,k=>upd2(k));
+  const n3=$('#to3'); if(n3) n3.onclick=()=>go(3);
+  if(scrollId) scrollCard(scrollId);
+}
+
+/* =====================================================================
+   STAGE 3: Is there a nice answer? (Activity 4 #2)
+   ===================================================================== */
+let gid=0;
+function Graph(container,{xMin,xMax,yMin,yMax,xStep=1,yStep=1,xl='x',W=560,H=400}){
+  const x0=48,x1=W-14,y0=H-36,y1=14, id='g'+(++gid);
+  const X=t=>x0+(t-xMin)/(xMax-xMin)*(x1-x0), Y=v=>y0-(v-yMin)/(yMax-yMin)*(y0-y1);
+  let ax='';
+  for(let t=Math.ceil(xMin/xStep)*xStep;t<=xMax+1e-9;t+=xStep) ax+=`<line class="gl" x1="${X(t)}" x2="${X(t)}" y1="${y1}" y2="${y0}"/><text class="tk" x="${X(t)}" y="${y0+18}" text-anchor="middle">${fm(t)}</text>`;
+  for(let v=Math.ceil(yMin/yStep)*yStep;v<=yMax+1e-9;v+=yStep) ax+=`<line class="gl" x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${x0-8}" y="${Y(v)+4}" text-anchor="end">${fm(v)}</text>`;
+  const zx=xMin<=0&&xMax>=0?X(0):x0, zy=yMin<=0&&yMax>=0?Y(0):y0;
+  container.innerHTML=`<svg class="graph" viewBox="0 0 ${W} ${H}"><defs><clipPath id="${id}c"><rect x="${x0}" y="${y1-4}" width="${x1-x0+4}" height="${y0-y1+8}"/></clipPath></defs>${ax}
+    <line class="axis" x1="${x0}" x2="${x1}" y1="${zy}" y2="${zy}"/><line class="axis" x1="${zx}" x2="${zx}" y1="${y0}" y2="${y1}"/>
+    <text class="axt" x="${(x0+x1)/2}" y="${H-4}" text-anchor="middle">${xl}</text>
+    <g class="curves" clip-path="url(#${id}c)"></g><g class="pts"></g></svg>`;
+  const svg=container.querySelector('svg');
+  return {X,Y,layer:n=>svg.querySelector('.'+n),
+    path:(f,a=xMin,b=xMax,n=240)=>{let d='',pen=false;const span=yMax-yMin;for(let i=0;i<=n;i++){const t=a+(b-a)*i/n,v=f(t);if(!isFinite(v)||v>yMax+span||v<yMin-span){pen=false;continue;}d+=(pen?'L':'M')+X(t).toFixed(1)+' '+Y(v).toFixed(1);pen=true;}return d;}};
+}
+function classGuesses(){ const g=(LIVE&&CLS.s1&&Array.isArray(CLS.s1.guesses))?CLS.s1.guesses.filter(v=>isFinite(v)):[]; return g; }
+function dotPlot(vals,mine,showExact){
+  const all=vals.concat(mine!=null?[mine]:[]);
+  let lo=Math.min(0.3,...all), hi=Math.max(0.55,...all); lo=Math.floor(lo*20)/20; hi=Math.ceil(hi*20)/20; if(hi-lo>1.2){lo=Math.max(0,lo);hi=Math.min(1.5,hi);}
+  const W=560,H=150,x0=24,x1=W-24,yb=104, X=v=>x0+(clamp(v,lo,hi)-lo)/(hi-lo)*(x1-x0);
+  const step=(hi-lo)>0.6?0.1:0.05; let t='';
+  for(let v=lo;v<=hi+1e-9;v+=step) t+=`<line x1="${X(v)}" x2="${X(v)}" y1="${yb}" y2="${yb+6}" stroke="#5B6678"/><text class="tk" x="${X(v)}" y="${yb+22}" text-anchor="middle">${fmt(v)}</text>`;
+  const bins={}; let d='';
+  vals.forEach(v=>{ const b=Math.round(X(v)/9); bins[b]=(bins[b]||0)+1; d+=`<circle cx="${X(v)}" cy="${yb-8-(bins[b]-1)*13}" r="6" fill="#4B9CD3" stroke="#fff" stroke-width="1.5"/>`; });
+  if(mine!=null){ const b=Math.round(X(mine)/9); bins[b]=(bins[b]||0)+1; d+=`<circle cx="${X(mine)}" cy="${yb-8-(bins[b]-1)*13}" r="7" fill="#F56600" stroke="#fff" stroke-width="2"/>`; }
+  const ex=showExact?`<line x1="${X(XS)}" x2="${X(XS)}" y1="8" y2="${yb}" stroke="#1E9E5A" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${X(XS)}" y="18" text-anchor="middle" class="glab" fill="#1E9E5A" style="font-size:13px">exact ≈ 0.4221</text>`:'';
+  return `<svg class="dotplot" viewBox="0 0 ${W} ${H}"><line x1="${x0}" x2="${x1}" y1="${yb}" y2="${yb}" stroke="#5B6678" stroke-width="1.5"/>${t}${ex}${d}<text class="tk" x="${W/2}" y="${H-4}" text-anchor="middle">best-guess thickness (in)</text></svg>`;
+}
+const NQ3={g3:{want:()=>tot(myGuess()),tol:0.06,hint:v=>{const g=myGuess();return close(v,tot(g)-28,0.06)?'That\'s the frame alone. The equation\'s left side is the whole framed picture: (7 + 2x)(4 + 2x).':`Plug in x = ${fmt(g,4)}: (7 + 2 · ${fmt(g,4)})(4 + 2 · ${fmt(g,4)}). Tip: type the whole calculation in the box!`;}}};
+function myGuess(){ const g=state.s1.guess; return g!=null&&isFinite(g)?g:0.4; }
+const ZOOM=[1,2,3,4,5,6];
+function buildS3(){
+  $('#stage').innerHTML=`<section>
+    <div class="intro"><span class="tag">Stage 3 · Activity 4 #2 + discussion</span><h2>Is there a "nice" answer?</h2>
+    <p>Now we have an equation: <b class="eq">(7 + 2x)(4 + 2x) = 38</b>. Let's use it to check our guesses from the frame shop, and to hunt for the exact thickness.</p></div>
+    <div class="card panel" id="p3" style="max-width:900px;margin:0 auto"></div></section>`;
+  upd3();
+}
+function upd3(scrollId){
+  const P=$('#p3'); if(!P) return; let h='', n=1, prev=true; const s=state.s3, g=myGuess(), hasG=state.s1.guess!=null;
+  h+=cq('q3mean',n++,'What would a solution mean?','What would a solution to <b class="eq">(7 + 2x)(4 + 2x) = 38</b> tell us?',
+    [{id:'thick',label:'The frame thickness that uses exactly all 10 in² of material'},{id:'area',label:'The area of the framed picture'},{id:'mat',label:'How much framing material we have'}],'thick',
+    {thick:'✓ x is the thickness. A solution is the thickness that makes the framed picture exactly 38 in², so no material is wasted.',area:'We already know that\'s 38. What does x stand for?',mat:'We already know that\'s 10 in². What does x stand for?'});
+  prev=Q('q3mean')==='thick';
+  if(prev){ const cg=classGuesses(); const showClass=LIVE&&CLS.s1&&CLS.s1.revealed;
+    h+=qcard('cls',n++,LIVE?'The class\'s best guesses':'Your best guess',
+      `${LIVE?(showClass?`<p>Each dot is one student's best guess from the frame shop${hasG?' (yours is <b style="color:var(--orange)">orange</b>)':''}.</p>`:'<p class="small">Your teacher hasn\'t shared the class\'s guesses yet. Here\'s yours.</p>'):''}
+       ${dotPlot(showClass?cg.filter((v,i)=>!(hasG&&i===cg.indexOf(state.s1.guess))):[],hasG?state.s1.guess:null,!!Q('g3Ok'))}`,true);
+    h+=nq('g3',n++,'Test your guess',`${hasG?`Your guess was <b>x = ${fmt(g,4)}</b>.`:'You didn\'t submit a guess, so use <b>x = 0.4</b>.'} Plug it into <b class="eq">(7 + 2x)(4 + 2x)</b>. What area do you get?`,
+      `✓ (7 + 2 · ${fmt(g,4)})(4 + 2 · ${fmt(g,4)}) ≈ <b>${fmt(tot(g),4)} in²</b>. ${close(tot(g),38,0.05)?'Wow, that\'s really close to 38!':tot(g)<38?'That\'s less than 38, so the frame was a bit <b>too thin</b> (leftover material).':'That\'s more than 38, so the frame was a bit <b>too thick</b> (not enough material).'}`,{w:130,unit:'in²'});
+    prev=Q('g3Ok'); }
+  if(prev){ const rows=s.rows, best=rows.length?rows.reduce((a,b)=>Math.abs(tot(b)-38)<Math.abs(tot(a)-38)?b:a):null, hit=best!=null&&Math.abs(tot(best)-38)<0.01;
+    if(hit&&!Q('hunt')) Q('hunt',true);
+    h+=qcard('hunt',n++,'Guess and check with the equation',
+      `<p>Type any thickness and the equation does the math. Can you get the area within <b>0.01</b> of 38?</p>
+       <div class="row">x = ${numIn('hx','',false,110)} <button class="btn primary" id="hBtn">Try it</button></div>
+       ${rows.length?`<div style="max-height:260px;overflow:auto;margin-top:8px"><table class="tbl"><tr><th>x</th><th>7 + 2x</th><th>4 + 2x</th><th>(7 + 2x)(4 + 2x)</th><th>vs. 38</th></tr>
+       ${rows.map((x,i)=>{const a=tot(x),d=a-38;return `<tr${i===rows.length-1?' class="new"':''}><td><b>${fmt(x,6)}</b></td><td>${fmt(7+2*x,6)}</td><td>${fmt(4+2*x,6)}</td><td class="${Math.abs(d)<0.01?'bl':'hl'}">${fmt(a,6)}</td><td>${Math.abs(d)<1e-9?'= 38':d<0?'too small':'too big'}</td></tr>`;}).join('')}</table></div>`:''}
+       <div class="fb ${hit?'ok':''}" id="fb_hunt">${hit?`✓ x = ${fmt(best,6)} gives ${fmt(tot(best),6)}. Close! But did anyone get <b>exactly</b> 38?`:''}</div>`,Q('hunt'));
+    prev=Q('hunt'); }
+  if(prev){ h+=qcard('graph',n++,'What the graph shows',`<p>Here is <b class="eq">y = (7 + 2x)(4 + 2x)</b> with the line <b class="eq">y = 38</b>. The solutions are where they cross.</p><div id="g3"></div>
+      <div class="gnote"><span class="lg"><i style="background:var(--orange)"></i>y = (7 + 2x)(4 + 2x)</span><span class="lg"><i style="background:var(--blue-d)"></i>y = 38</span></div>`,true);
+    h+=cq('q3neg',n++,'Two solutions?','The graphs cross <b>twice</b>: near x = 0.42 and near x = −5.92. Which one answers the frame question?',
+      [{id:'pos',label:'Only x ≈ 0.42: a frame can\'t be negative inches thick'},{id:'both',label:'Both: an equation can have two answers'},{id:'neg',label:'Only x ≈ −5.92'}],'pos',
+      {pos:'✓ Both numbers make the equation true, but only the positive one makes sense for a real frame.',both:'Both make the equation true. Do both make sense as a <b>thickness</b>?',neg:'What would a thickness of −5.92 inches look like?'});
+    prev=Q('q3neg')==='pos'; }
+  if(prev){ const z=s.zoom||0, done=z>=ZOOM.length;
+    let rows='';
+    for(let i=0;i<z;i++){ const d=ZOOM[i], p=Math.pow(10,d), lo=Math.floor(XS*p)/p, hi=lo+1/p;
+      rows+=`<tr${i===z-1?' class="new"':''}><td>${d}</td><td>${lo.toFixed(d)}</td><td class="lo">${tot(lo).toFixed(Math.min(d+3,8))}</td><td>${hi.toFixed(d)}</td><td class="hi">${tot(hi).toFixed(Math.min(d+3,8))}</td></tr>`; }
+    h+=qcard('zoom',n++,'Zoom in on the exact answer',
+      `<p>Let's trap the answer between two decimals. Each zoom adds one more decimal place.</p>
+       ${z?`<div style="overflow:auto"><table class="tbl zoomt"><tr><th>Decimal places</th><th>x</th><th>area (too small)</th><th>x</th><th>area (too big)</th></tr>${rows}</table></div>`:''}
+       ${done?`<div class="celebrate">🔍 The digits <b>never stop</b> and never repeat: <b>x = 0.42214438…</b><br>No ruler or pair of scissors could ever cut that exactly. That's why trial and error can only get <i>close</i>. In Unit 8 you'll learn <b>algebra</b> that finds answers like this exactly.</div>`
+        :`<button class="btn orange" id="zBtn">🔍 ${z?'Zoom in again':'Zoom in'}</button>`}`,done);
+    prev=done; }
+  if(prev){ unlock(4); h+=nextBtn(4,'Next: Debrief + cool-down →','to4'); }
+  P.innerHTML=h;
+  bindChoices(P,k=>upd3(k)); bindNums(P,NQ3,k=>upd3(k));
+  const g3=$('#g3'); if(g3){ const G=Graph(g3,{xMin:-7,xMax:2,yMin:-10,yMax:60,xStep:1,yStep:10});
+    G.layer('curves').innerHTML=`<path class="cv o" d="${G.path(tot)}"/><line x1="${G.X(-7)}" x2="${G.X(2)}" y1="${G.Y(38)}" y2="${G.Y(38)}" stroke="#2F7AB0" stroke-width="3"/>`;
+    G.layer('pts').innerHTML=[XS,XN].map(v=>`<circle class="pt b" cx="${G.X(v)}" cy="${G.Y(38)}" r="7"/><text class="glab" x="${G.X(v)}" y="${G.Y(38)-14}" text-anchor="middle" fill="#13294B">x ≈ ${fm(v)}</text>`).join(''); }
+  const hb=$('#hBtn'); if(hb){ const doTry=()=>{ const el=$('#hx'), v=num(el.value); if(!isFinite(v)||v<=0||v>2){ fbSet('fb_hunt','no','Type a thickness between 0 and 2 inches.'); return; }
+      s.rows.push(Math.round(v*1e6)/1e6); if(s.rows.length>25) s.rows.shift(); persist(); pushMe(); upd3('hunt'); const nx=$('#hx'); if(nx) nx.focus(); };
+    hb.onclick=doTry; $('#hx').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); setTimeout(doTry,0); } }); }
+  const zb=$('#zBtn'); if(zb) zb.onclick=()=>{ s.zoom=(s.zoom||0)+1; persist(); pushMe(); upd3('zoom'); };
+  const n4=$('#to4'); if(n4) n4.onclick=()=>go(4);
+  if(scrollId) scrollCard(scrollId);
+}
+
+/* =====================================================================
+   STAGE 4: Debrief + cool-down
+   ===================================================================== */
+const NQ4={d2b:{want:22,hint:v=>close(v,50)?'50 in² is the whole framed picture. How much of it is the picture?':'Total framed area − picture area = 50 − 28.'},
+  c1:{want:8,hint:()=>'Look at the numbers added to 2x. Without a frame, x = 0.'},
+  c1b:{want:10,hint:()=>'Look at the numbers added to 2x. Without a frame, x = 0.'}};
+function buildS4(){
+  $('#stage').innerHTML=`<section>
+    <div class="intro"><span class="tag">Stage 4 · Lesson debrief + cool-down</span><h2>Wrap it up</h2>
+    <p>Equations like <b class="eq">(2x + 7)(2x + 4) = 50</b> and <b class="eq">4x² + 22x + 28 = 38</b> are called <b>quadratic equations</b>.</p></div>
+    <div class="card panel" id="p4" style="max-width:900px;margin:0 auto"></div></section>`;
+  upd4();
+}
+function upd4(scrollId){
+  const P=$('#p4'); if(!P) return; let h='', n=1, prev=true;
+  h+=WB('p. 145','Answer the debrief questions in your workbook as you go.');
+  h+=cq('d1',n++,'Between two rectangles','If one rectangle is drawn inside another, how can you find the area <b>inside the big one but outside the small one</b> (like the frame or a pool walkway)?',
+    [{id:'sub',label:'Big rectangle\'s area − small rectangle\'s area'},{id:'per',label:'Big perimeter − small perimeter'},{id:'add',label:'Add the two areas'}],'sub',
+    {sub:'✓ For the frame: (7 + 2x)(4 + 2x) − 28 = 4x² + 22x.',per:'Perimeter measures length around. We want the space covered: area.',add:'Adding counts the small rectangle twice. We want only the region between them.'});
+  prev=Q('d1')==='sub';
+  if(prev){ h+=cq('d2',n++,'A different equation','In the framing situation, what would a solution to <b class="eq">(2x + 7)(2x + 4) = 50</b> mean?',
+    [{id:'f50',label:'The frame thickness that makes the framed picture 50 in² in all'},{id:'m50',label:'The thickness if we had 50 in² of framing material'},{id:'p50',label:'The picture is 50 in²'}],'f50',
+    {f50:'✓ The left side is the whole framed picture, so 50 is the total area.',m50:'Careful: (2x + 7)(2x + 4) is the whole framed picture, not just the frame.',p50:'The picture is still 7 by 4. What does (2x + 7)(2x + 4) measure?'}); prev=Q('d2')==='f50'; }
+  if(prev){ h+=nq('d2b',n++,'How much material?','For a framed picture of 50 in², how much framing material would we need?','✓ 50 − 28 = <b>22 in²</b> of framing material.',{unit:'in²'}); prev=Q('d2bOk'); }
+  if(prev){ h+=cq('d3',n++,'Why "quadratic"?','Why are equations like these called <b>quadratic</b> equations?',
+    [{id:'sq',label:'Multiplying it out gives an x² term'},{id:'four',label:'Frames have four sides'},{id:'two',label:'There are two parentheses'}],'sq',
+    {sq:'✓ (2x)(2x) = 4x². An equation with a quadratic expression (highest power x²) is a quadratic equation.',four:'"Quad" does mean four… but that\'s not why! Multiply out (2x + 7)(2x + 4). What is the highest power of x?',two:'4x² + 22x + 28 = 38 has no parentheses and it\'s still quadratic. What do both equations have?'}); prev=Q('d3')==='sq'; }
+  if(prev){ h+=`<p class="ph" style="margin-top:6px">Cool-down: Interpreting a Solution</p>
+      <div class="fact">A framed picture has a total area <b class="eq">y</b>, in square inches. The thickness of the frame is <b class="eq">x</b> inches. The equation <b class="eq">y = (8 + 2x)(10 + 2x)</b> relates these two variables.</div>`;
+    const ok=Q('c1Ok')&&Q('c1bOk');
+    h+=qcard('c1',n++,'The picture without the frame',`<p>What are the length and width of the picture <b>without</b> the frame?</p>
+      <div class="row">${numIn('n_c1',Q('c1v'),Q('c1Ok'),80)} in by ${numIn('n_c1b',Q('c1bv'),Q('c1bOk'),80)} in ${ok?'':'<button class="btn" id="c1Btn">Check</button>'}</div><div class="fb ${ok?'ok':''}" id="fb_c1">${ok?'✓ With no frame, x = 0: the picture is 8 in by 10 in.':''}</div>`,ok);
+    prev=ok; }
+  if(prev){ h+=cq('c2',n++,'What would it mean?','What would a solution to <b class="eq">100 = (8 + 2x)(10 + 2x)</b> mean in this situation?',
+    [{id:'ok',label:'The frame thickness that makes the total framed area 100 in²'},{id:'mat',label:'The thickness if the frame uses 100 in² of material'},{id:'x100',label:'The frame is 100 inches thick'}],'ok',
+    {ok:'✓ 100 is y, the total area. A solution is the thickness x that makes the framed picture 100 in².',mat:'(8 + 2x)(10 + 2x) is the whole framed picture, picture included. The frame alone would be 100 − 80 = 20 in².',x100:'x is the thickness, and 100 is on the area side of the equation.'}); prev=Q('c2')==='ok'; }
+  if(prev) h+=`<div class="celebrate">🎉 <b>Lesson 1 complete!</b> You wrote quadratic equations for a real situation and saw that some answers can't be found by trial and error. Next up: solving them with algebra.</div>`;
+  P.innerHTML=h;
+  bindChoices(P,k=>upd4(k)); bindNums(P,NQ4,k=>upd4(k));
+  const cb=$('#c1Btn'); if(cb) cb.onclick=()=>{ const a=$('#n_c1'), b=$('#n_c1b'), va=num(a.value), vb=num(b.value); Q('c1v',a.value); Q('c1bv',b.value); Q('c1Tries',(Q('c1Tries')||0)+1);
+    const okA=close(va,8)&&close(vb,10)||close(va,10)&&close(vb,8);
+    if(okA){ Q('c1Ok',true); Q('c1bOk',true); pushMe(); upd4('c1'); return; }
+    mark(a,false); mark(b,false); pushMe(); fbSet('fb_c1','no',(close(va,10)&&close(vb,12))||(close(va,12)&&close(vb,10))?'Those include a frame of x = 1. What if there\'s no frame at all (x = 0)?':'Imagine there\'s no frame, so x = 0. What are 8 + 2x and 10 + 2x then?'); };
+  if(scrollId) scrollCard(scrollId);
+}
+
+(function boot(){
+  if(teacherAll) return startSolo();
+  const saved=LS.get('frame:live'), qcode=(params.get('code')||'').toUpperCase(), qname=params.get('name');
+  if(qcode&&qname){ showJoin('Joining…'); return joinLive(qcode,qname,!!params.get('demo')); }
+  if(saved&&saved.code&&(!qcode||qcode===saved.code)){ showJoin('Reconnecting…'); return joinLive(saved.code,saved.name,!!saved.demo); }
+  if(LS.get(KEY)&&!qcode) return startSolo();
+  showJoin();
+})();
+})();
+</script>
+<!-- Calculator boxes: number boxes can do arithmetic (e.g. 100+300 → 400, 16(6)^2 → 576). Equation boxes (.ex) are left alone. -->
+<style>
+.calcTip{position:fixed;z-index:70;background:#13294B;color:#fff;font:600 .85rem Lexend,system-ui,sans-serif;padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(19,41,75,.25)}
+.calcTip b{color:#FFD2B0;font-size:.95rem}
+.calcTip small{opacity:.75;font-weight:400;margin-left:6px}
+.calcTip::before{content:"";position:absolute;top:-5px;left:14px;border:5px solid transparent;border-top:0;border-bottom-color:#13294B}
+</style>
+<script>
+(function(){
+  function evalArith(src){
+    let s=String(src||'').replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/[×·•∙xX*]/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3').replace(/,(?=\d{3}(\D|$))/g,'');
+    if(!s||!/^[0-9.+\-*/^()√]+$/.test(s)) return null;
+    if(/^-?\d*\.?\d+$/.test(s)) return null;               // already just a number
+    const t=[];let i=0;
+    while(i<s.length){const c=s[i];
+      if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const v=parseFloat(s.slice(i,j));if(isNaN(v)||(s.slice(i,j).split('.').length>2))return null;t.push({k:'n',v});i=j;continue;}
+      t.push({k:c});i++;}
+    const o=[];t.forEach((b,k)=>{const a=t[k-1];if(a&&(a.k==='n'||a.k===')')&&(b.k==='n'||b.k==='('||b.k==='√'))o.push({k:'*'});o.push(b);});
+    let p=0;const pk=()=>o[p],eat=k=>{if(o[p]&&o[p].k===k){p++;return true;}return false;};
+    function E(){let v=T();while(pk()&&(pk().k==='+'||pk().k==='-')){const op=o[p++].k,w=T();v=op==='+'?v+w:v-w;}return v;}
+    function T(){let v=U();while(pk()&&(pk().k==='*'||pk().k==='/')){const op=o[p++].k,w=U();v=op==='*'?v*w:v/w;}return v;}
+    function U(){if(eat('-'))return -U();if(eat('+'))return U();if(eat('√'))return Math.sqrt(U());return P();}
+    function P(){const b=A();if(eat('^'))return Math.pow(b,U());return b;}
+    function A(){const x=o[p++];if(!x)throw 0;if(x.k==='n')return x.v;if(x.k==='('){const v=E();if(!eat(')'))throw 0;return v;}throw 0;}
+    try{const v=E();if(p!==o.length||!isFinite(v))return null;return Math.round(v*1e6)/1e6;}catch(e){return null;}
+  }
+  const isCalcBox=el=>el&&el.tagName==='INPUT'&&!el.readOnly&&!el.classList.contains('ex')&&/^(decimal|numeric)$/.test(el.getAttribute('inputmode')||'');
+  const tip=document.createElement('div');tip.className='calcTip';tip.hidden=true;document.body.appendChild(tip);
+  let cur=null;
+  function show(el){
+    const v=evalArith(el.value);
+    if(v==null){tip.hidden=true;return;}
+    tip.innerHTML=`= <b>${String(v)}</b><small>press Enter</small>`;
+    const r=el.getBoundingClientRect();tip.style.left=Math.max(4,r.left)+'px';tip.style.top=(r.bottom+6)+'px';tip.hidden=false;
+  }
+  function commit(el){
+    const v=evalArith(el.value); tip.hidden=true;
+    if(v==null) return false;
+    el.value=String(v); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true}));
+    return true;
+  }
+  document.addEventListener('input',e=>{ if(isCalcBox(e.target)){cur=e.target;show(e.target);} },true);
+  document.addEventListener('focusin',e=>{ if(isCalcBox(e.target)){cur=e.target;show(e.target);} });
+  document.addEventListener('focusout',e=>{ if(isCalcBox(e.target)){commit(e.target);cur=null;} });
+  document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&isCalcBox(e.target)&&evalArith(e.target.value)!=null){ e.preventDefault(); e.stopPropagation(); commit(e.target); show(e.target); } },true);
+  // Clicking Check counts too: convert before the click handler reads the box
+  document.addEventListener('pointerdown',e=>{ if(cur&&e.target!==cur) commit(cur); },true);
+  window.addEventListener('scroll',()=>{ if(cur&&!tip.hidden) show(cur); },true);
+  window.addEventListener('resize',()=>{ if(cur&&!tip.hidden) show(cur); });
+})();
+</script>
+</body>
+</html>
