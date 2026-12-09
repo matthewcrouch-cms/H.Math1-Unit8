@@ -214,7 +214,7 @@ function renderHeader(){
   $('#hide').onclick=()=>{hide=!hide;LS.set('frame:hide',hide);renderAll();};
   $('#end').onclick=async()=>{ if(!confirm('End this session? All student work in it will be deleted.')) return; await DB.remove(base()); LS.del('frame:teacher'); landing('Session ended.'); };
 }
-const STG=[{n:1,t:'Frame it',s:'Activity 3'},{n:2,t:'Write the equation',s:'Activity 4 #1'},{n:3,t:'Is there a nice answer?',s:'Activity 4 #2'},{n:4,t:'Debrief + cool-down',s:'Wrap-up'}];
+const STG=[{n:1,t:'Frame it',s:'Activity 3'},{n:2,t:'Write the equation',s:'Activity 4 #1'},{n:3,t:'Is there a nice answer?',s:'Activity 4 #2'},{n:4,t:'Debrief',s:'Wrap-up'}];
 function renderBody(){
   if(!CODE) return; const R=real(), here=n=>R.filter(s=>(s.stage||1)===n).length;
   $('#app').innerHTML=`<div class="phases">${STG.map(p=>`<div class="ph ${ST.stage===p.n?'cur':''}"><h3>Stage ${p.n}: ${p.t}</h3><small>${p.s}</small>
@@ -309,12 +309,12 @@ function v3(){
 /* Stage 4 */
 function v4(){
   const R=real(); if(!R.length) return V(none());
-  V(`<div class="pills">${pill('Big − small',okN(R,'d1','sub'),R)}${pill('= 50 meaning',okN(R,'d2','f50'),R)}${pill('22 in²',R.filter(s=>Qq(s,'d2bOk')).length,R)}${pill('Why quadratic',okN(R,'d3','sq'),R)}${pill('Cool-down done',R.filter(s=>Qq(s,'c1Ok')&&Qq(s,'c2')==='ok').length,R)}</div>
-  <div class="grid2"><div class="card"><h2>Cool-down</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th><th class="c">8 by 10</th><th class="c">Meaning of 100</th><th class="c">Debrief</th></tr></thead><tbody>
-  ${R.map(s=>`<tr><td>${nameOf(s)}</td><td class="c">${triesCell(Qq(s,'c1Ok'),Qq(s,'c1Tries')||0)}</td><td class="c">${chCell(s,'c2','ok')}</td><td class="c">${['d1','d2','d3'].map(k=>chCell(s,k,{d1:'sub',d2:'f50',d3:'sq'}[k])).join(' ')}</td></tr>`).join('')}</tbody></table></div>
-  <p class="note">Common cool-down mix-up: thinking 100 is the frame material (it's the whole framed area; the frame alone would be 20 in²).</p></div>
-  <div class="stack">${tally('Solution to 100 = (8 + 2x)(10 + 2x) means…',R,s=>Qq(s,'c2'),[{id:'ok',label:'thickness for 100 in² total'},{id:'mat',label:'thickness for 100 in² of material'},{id:'x100',label:'frame is 100 in thick'}],'ok')}
-  ${tally('(2x + 7)(2x + 4) = 50 means…',R,s=>Qq(s,'d2'),[{id:'f50',label:'50 in² framed picture'},{id:'m50',label:'50 in² of material'},{id:'p50',label:'picture is 50 in²'}],'f50')}
+  V(`<div class="pills">${pill('Big − small',okN(R,'d1','sub'),R)}${pill('= 50 meaning',okN(R,'d2','f50'),R)}${pill('22 in²',R.filter(s=>Qq(s,'d2bOk')).length,R)}${pill('Why quadratic',okN(R,'d3','sq'),R)}</div>
+  <div class="grid2"><div class="card"><h2>Debrief</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th><th class="c">Between rectangles</th><th class="c">= 50 meaning</th><th class="c">22 in²</th><th class="c">Quadratic</th></tr></thead><tbody>
+  ${R.map(s=>`<tr><td>${nameOf(s)}</td><td class="c">${chCell(s,'d1','sub')}</td><td class="c">${chCell(s,'d2','f50')}</td><td class="c">${triesCell(Qq(s,'d2bOk'),Qq(s,'d2bTries')||0)}</td><td class="c">${chCell(s,'d3','sq')}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Common mix-up: treating 50 as the framing material instead of the whole framed picture (the frame alone is 50 − 28 = 22 in²).</p></div>
+  <div class="stack">${tally('(2x + 7)(2x + 4) = 50 means…',R,s=>Qq(s,'d2'),[{id:'f50',label:'50 in² framed picture'},{id:'m50',label:'50 in² of material'},{id:'p50',label:'picture is 50 in²'}],'f50')}
+  ${tally('Between two rectangles',R,s=>Qq(s,'d1'),[{id:'sub',label:'big − small area'},{id:'per',label:'subtract perimeters'},{id:'add',label:'add the areas'}],'sub')}
   ${tally('Why "quadratic"?',R,s=>Qq(s,'d3'),[{id:'sq',label:'gives an x² term'},{id:'four',label:'four sides'},{id:'two',label:'two parentheses'}],'sq')}</div></div>`);
 }
 /* Roster */

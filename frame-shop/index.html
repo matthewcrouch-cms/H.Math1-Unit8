@@ -193,6 +193,13 @@ footer a{color:var(--muted)}
 .eqline .rhs{font-family:"Cambria Math",Cambria,serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
 .pclegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:.85rem;margin-top:6px}
 .pclegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.chip{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px 8px 10px}
+.chip svg{width:56px;height:auto;display:block}
+.chip small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.chip b{font-size:1.05rem;color:var(--navy)}
+.chip.mat{border-color:var(--orange);background:#FFF4EC}
+.chip.mat .ar{display:inline-block;margin-left:6px;background:var(--orange);color:#fff;border-radius:999px;padding:2px 10px;font-size:1rem}
 .big38{font-size:1.15rem;font-weight:700;color:var(--navy)}
 </style>
 </head>
@@ -376,7 +383,7 @@ document.getElementById('calcclose').onclick=()=>calcBox.classList.remove('open'
 })();
 
 /* ---------- navigation ---------- */
-const STAGES=[{n:1,t:'Frame it',s:'Activity 3'},{n:2,t:'Write the equation',s:'Activity 4 #1'},{n:3,t:'Is there a nice answer?',s:'Activity 4 #2'},{n:4,t:'Debrief + cool-down',s:'Wrap-up'}];
+const STAGES=[{n:1,t:'Frame it',s:'Activity 3'},{n:2,t:'Write the equation',s:'Activity 4 #1'},{n:3,t:'Is there a nice answer?',s:'Activity 4 #2'},{n:4,t:'Debrief',s:'Wrap-up'}];
 function renderSteps(){
   const mx=maxStage();
   $('#steps').innerHTML=STAGES.map(p=>{const locked=p.n>mx,cur=p.n===state.stage,done=p.n<mx&&!cur;
@@ -538,8 +545,12 @@ function matSVG(x){
   s+=`<rect class="sheet" x="0" y="0" width="4" height="${H}"/>`;
   if(f<1) s+=`<rect x="0" y="0" width="4" height="${H-h}" fill="url(#hatch2)"/>${H-h>0.45?`<text class="mlab" x="2" y="${(H-h)/2+0.12}" fill="#7A5600">leftover</text>`:''}`;
   s+=`<rect class="need" x="0" y="${H-h}" width="4" height="${h}"/>${h>0.45?`<text class="mlab" x="2" y="${H-h/2+0.12}" fill="#fff">used</text>`:''}<rect class="sheet" x="0" y="0" width="4" height="${H}" style="fill:none"/>`;
-  s+=`<text class="mlab" x="2" y="3.0" fill="#13294B">your sheet: 4 in × 2.5 in</text></svg>`;
+  s+=`<text class="mlab" x="2" y="3.0" fill="#13294B">sheet: 4 × 2.5 = 10 in²</text></svg>`;
   return s;
+}
+function chips(){
+  return `<div class="chips"><div class="chip"><svg viewBox="0 0 7.4 4.4"><g transform="translate(.2 .2)"><rect width="7" height="4" fill="#BFE0F6" stroke="#13294B" stroke-width=".15"/><polygon points="0,4 1.6,2 3,3.2 4.3,1.6 7,4" fill="#4B9CD3"/></g></svg><div><small>Picture</small><b>7 in × 4 in</b></div></div>
+    <div class="chip mat"><svg viewBox="0 0 4.4 2.9"><rect x=".2" y=".2" width="4" height="2.5" fill="#C08A55" stroke="#7A4E24" stroke-width=".12"/></svg><div><small>Framing material</small><b>4 in × 2.5 in <span class="ar">= 10 in²</span></b></div></div></div>`;
 }
 function verdict(x){
   const d=need(x)-10;
@@ -560,7 +571,7 @@ function buildS1(){
   const s=state.s1;
   $('#stage').innerHTML=`<section>
     <div class="intro"><span class="tag">Stage 1 · Activity 3 · p. 143</span><h2>A Trip to the Frame Shop</h2>
-    <p>Your picture is <b>7 in by 4 in</b>. You have one sheet of framing material, <b>4 in by 2.5 in</b>. Cut it into a frame that is the <b>same thickness all the way around</b>, with <b>no overlaps</b> and <b>no leftovers</b> (framing material is expensive!). How thick should the frame be?</p></div>
+    <p>Your picture is <b>7 in by 4 in</b>. You have one sheet of framing material, <b>4 in by 2.5 in</b>, which is <b>10 in²</b> of material. Cut it into a frame that is the <b>same thickness all the way around</b>, with <b>no overlaps</b> and <b>no leftovers</b> (framing material is expensive!). How thick should the frame be?</p>${chips()}</div>
     <div class="split"><div class="card sticky">
       <div id="fr1"></div>
       <div class="thick"><b>Thickness</b><input type="range" id="xs" min="${XMIN}" max="${XMAX}" step="0.01" value="${s.x}"><span class="row" style="margin:0">${numIn('xn',s.x,false,84)}<span>in</span></span></div>
@@ -635,7 +646,7 @@ const NQ2={tot:{want:38,hint:v=>close(v,28)?'That\'s just the picture (7 × 4). 
 function buildS2(){
   $('#stage').innerHTML=`<section>
     <div class="intro"><span class="tag">Stage 2 · Activity 4 #1 · p. 144</span><h2>Representing the Framing Problem</h2>
-    <p>Trial and error got us close, but never exact. Let's write an <b>equation</b>. Call the thickness of the frame <b class="eq">x</b> inches. The picture is 7 in by 4 in, and all 10 in² of material gets used.</p></div>
+    <p>Trial and error got us close, but never exact. Let's write an <b>equation</b>. Call the thickness of the frame <b class="eq">x</b> inches.</p>${chips()}<p style="margin-top:10px">Remember: the frame has to use <b>all 10 in²</b> of framing material, with nothing left over.</p></div>
     <div class="split"><div class="card sticky"><div id="fr2"></div><div id="leg2"></div></div><div class="card panel" id="p2"></div></div></section>`;
   upd2();
 }
@@ -753,7 +764,7 @@ function upd3(scrollId){
        ${done?`<div class="celebrate">🔍 The digits <b>never stop</b> and never repeat: <b>x = 0.42214438…</b><br>No ruler or pair of scissors could ever cut that exactly. That's why trial and error can only get <i>close</i>. In Unit 8 you'll learn <b>algebra</b> that finds answers like this exactly.</div>`
         :`<button class="btn orange" id="zBtn">🔍 ${z?'Zoom in again':'Zoom in'}</button>`}`,done);
     prev=done; }
-  if(prev){ unlock(4); h+=nextBtn(4,'Next: Debrief + cool-down →','to4'); }
+  if(prev){ unlock(4); h+=nextBtn(4,'Next: Debrief →','to4'); }
   P.innerHTML=h;
   bindChoices(P,k=>upd3(k)); bindNums(P,NQ3,k=>upd3(k));
   const g3=$('#g3'); if(g3){ const G=Graph(g3,{xMin:-7,xMax:2,yMin:-10,yMax:60,xStep:1,yStep:10});
@@ -768,14 +779,12 @@ function upd3(scrollId){
 }
 
 /* =====================================================================
-   STAGE 4: Debrief + cool-down
+   STAGE 4: Debrief
    ===================================================================== */
-const NQ4={d2b:{want:22,hint:v=>close(v,50)?'50 in² is the whole framed picture. How much of it is the picture?':'Total framed area − picture area = 50 − 28.'},
-  c1:{want:8,hint:()=>'Look at the numbers added to 2x. Without a frame, x = 0.'},
-  c1b:{want:10,hint:()=>'Look at the numbers added to 2x. Without a frame, x = 0.'}};
+const NQ4={d2b:{want:22,hint:v=>close(v,50)?'50 in² is the <b>whole</b> framed picture. Part of that is the 7 in × 4 in picture. Take that part away.':close(v,28)?'28 in² is the picture. How much of the 50 in² is left for the frame?':close(v,40)?'Check the picture\'s area: 7 in × 4 in.':'Framing material = whole framed picture − picture = 50 − (7 · 4).'}};
 function buildS4(){
   $('#stage').innerHTML=`<section>
-    <div class="intro"><span class="tag">Stage 4 · Lesson debrief + cool-down</span><h2>Wrap it up</h2>
+    <div class="intro"><span class="tag">Stage 4 · Lesson debrief · p. 145</span><h2>Wrap it up</h2>
     <p>Equations like <b class="eq">(2x + 7)(2x + 4) = 50</b> and <b class="eq">4x² + 22x + 28 = 38</b> are called <b>quadratic equations</b>.</p></div>
     <div class="card panel" id="p4" style="max-width:900px;margin:0 auto"></div></section>`;
   upd4();
@@ -787,29 +796,18 @@ function upd4(scrollId){
     [{id:'sub',label:'Big rectangle\'s area − small rectangle\'s area'},{id:'per',label:'Big perimeter − small perimeter'},{id:'add',label:'Add the two areas'}],'sub',
     {sub:'✓ For the frame: (7 + 2x)(4 + 2x) − 28 = 4x² + 22x.',per:'Perimeter measures length around. We want the space covered: area.',add:'Adding counts the small rectangle twice. We want only the region between them.'});
   prev=Q('d1')==='sub';
-  if(prev){ h+=cq('d2',n++,'A different equation','In the framing situation, what would a solution to <b class="eq">(2x + 7)(2x + 4) = 50</b> mean?',
+  if(prev){ h+=cq('d2',n++,'A different equation','Same 7 in × 4 in picture, but a different amount of framing material. What would a solution to <b class="eq">(2x + 7)(2x + 4) = 50</b> mean?',
     [{id:'f50',label:'The frame thickness that makes the framed picture 50 in² in all'},{id:'m50',label:'The thickness if we had 50 in² of framing material'},{id:'p50',label:'The picture is 50 in²'}],'f50',
-    {f50:'✓ The left side is the whole framed picture, so 50 is the total area.',m50:'Careful: (2x + 7)(2x + 4) is the whole framed picture, not just the frame.',p50:'The picture is still 7 by 4. What does (2x + 7)(2x + 4) measure?'}); prev=Q('d2')==='f50'; }
-  if(prev){ h+=nq('d2b',n++,'How much material?','For a framed picture of 50 in², how much framing material would we need?','✓ 50 − 28 = <b>22 in²</b> of framing material.',{unit:'in²'}); prev=Q('d2bOk'); }
+    {f50:'✓ (2x + 7)(2x + 4) is the outer length × outer width, so 50 is the area of the <b>whole</b> framed picture.',m50:'Careful: (2x + 7)(2x + 4) is the whole framed picture, not just the frame.',p50:'The picture is still 7 by 4. What does (2x + 7)(2x + 4) measure?'}); prev=Q('d2')==='f50'; }
+  if(prev){ h+=nq('d2b',n++,'How much material?',`Look back at #2: in <b class="eq">(2x + 7)(2x + 4) = 50</b>, the 50 in² is the <b>whole framed picture</b>, picture included.
+      <div class="fact" style="margin:10px 0 0">framed picture (<b>50 in²</b>) &nbsp;=&nbsp; picture (<b>7 in × 4 in</b>) &nbsp;+&nbsp; framing material (<b>?</b>)</div>
+      <p style="margin-top:10px">How much framing material would that frame use?</p>`,'✓ 50 − 7 · 4 = 50 − 28 = <b>22 in²</b> of framing material. (In our problem it was 38 − 28 = 10 in².)',{unit:'in²'}); prev=Q('d2bOk'); }
   if(prev){ h+=cq('d3',n++,'Why "quadratic"?','Why are equations like these called <b>quadratic</b> equations?',
     [{id:'sq',label:'Multiplying it out gives an x² term'},{id:'four',label:'Frames have four sides'},{id:'two',label:'There are two parentheses'}],'sq',
     {sq:'✓ (2x)(2x) = 4x². An equation with a quadratic expression (highest power x²) is a quadratic equation.',four:'"Quad" does mean four… but that\'s not why! Multiply out (2x + 7)(2x + 4). What is the highest power of x?',two:'4x² + 22x + 28 = 38 has no parentheses and it\'s still quadratic. What do both equations have?'}); prev=Q('d3')==='sq'; }
-  if(prev){ h+=`<p class="ph" style="margin-top:6px">Cool-down: Interpreting a Solution</p>
-      <div class="fact">A framed picture has a total area <b class="eq">y</b>, in square inches. The thickness of the frame is <b class="eq">x</b> inches. The equation <b class="eq">y = (8 + 2x)(10 + 2x)</b> relates these two variables.</div>`;
-    const ok=Q('c1Ok')&&Q('c1bOk');
-    h+=qcard('c1',n++,'The picture without the frame',`<p>What are the length and width of the picture <b>without</b> the frame?</p>
-      <div class="row">${numIn('n_c1',Q('c1v'),Q('c1Ok'),80)} in by ${numIn('n_c1b',Q('c1bv'),Q('c1bOk'),80)} in ${ok?'':'<button class="btn" id="c1Btn">Check</button>'}</div><div class="fb ${ok?'ok':''}" id="fb_c1">${ok?'✓ With no frame, x = 0: the picture is 8 in by 10 in.':''}</div>`,ok);
-    prev=ok; }
-  if(prev){ h+=cq('c2',n++,'What would it mean?','What would a solution to <b class="eq">100 = (8 + 2x)(10 + 2x)</b> mean in this situation?',
-    [{id:'ok',label:'The frame thickness that makes the total framed area 100 in²'},{id:'mat',label:'The thickness if the frame uses 100 in² of material'},{id:'x100',label:'The frame is 100 inches thick'}],'ok',
-    {ok:'✓ 100 is y, the total area. A solution is the thickness x that makes the framed picture 100 in².',mat:'(8 + 2x)(10 + 2x) is the whole framed picture, picture included. The frame alone would be 100 − 80 = 20 in².',x100:'x is the thickness, and 100 is on the area side of the equation.'}); prev=Q('c2')==='ok'; }
   if(prev) h+=`<div class="celebrate">🎉 <b>Lesson 1 complete!</b> You wrote quadratic equations for a real situation and saw that some answers can't be found by trial and error. Next up: solving them with algebra.</div>`;
   P.innerHTML=h;
   bindChoices(P,k=>upd4(k)); bindNums(P,NQ4,k=>upd4(k));
-  const cb=$('#c1Btn'); if(cb) cb.onclick=()=>{ const a=$('#n_c1'), b=$('#n_c1b'), va=num(a.value), vb=num(b.value); Q('c1v',a.value); Q('c1bv',b.value); Q('c1Tries',(Q('c1Tries')||0)+1);
-    const okA=close(va,8)&&close(vb,10)||close(va,10)&&close(vb,8);
-    if(okA){ Q('c1Ok',true); Q('c1bOk',true); pushMe(); upd4('c1'); return; }
-    mark(a,false); mark(b,false); pushMe(); fbSet('fb_c1','no',(close(va,10)&&close(vb,12))||(close(va,12)&&close(vb,10))?'Those include a frame of x = 1. What if there\'s no frame at all (x = 0)?':'Imagine there\'s no frame, so x = 0. What are 8 + 2x and 10 + 2x then?'); };
   if(scrollId) scrollCard(scrollId);
 }
 
