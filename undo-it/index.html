@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undo It! Solving with Square Roots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#4B9CD3; --blue-d:#2F7AB0; --navy:#13294B; --orange:#F56600; --orange-l:#FFE3CF;
+  --bg:#F4F8FC; --card:#fff; --ink:#1B2433; --muted:#5B6678; --line:#DCE5EF; --good:#1E9E5A; --bad:#D64545;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff}
+.hwrap{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--orange);display:grid;place-items:center;font-size:24px}
+.brand h1{margin:0;font-size:1.35rem}.brand p{margin:0;font-size:.85rem;color:#BFD8EE}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.reset{background:transparent;border:1px solid #4A6488;color:#DCE8F5;border-radius:10px;padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none}
+.reset:hover{background:#1F3A63}
+nav#steps{max-width:1180px;margin:0 auto;padding:0 20px 14px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.step{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:0;background:#1F3A63;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.step .num{width:30px;height:30px;border-radius:50%;background:#2E4E7D;display:grid;place-items:center;font-weight:700;flex:none;font-size:.9rem}
+.step b{font-size:.9rem;display:block}.step small{display:block;color:#A9C3DD;font-size:.72rem}
+.step.cur{background:var(--blue)} .step.cur .num{background:#fff;color:var(--blue-d)} .step.cur small{color:#EAF4FC}
+.step.done .num{background:var(--good)}
+.step.locked{opacity:.5;cursor:not-allowed}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:0 16px 24px}
+.intro{margin-bottom:16px}
+.tag{display:inline-block;background:var(--orange-l);color:#B44A00;font-weight:700;font-size:.75rem;padding:4px 10px;border-radius:99px;letter-spacing:.04em;text-transform:uppercase}
+.intro h2{margin:8px 0 6px;font-size:1.6rem;color:var(--navy)}
+.intro p{margin:0;max-width:860px;line-height:1.55;color:#33405A}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.split.nar{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+@media(max-width:860px){.split,.split.nar{grid-template-columns:1fr} nav#steps{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(19,41,75,.06),0 6px 24px rgba(19,41,75,.06);border:1px solid var(--line)}
+.sticky{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:860px){.sticky{position:static}}
+.panel{display:flex;flex-direction:column;gap:14px}
+.panel p{margin:0;line-height:1.5;font-size:.95rem}
+.ph{margin:0;color:var(--navy);font-size:1.1rem}
+.small{font-size:.86rem;color:var(--muted)}
+
+/* scene */
+.scene{width:100%;height:min(600px,70vh);display:block}
+.sky{fill:url(#skyg)}
+.bld{fill:#5B6B82}.bldTop{fill:#46556B}.win{fill:#BFD8EE;opacity:.75}
+.ground{fill:#7FB069}.groundLine{stroke:#4E7A3E;stroke-width:2}
+.rock{fill:#6B5B4B;stroke:#3E342A;stroke-width:2}
+.ghost{fill:#6B5B4B;opacity:.35}
+.snapLab{fill:var(--navy);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.ruler{stroke:#33405A;stroke-width:1.5}.rtk{fill:#33405A}
+.brk{fill:none;stroke-width:3}
+.brk.f{stroke:var(--orange)}.brk.h{stroke:var(--blue-d)}
+.brkLab{font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.thud{fill:#C9A877;opacity:.8}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.readout{font-weight:700;color:var(--navy);font-size:1.05rem;margin-left:auto}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+
+.btn{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px 16px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--blue)}
+.btn.big{padding:14px 18px;font-size:1rem;width:100%}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--blue-d)}
+.btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{flex:1;min-width:140px;font:inherit;font-weight:600;font-size:.92rem;border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:center}
+.choice:hover:not(:disabled){border-color:var(--blue)}
+.choice.ok{border-color:var(--good);background:#EAF8F0}.choice.no{border-color:var(--bad);background:#FDEEEE}
+.choice:disabled{cursor:default}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.95rem}
+.tbl th{background:#EEF5FB;color:var(--navy);font-weight:600;padding:7px 8px;text-align:center;border:1px solid var(--line)}
+.tbl td{padding:6px 8px;text-align:center;border:1px solid var(--line)}
+.tbl td.hl{color:var(--orange);font-weight:700}
+.tbl td.bl{color:var(--blue-d);font-weight:700}
+.tbl tr.new td{animation:flash 1s}
+@keyframes flash{from{background:#FFF1E6}to{background:transparent}}
+.tbl input{width:100%;max-width:90px;font:inherit;padding:5px;border:2px solid var(--line);border-radius:8px;text-align:center}
+.tbl .dim{color:#B5BFCC}
+
+.qstep{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.qstep.fresh{animation:pop .35s}
+.qstep.doneStep{background:#F7FBF8;border-color:#CDE9D7}
+.qstep h4 .eq{text-transform:none;letter-spacing:0;font-size:1.1rem;color:var(--navy)}
+.qstep h4{margin:0 0 6px;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;justify-content:space-between}
+.qstep h4 .ck{color:var(--good)}
+.qstep p{margin:4px 0}
+@keyframes pop{0%{transform:scale(.95);opacity:0}100%{transform:none;opacity:1}}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.num{width:100px;font:inherit;font-size:1.05rem;padding:7px 9px;border:2px solid var(--line);border-radius:10px;text-align:center}
+input.ok{border-color:var(--good)!important;background:#EAF8F0} input.no{border-color:var(--bad)!important;background:#FDEEEE}
+.fb{font-size:.88rem;font-weight:600;line-height:1.45;margin-top:6px}.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}.fb.tip{color:#7A3A0B}
+.exrow{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.exrow .lhs{font-family:"Cambria Math",Cambria,serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
+.ex{flex:1;min-width:150px;font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:1.2rem;padding:8px 10px;border:2px solid var(--line);border-radius:10px}
+.ex:focus,.num:focus{outline:none;border-color:var(--blue)}
+.keys{display:flex;gap:6px;flex-wrap:wrap}
+.key{font:inherit;font-family:"Cambria Math",Cambria,serif;font-size:1.05rem;min-width:40px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:#F8FBFE;cursor:pointer;color:var(--navy)}
+.preview{font-size:.85rem;color:var(--muted);min-height:1.2em}
+.reveal{background:#FFF4EC;border-left:4px solid var(--orange);padding:10px 12px;border-radius:8px;font-size:.93rem;line-height:1.5}
+.fact{background:#EEF5FB;border-left:4px solid var(--blue);padding:10px 12px;border-radius:8px;font-size:.9rem;line-height:1.5}
+.eq{font-family:"Cambria Math",Cambria,"Times New Roman",serif}
+.celebrate{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;border-radius:14px;padding:16px;animation:pop .4s;line-height:1.5}
+.celebrate b{color:#FFD2B0}
+.waitbox{background:#EEF5FB;border:1px dashed #A9CBE8;border-radius:12px;padding:12px;text-align:center;color:var(--navy);font-weight:600;font-size:.92rem}
+
+/* graph */
+svg.graph{width:100%;height:auto;display:block}
+.gl{stroke:#EDF1F6;stroke-width:1}.axis{stroke:#5B6678;stroke-width:1.5}
+.tk{font-size:12px;fill:var(--muted)}.axt{font-size:13px;font-weight:600;fill:var(--navy)}
+.cv{fill:none;stroke-width:3.5;stroke-linecap:round}
+.cv.o{stroke:var(--orange)}.cv.b{stroke:var(--blue-d)}.cv.g{stroke:#8E5BC7}.cv.r{stroke:var(--bad);stroke-dasharray:8 6}
+.pt{stroke:#fff;stroke-width:2}.pt.o{fill:var(--orange)}.pt.b{fill:var(--blue-d)}.pt.g{fill:#8E5BC7}.pt.x{fill:var(--bad)}
+.refl{stroke:#7FB069;stroke-width:2;stroke-dasharray:6 5}.reft{font-size:12px;fill:#4E7A3E;font-weight:700}
+.glab{font-size:13px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.gnote{font-size:.85rem;color:var(--muted);margin-top:8px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.lg{display:inline-flex;align-items:center;gap:6px}.lg i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.slider{width:100%;accent-color:var(--orange)}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.race>div{border-radius:12px;padding:10px 12px;font-size:.9rem}
+.race .q{background:#FFF1E6}.race .e{background:#F3ECFB}
+.race b{display:block;font-size:1.3rem;color:var(--navy)}
+.lead{font-size:.75rem;font-weight:700;color:var(--good);text-transform:uppercase;letter-spacing:.04em}
+.who{background:#1F3A63;border-radius:10px;padding:7px 12px;font-size:.85rem;color:#DCE8F5}.who b{color:#fff}
+.join{max-width:460px;margin:24px auto;display:flex;flex-direction:column;gap:14px}
+.join h2{margin:0;color:var(--navy);font-size:1.5rem}
+.join label{font-weight:600;font-size:.9rem;color:var(--navy);display:block;margin-bottom:6px}
+.txt{width:100%;font:inherit;font-size:1.1rem;padding:12px 14px;border:2px solid var(--line);border-radius:12px}
+.txt:focus{outline:none;border-color:var(--blue)}
+.code-in{text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:1.6rem;text-align:center}
+.err{color:var(--bad);font-weight:600;font-size:.9rem;min-height:1.2em;margin:0}
+.linkbtn{background:none;border:0;color:var(--blue-d);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.muted{color:var(--muted);font-size:.9rem;text-align:center;margin:0}
+.banner{background:#FFF4EC;border:1px solid #FFD2B0;border-radius:12px;padding:10px 12px;font-size:.88rem;color:#7A3A0B}
+.freeze{position:fixed;inset:0;background:rgba(19,41,75,.94);color:#fff;display:grid;place-items:center;text-align:center;z-index:50;padding:20px}
+.freeze div{font-size:2.2rem;font-weight:800}.freeze small{display:block;font-size:1rem;font-weight:400;color:#BFD8EE;margin-top:8px}
+.desmos{background:#fff;color:var(--navy);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.desmos:hover{background:#EAF3FB}
+.t2{margin-top:10px;overflow-x:auto}.t2 .tbl{font-size:.9rem}.t2 .tbl td,.t2 .tbl th{padding:5px 6px;white-space:nowrap}
+.t2 .tbl th{text-align:left;font-size:.8rem}.t2 td.past{color:var(--bad)!important;background:#FDEEEE}.t2 td.tall{background:#EEF5FB}
+.t2 .tnote{font-size:.78rem;color:var(--muted);margin-top:4px}
+footer a{color:var(--muted)}
+.wb{background:#FFF8E6;border:2px dashed #E8B84A;border-radius:12px;padding:8px 12px;font-size:.92rem;line-height:1.45;color:#5C4300;margin:6px 0 8px}
+/* Floating Desmos window */
+#calc{position:fixed;right:20px;bottom:20px;width:min(560px,calc(100vw - 32px));height:min(600px,calc(100vh - 110px));min-width:300px;min-height:300px;background:#fff;border:2px solid var(--navy);border-radius:14px;box-shadow:0 18px 50px rgba(15,40,60,.28);z-index:60;display:none;flex-direction:column;overflow:hidden;resize:both}
+#calc.open{display:flex}
+#calc .cbar{background:var(--navy);color:#fff;padding:6px 8px 6px 14px;display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none}
+#calc .cbar b{flex:1;font-size:.95rem}
+#calc .cbar a,#calc .cbar button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:7px;padding:3px 9px;font-size:.85rem;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+#calc .cbar button.close{font-size:1.1rem;line-height:1;padding:2px 9px}
+#calc iframe{flex:1;border:0;width:100%;display:block}
+#calc.dragging iframe{pointer-events:none}
+#calc .grip{position:absolute;right:2px;bottom:0;font-size:12px;color:#8FA6B8;pointer-events:none}
+@media (max-width:560px){#calc{left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;height:62vh!important;resize:none}}
+[hidden]{display:none!important}
+.bigeq{font-family:"Cambria Math",Cambria,serif;font-size:1.8rem;font-weight:700;color:var(--navy);text-align:center;background:#F4F8FC;border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:8px 0 6px}
+.exbox{background:#EEF6FD;border:1px solid #BFDDF4;border-radius:10px;padding:8px 12px;font-size:.92rem;margin:6px 0 4px;line-height:1.5}
+.exbox .howeq{font-size:1.15rem}
+/* frame shop */
+.scene2{width:100%;height:auto;display:block;max-height:52vh}
+.pic{stroke:#13294B;stroke-width:.04}
+.wood{fill:#C08A55;stroke:#7A4E24;stroke-width:.035}
+.wood.short{fill:#E58B8B;stroke:#B03A3A}
+.pcC{fill:#F7A35C;stroke:#B44A00;stroke-width:.035}.pcT{fill:#8EC1E6;stroke:#2F7AB0;stroke-width:.035}.pcS{fill:#9ED6B0;stroke:#1E9E5A;stroke-width:.035}
+.pcl{font-size:.42px;font-weight:700;fill:#13294B;text-anchor:middle;dominant-baseline:middle;font-family:"Cambria Math",Cambria,serif}
+.dl{font-size:.46px;font-weight:700;fill:#13294B;text-anchor:middle;font-family:Lexend,system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:.12px}
+.dl.x{fill:#B44A00;font-family:"Cambria Math",Cambria,serif;font-style:italic}
+.dline{stroke:#13294B;stroke-width:.03}
+.matbox{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;margin-top:12px;background:#F7FAFD;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.matbox svg{width:150px;height:auto;display:block}
+.sheet{fill:#fff;stroke:#13294B;stroke-width:.04}
+.need{fill:#C08A55}.left{fill:url(#hatch)}.miss{fill:#FDEEEE;stroke:#D64545;stroke-width:.05;stroke-dasharray:.15 .1}
+.mlab{font-size:.34px;font-weight:700;text-anchor:middle;font-family:Lexend,system-ui,sans-serif}
+.verdict{font-weight:700;font-size:1rem;line-height:1.4;color:var(--navy)}
+.verdict.short{color:var(--bad)}.verdict.left{color:#7A5600}.verdict.perf{color:var(--good)}
+.vsmall{font-size:.82rem;color:var(--muted);margin-top:4px}
+.thick{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:12px}
+.thick b{color:var(--navy)}
+.thick input[type=range]{width:100%;accent-color:var(--orange);height:28px}
+.trytbl td.v{text-align:left}
+.dotplot{width:100%;height:auto;display:block}
+.zoomt td{font-variant-numeric:tabular-nums}
+.zoomt td.lo{color:#7A5600}.zoomt td.hi{color:var(--bad)}
+.eqline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eqline .ex{min-width:180px}
+.eqline .rhs{font-family:"Cambria Math",Cambria,serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
+.pclegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:.85rem;margin-top:6px}
+.pclegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.chip{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px 8px 10px}
+.chip svg{width:56px;height:auto;display:block}
+.chip small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.chip b{font-size:1.05rem;color:var(--navy)}
+.chip.mat{border-color:var(--orange);background:#FFF4EC}
+.chip.mat .ar{display:inline-block;margin-left:6px;background:var(--orange);color:#fff;border-radius:999px;padding:2px 10px;font-size:1rem}
+.big38{font-size:1.15rem;font-weight:700;color:var(--navy)}
+.calcTip{position:fixed;z-index:70;background:#13294B;color:#fff;font:600 .85rem Lexend,system-ui,sans-serif;padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(19,41,75,.25)}
+.calcTip b{color:#FFD2B0;font-size:.95rem}
+.calcTip small{opacity:.75;font-weight:400;margin-left:6px}
+.calcTip::before{content:"";position:absolute;top:-5px;left:14px;border:5px solid transparent;border-top:0;border-bottom-color:#13294B}
+/* undo it */
+.math{font-family:"Cambria Math",Cambria,serif;font-weight:700;color:var(--navy);white-space:nowrap}
+.math sup{font-size:.7em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;line-height:1.1}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.fr>span:last-child{padding:0 4px}
+.or{font-family:Lexend,system-ui,sans-serif;font-weight:600;color:var(--muted);font-size:.85em;margin:0 4px}
+.bigeq.sm{font-size:1.4rem}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.chain .cx,.chain .cout{font-family:"Cambria Math",Cambria,serif;font-size:1.25rem;font-weight:700;color:var(--navy);min-width:36px;text-align:center;padding:6px 10px;border-radius:999px;background:#EEF4FA;border:1px solid var(--line)}
+.chain .cout:empty{display:none}
+.chain .q{color:var(--muted)}
+.mach{font-family:"Cambria Math",Cambria,serif;font-weight:700;font-size:1.1rem;padding:8px 12px;border-radius:10px;background:var(--blue);color:#fff;box-shadow:0 2px 0 var(--blue-d);transition:.25s}
+.mach.sq{background:var(--navy);box-shadow:0 2px 0 #000}
+.mach.outer{background:var(--orange);box-shadow:0 2px 0 #B44A00;transform:scale(1.08)}
+.mach.gone{background:#E6EBF1;color:#A8B3C2;box-shadow:none;text-decoration:line-through}
+.mach.undo{background:var(--good);box-shadow:0 2px 0 #12703F}
+.mach.undo.q{background:#fff;color:var(--muted);border:2px dashed var(--line);box-shadow:none}
+.arr{color:var(--muted);font-weight:700}
+.arr.back{color:var(--good)}
+.work{margin:10px 0;border-left:3px solid var(--blue);padding-left:12px;display:flex;flex-direction:column;gap:6px}
+.wline{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;font-size:1.15rem}
+.wline.cur{background:#FFF4EC;border-radius:8px;padding:4px 6px;margin-left:-6px}
+.wnote{font-size:.78rem;color:var(--muted);text-align:right;font-weight:600}
+.nosol{color:var(--bad)}
+.picker{background:#F7FAFD;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.plab{font-weight:600;margin-bottom:8px}
+.opbtns{display:flex;flex-wrap:wrap;gap:8px}
+.opb{font:inherit;font-weight:700;border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--navy)}
+.opb:hover{border-color:var(--blue)}
+.opb.on{border-color:var(--orange);background:#FFF4EC}
+.picker .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}
+.how{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.how .o{color:var(--orange)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.cmp>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.sortg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sorti{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.sorti.ok{border-color:var(--good);background:#EFFAF3}.sorti.no{border-color:var(--bad)}
+.sorti .math{font-size:1.25rem;display:block;margin-bottom:6px}
+.choices.sm .choice{padding:6px 10px}
+.pairs td,.pairs th{text-align:left;font-size:1rem}
+.pairs tr.hl td{background:#FFF4EC;font-weight:700}
+.helpbox{margin-top:10px}
+.qstep.inner{border-style:dashed;background:#FBFCFE}
+@media(max-width:720px){.cmp,.sortg{grid-template-columns:1fr}.wline{grid-template-columns:1fr}.wnote{text-align:left}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand"><div class="logo">↩️</div><div><h1>Undo It! Solving with Square Roots</h1><p>Inverse operations, from the outside in</p></div></div>
+    <div class="hbtns"><a class="reset" href="../">← All Unit 8 activities</a><button class="reset" id="reset">↺ Start over</button></div>
+  </div>
+  <nav id="steps"></nav>
+</header>
+<main id="stage"></main>
+<footer>Honors Math 1 · Unit 8 · Solving quadratic equations with square roots · Tip: number boxes can do math, like 41 − 5</footer>
+<script>
+(function(){
+const KEY='undoIt.v1';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const neg=n=>String(n).replace('-','−');
+/* number boxes can do arithmetic: 41-5, 36/4, (-6)+4 … */
+function evalNum(v){ const s=String(v||'').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
+  if(!s) return NaN; if(!/^[0-9.+\-*/()]+$/.test(s)) return NaN; try{ const r=Function('"use strict";return ('+s+')')(); return typeof r==='number'?r:NaN; }catch(e){ return NaN; } }
+const near=(a,b)=>isFinite(a)&&Math.abs(a-b)<1e-9;
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+function shuffle(a,seed){ let h=2166136261; for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619);} const r=()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
+  a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* ---------- operations ---------- */
+const A=v=>({t:'add',v}), S=v=>({t:'sub',v}), M=v=>({t:'mul',v}), D=v=>({t:'div',v}), SQ={t:'sq'};
+const INV={add:'sub',sub:'add',mul:'div',div:'mul',sq:'sqrt'};
+const SYM={add:'+',sub:'−',mul:'×',div:'÷'};
+const opLab=o=>o.t==='sq'?'square it':o.t==='sqrt'?'square root':`${SYM[o.t]} ${o.v}`;
+const opChip=o=>o.t==='sq'?'( )²':o.t==='sqrt'?'√':`${SYM[o.t]}${o.v}`;
+const opWord=o=>({add:`adding ${o.v}`,sub:`subtracting ${o.v}`,mul:`multiplying by ${o.v}`,div:`dividing by ${o.v}`,sq:'squaring',sqrt:'taking the square root'})[o.t];
+const apply=(o,r)=>({add:r+o.v,sub:r-o.v,mul:r*o.v,div:r/o.v})[o.t];
+/* expression HTML from ops (inside → out) */
+function expr(ops){
+  let s='<i>x</i>', k='atom';
+  for(const o of ops){
+    if(o.t==='add'||o.t==='sub'){ s=`${s} ${SYM[o.t]} ${o.v}`; k='sum'; }
+    else if(o.t==='sq'){ s=k==='atom'?`${s}<sup>2</sup>`:`(${s})<sup>2</sup>`; k='pow'; }
+    else if(o.t==='mul'){ s=`${o.v}${k==='sum'||k==='frac'?`(${s})`:s}`; k='prod'; }
+    else if(o.t==='div'){ s=`<span class="fr"><span>${s}</span><span>${o.v}</span></span>`; k='frac'; }
+  }
+  return s;
+}
+const eqHTML=(ops,rhs)=>`<span class="math">${expr(ops)} = ${rhs.map(neg).join(' &nbsp;<span class="or">or</span>&nbsp; '+expr(ops)+' = ')}</span>`;
+function chain(ops,L,rhs){
+  let h='<div class="chain"><span class="cx"><i>x</i></span>';
+  ops.forEach((o,i)=>{ h+=`<span class="arr">→</span><span class="mach ${o.t==='sq'?'sq':''} ${i>=L?'gone':''} ${i===L-1?'outer':''}">${opChip(o)}</span>`; });
+  h+=`<span class="arr">→</span><span class="cout">${rhs}</span></div>`;
+  return h;
+}
+
+/* ---------- state ---------- */
+let state=LS.get(KEY)||{}; state.q=state.q||{}; state.p=state.p||{}; state.part=state.part||1; state.unlocked=state.unlocked||1;
+if(new URLSearchParams(location.search).has('teacher')) state.unlocked=5;
+const save=()=>LS.set(KEY,state);
+const Q=(k,v)=>{ if(v===undefined) return state.q[k]; state.q[k]=v; save(); };
+
+/* ---------- navigation ---------- */
+const PARTS=[{n:1,t:'Undo it',s:'Inverse operations'},{n:2,t:'Square roots',s:'x² = number'},{n:3,t:'Inside or outside?',s:'Order matters'},{n:4,t:'More layers',s:'× and ÷ too'},{n:5,t:'On your own',s:'Challenge'}];
+function renderSteps(){
+  $('#steps').innerHTML=PARTS.map(p=>{const locked=p.n>state.unlocked,cur=p.n===state.part,done=p.n<state.unlocked&&!cur;
+    return `<button class="step ${cur?'cur':''} ${locked?'locked':''} ${done?'done':''}" data-n="${p.n}" ${locked?'disabled':''}><span class="num">${locked?'🔒':(done?'✓':p.n)}</span><span><b>${p.t}</b><small>${p.s}</small></span></button>`;}).join('');
+  $$('#steps .step').forEach(b=>b.onclick=()=>go(+b.dataset.n));
+}
+function go(n){ if(n>state.unlocked) return; state.part=n; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function unlock(n){ if(state.unlocked<n){ state.unlocked=n; save(); renderSteps(); } }
+const nextBtn=(n,label)=>`<button class="btn primary big" data-go="${n}">${label}</button>`;
+function render(){ renderSteps(); [null,part1,part2,part3,part4,part5][state.part](); }
+$('#reset').onclick=()=>{ if(!confirm('Start over? This clears your progress on this device.')) return; state={q:{},p:{},part:1,unlocked:1}; save(); render(); };
+
+/* ---------- small UI helpers ---------- */
+const card=(id,title,body,ok)=>`<div class="qstep ${ok?'doneStep':''}" id="card_${id}"><h4><span>${title}</span>${ok?'<span class="ck">✓ Done</span>':''}</h4>${body}</div>`;
+function cq(key,title,prompt,opts,good,msgs){
+  const pk=Q(key);
+  const btns=shuffle(opts,key).map(o=>`<button class="choice ${pk===o.id?(o.id===good?'ok':'no'):''}" data-c="${key}" data-v="${o.id}" ${pk===good?'disabled':''}>${o.label}</button>`).join('');
+  return card(key,title,`${prompt?`<p>${prompt}</p>`:''}<div class="choices">${btns}</div>${pk?`<div class="fb ${pk===good?'ok':'no'}">${msgs[pk]||''}</div>`:''}`,pk===good);
+}
+function bindChoices(root,rerender){ $$('[data-c]',root).forEach(b=>b.onclick=()=>{ Q(b.dataset.c,b.dataset.v); rerender(b.dataset.c); }); }
+function bindGo(root){ $$('[data-go]',root).forEach(b=>b.onclick=()=>go(+b.dataset.go)); }
+function scrollTo(id){ const el=$('#card_'+id); if(!el) return; const nx=el.nextElementSibling||el; nx.classList.add('fresh'); nx.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+const numBox=(id,w=86,ph='')=>`<input class="num" id="${id}" inputmode="decimal" autocomplete="off" style="width:${w}px" placeholder="${ph}">`;
+
+/* =====================================================================
+   THE UNDO BUILDER — students pick the inverse operation, then do the arithmetic
+   ===================================================================== */
+const P={}; // problem defs by id
+function def(id,ops,rhs){ P[id]={id,ops,rhs}; }
+function sols(pr){ // true solutions
+  let L=pr.ops.length, br=[pr.rhs];
+  while(L>0){ const o=pr.ops[L-1]; if(o.t==='sq'){ const r=br[0]; if(r<0) return []; br=r===0?[0]:[Math.sqrt(r),-Math.sqrt(r)]; } else br=br.map(r=>apply({t:INV[o.t],v:o.v},r)); L--; }
+  return br;
+}
+function bs(id){ const pr=P[id]; let b=state.p[id]; if(!b||!b.lines){ b=state.p[id]={L:pr.ops.length,br:[pr.rhs],lines:[{L:pr.ops.length,br:[pr.rhs],note:''}],phase:'pick',pick:null,miss:0,done:false,none:false}; } return b; }
+function builder(id,title,{intro=''}={}){
+  const pr=P[id], b=bs(id), ok=b.done;
+  let h=`${intro?`<p>${intro}</p>`:''}<div class="bigeq">${eqHTML(pr.ops,[pr.rhs])}</div>`;
+  h+=chain(pr.ops,b.L,pr.rhs);
+  h+=`<div class="work">${b.lines.map((ln,i)=>`<div class="wline ${i===b.lines.length-1&&!b.done?'cur':''}">${ln.note?`<span class="wnote">${ln.note}</span>`:'<span class="wnote"></span>'}<span>${ln.none?'<b class="nosol">No real solution</b>':eqHTML(pr.ops.slice(0,ln.L),ln.br)}</span></div>`).join('')}</div>`;
+  if(b.done){
+    h+=b.none?`<div class="fb ok">✓ No real number squared gives a negative number, so this equation has <b>no real solution</b>.</div>`
+      :`<div class="fb ok">✓ <b>${b.br.length===1?'One solution':'Two solutions'}:</b> ${b.br.map(v=>`<i>x</i> = ${neg(v)}`).join(' and ')}</div>`;
+  } else if(b.phase==='pick'){
+    const outer=pr.ops[b.L-1];
+    h+=`<div class="picker"><div class="plab">What will you do to <b>both sides</b>?</div>
+      <div class="opbtns">${['add','sub','mul','div','sqrt'].map(t=>`<button class="opb ${b.pick===t?'on':''}" data-op="${t}" data-b="${id}">${t==='sqrt'?'√ square root':SYM[t]+' '+({add:'add',sub:'subtract',mul:'multiply',div:'divide'})[t]}</button>`).join('')}</div>
+      ${b.pick&&b.pick!=='sqrt'?`<div class="row" style="margin-top:8px">${SYM[b.pick]} ${numBox('bv_'+id,80,'#')} <button class="btn primary" data-apply="${id}">Do it to both sides</button></div>`:''}
+      ${b.pick==='sqrt'?`<div class="row" style="margin-top:8px"><button class="btn primary" data-apply="${id}">√ Take the square root of both sides</button></div>`:''}
+      <div class="fb" id="bfb_${id}"></div></div>`;
+  } else if(b.phase==='calc'){
+    const o=b.pending, lhs=expr(pr.ops.slice(0,b.L-1));
+    if(o.t==='sqrt'){
+      const r=b.br[0];
+      if(r<0) h+=`<div class="picker"><div class="plab">You need a number that, squared, gives <b>${neg(r)}</b>. Is there one?</div>
+        <div class="opbtns"><button class="opb" data-neg="${id}" data-v="no">No: a square can't be negative</button><button class="opb" data-neg="${id}" data-v="yes">Yes: ${neg(-Math.sqrt(-r))}</button></div><div class="fb" id="bfb_${id}"></div></div>`;
+      else if(r===0) h+=`<div class="picker"><div class="plab">√0 = ? </div><div class="row"><span class="math">${lhs} = </span>${numBox('bc_'+id+'_0')}<button class="btn primary" data-calc="${id}">Check</button></div><div class="fb" id="bfb_${id}"></div></div>`;
+      else h+=`<div class="picker"><div class="plab">Which numbers squared make <b>${r}</b>? <span class="small">(there may be more than one!)</span></div>
+        <div class="row"><span class="math">${lhs} = </span>${numBox('bc_'+id+'_0')} <span class="or">or</span> <span class="math">${lhs} = </span>${numBox('bc_'+id+'_1')}<button class="btn primary" data-calc="${id}">Check</button></div><div class="fb" id="bfb_${id}"></div></div>`;
+    } else {
+      h+=`<div class="picker"><div class="plab">Now do the arithmetic on the right side.</div>${b.br.map((r,i)=>`<div class="row"><span class="math">${neg(r)} ${SYM[o.t]} ${o.v} = </span>${numBox('bc_'+id+'_'+i)}</div>`).join('')}
+        <button class="btn primary" data-calc="${id}" style="margin-top:6px">Check</button><div class="fb" id="bfb_${id}"></div></div>`;
+    }
+  }
+  if(!ok&&b.lines.length>1) h+=`<button class="linkbtn" data-restart="${id}" style="margin-top:6px">↺ start this one over</button>`;
+  return card(id,title,h,ok);
+}
+function missMsg(pr,b,t,v){
+  const L=b.L, outer=pr.ops[L-1];
+  const inner=pr.ops.slice(0,L-1).map((o,j)=>({o,j})).reverse().find(({o})=>INV[o.t]===t&&(t==='sqrt'||o.v===v));
+  if(t==='sqrt'&&outer.t!=='sq') return `Not yet! The square isn't on the outside. The <b>${opLab(outer)}</b> happens <i>after</i> the squaring (it's outside the square), so undo it first.`;
+  if(outer.t==='sq'){ if(inner) return `That ${opLab(inner.o)} is <b>inside</b> the parentheses, trapped under the square. Undo the square first.`; return 'The last thing that happened to <i>x</i> was squaring. What undoes squaring?'; }
+  if(inner) return `That undoes ${opLab(inner.o)}, which is further inside. Work from the <b>outside in</b>: undo ${opLab(outer)} first.`;
+  if(t===outer.t) return `${t==='add'?'Adding':t==='sub'?'Subtracting':t==='mul'?'Multiplying':'Dividing'} would make it worse. What undoes ${opWord(outer)}?`;
+  if(t===INV[outer.t]) return `Right idea! Use the same number to undo ${opLab(outer)}.`;
+  return `That doesn't undo ${opLab(outer)}. Look at the last machine in the chain.`;
+}
+function bindBuilders(root,rerender){
+  $$('[data-op]',root).forEach(x=>x.onclick=()=>{ const b=bs(x.dataset.b); b.pick=x.dataset.op; save(); rerender(x.dataset.b,true); const nb=$('#bv_'+x.dataset.b); if(nb) nb.focus(); });
+  $$('[data-restart]',root).forEach(x=>x.onclick=()=>{ delete state.p[x.dataset.restart]; save(); rerender(x.dataset.restart,true); });
+  $$('.num[id^="bv_"]',root).forEach(el=>el.onkeydown=e=>{ if(e.key==='Enter'){ const bt=$(`[data-apply="${el.id.slice(3)}"]`); if(bt) bt.click(); } });
+  $$('[data-apply]',root).forEach(x=>x.onclick=()=>{ const id=x.dataset.apply, pr=P[id], b=bs(id), t=b.pick; let v=null;
+    if(t!=='sqrt'){ v=evalNum($('#bv_'+id).value); if(!isFinite(v)) return fb(id,'no','Type the number to '+({add:'add',sub:'subtract',mul:'multiply by',div:'divide by'})[t]+'.'); }
+    const outer=pr.ops[b.L-1];
+    if(INV[outer.t]===t&&(t==='sqrt'||outer.v===v)){ b.pending={t,v}; b.phase='calc'; save(); rerender(id,true); const c=$(`#bc_${id}_0`); if(c) c.focus(); return; }
+    b.miss++; save(); fb(id,'no',missMsg(pr,b,t,v)); });
+  $$('[data-neg]',root).forEach(x=>x.onclick=()=>{ const id=x.dataset.neg, b=bs(id);
+    if(x.dataset.v==='no'){ b.lines.push({L:b.L-1,br:[],note:'√ both sides',none:true}); b.done=true; b.none=true; b.phase='done'; save(); rerender(id); }
+    else { b.miss++; save(); fb(id,'no',`Check it: (${neg(-Math.sqrt(-b.br[0]))})² = ${Math.abs(b.br[0])}, which is positive. Can any number squared be negative?`); } });
+  $$('.num[id^="bc_"]',root).forEach(el=>el.onkeydown=e=>{ if(e.key==='Enter'){ const id=el.id.split('_')[1]; const bt=$(`[data-calc="${id}"]`); if(bt) bt.click(); } });
+  $$('[data-calc]',root).forEach(x=>x.onclick=()=>{ const id=x.dataset.calc, pr=P[id], b=bs(id), o=b.pending;
+    const vals=$$(`.num[id^="bc_${id}_"]`).map(e=>evalNum(e.value));
+    if(vals.some(v=>!isFinite(v))) return fb(id,'no','Fill in every box with a number.');
+    let want;
+    if(o.t==='sqrt'){ const r=b.br[0];
+      if(r===0){ want=[0]; if(!near(vals[0],0)){ b.miss++; save(); return fb(id,'no','What number times itself is 0?'); } }
+      else { const s=Math.sqrt(r); want=[s,-s];
+        const hasP=vals.some(v=>near(v,s)), hasN=vals.some(v=>near(v,-s));
+        if(!(hasP&&hasN)){ b.miss++; save();
+          if(hasP||hasN) return fb(id,'no',`${hasP?neg(s):neg(-s)} works! But there's another number whose square is ${r}. What about ${hasP?'a negative':'a positive'} number?`);
+          if(vals.some(v=>near(Math.abs(v),r/2))) return fb(id,'no',`Square root isn't dividing by 2. Which number <b>times itself</b> is ${r}?`);
+          return fb(id,'no',`Which number times itself is ${r}? (And don't forget its opposite.)`); } }
+      b.br=want; b.L--; b.lines.push({L:b.L,br:b.br.slice(),note:'√ both sides'+(want.length>1?' (±)':'')});
+    } else {
+      want=b.br.map(r=>apply(o,r)); const bad=want.findIndex((w,i)=>!near(vals[i],w));
+      if(bad>=0){ b.miss++; save(); return fb(id,'no',`Check ${neg(b.br[bad])} ${SYM[o.t]} ${o.v} again.`); }
+      b.br=want; b.L--; b.lines.push({L:b.L,br:b.br.slice(),note:`${SYM[o.t]} ${o.v} both sides`});
+    }
+    b.phase='pick'; b.pick=null; b.pending=null;
+    if(b.L===0){ b.done=true; b.phase='done'; }
+    save(); rerender(id,!b.done); });
+}
+function fb(id,cls,msg){ const e=$('#bfb_'+id); if(e){ e.className='fb '+cls; e.innerHTML=msg; } }
+const solved=id=>!!(state.p[id]&&state.p[id].done);
+
+/* =====================================================================
+   PART 1: Undo it! (inverse operations)
+   ===================================================================== */
+const MACH=[
+  {k:'m1',a:6,o:A(4),opts:[{id:'r',label:'− 4'},{id:'a',label:'+ 4'},{id:'b',label:'÷ 4'},{id:'c',label:'× 4'}]},
+  {k:'m2',a:5,o:M(3),opts:[{id:'r',label:'÷ 3'},{id:'a',label:'− 3'},{id:'b',label:'× 3'},{id:'c',label:'+ 3'}]},
+  {k:'m3',a:12,o:S(7),opts:[{id:'r',label:'+ 7'},{id:'a',label:'− 7'},{id:'b',label:'÷ 7'},{id:'c',label:'× 7'}]},
+  {k:'m4',a:18,o:D(2),opts:[{id:'r',label:'× 2'},{id:'a',label:'÷ 2'},{id:'b',label:'− 2'},{id:'c',label:'+ 2'}]},
+  {k:'m5',a:5,o:SQ,opts:[{id:'r',label:'√ square root'},{id:'a',label:'÷ 2'},{id:'b',label:'− 5'},{id:'c',label:'( )² square it again'}]}];
+const MMSG={m1:{r:'✓ Subtracting undoes adding.',a:'Adding 4 again gives 14, not 6.',b:'10 ÷ 4 = 2.5, not 6.',c:'10 × 4 = 40, not 6.'},
+  m2:{r:'✓ Dividing undoes multiplying.',a:'15 − 3 = 12, not 5.',b:'15 × 3 = 45, not 5.',c:'15 + 3 = 18, not 5.'},
+  m3:{r:'✓ Adding undoes subtracting.',a:'5 − 7 = −2, not 12.',b:'5 ÷ 7 isn\'t 12.',c:'5 × 7 = 35, not 12.'},
+  m4:{r:'✓ Multiplying undoes dividing.',a:'9 ÷ 2 = 4.5, not 18.',b:'9 − 2 = 7, not 18.',c:'9 + 2 = 11, not 18.'},
+  m5:{r:'✓ The square root undoes squaring: √25 = 5.',a:'Squaring isn\'t doubling! 5² = 5 × 5 = 25, and 25 ÷ 2 = 12.5.',b:'That only works because the input was 5. Try it with 6: 6² = 36, and 36 − 5 ≠ 6.',c:'25² = 625. That goes further away!'}};
+function machineRow(a,o,out,undo){
+  return `<div class="chain"><span class="cx">${a}</span><span class="arr">→</span><span class="mach ${o.t==='sq'?'sq':''}">${opChip(o)}</span><span class="arr">→</span><span class="cout">${out}</span>
+    ${undo?`<span class="arr back">→</span><span class="mach undo">${undo}</span><span class="arr back">→</span><span class="cx">${a}</span>`:`<span class="arr back">→</span><span class="mach undo q">?</span><span class="arr back">→</span><span class="cx">${a}</span>`}</div>`;
+}
+function part1(){
+  $('#stage').innerHTML=`<section><div class="intro"><span class="tag">Part 1 · Inverse operations</span><h2>Undo it!</h2>
+    <p>Every operation has an <b>inverse</b>: another operation that undoes it and gets you back where you started. A number goes into a machine and comes out changed. Which machine sends it back?</p></div>
+    <div class="card panel" id="p1" style="max-width:900px;margin:0 auto"></div></section>`;
+  upd1();
+}
+function upd1(sc){
+  const P1=$('#p1'); let h='', prev=true;
+  for(const m of MACH){ if(!prev) break;
+    const out=m.o.t==='sq'?m.a*m.a:apply(m.o,m.a), ok=Q(m.k)==='r';
+    const pk=Q(m.k);
+    const btns=shuffle(m.opts,m.k).map(o=>`<button class="choice ${pk===o.id?(o.id==='r'?'ok':'no'):''}" data-c="${m.k}" data-v="${o.id}" ${ok?'disabled':''}>${o.label}</button>`).join('');
+    h+=card(m.k,m.o.t==='sq'?'The squaring machine':'Undo the machine',`<p>${m.a} goes into the <b>${opChip(m.o)}</b> machine and ${out} comes out. Which machine turns ${out} back into ${m.a}?</p>
+      ${machineRow(m.a,m.o,out,ok?(m.o.t==='sq'?'√':opChip({t:INV[m.o.t],v:m.o.v})):null)}<div class="choices">${btns}</div>${pk?`<div class="fb ${ok?'ok':'no'}">${MMSG[m.k][pk]}</div>`:''}`,ok);
+    prev=ok; }
+  if(prev){ const ok=Q('m6');
+    h+=card('m6','A puzzle about squaring',`<p>A number went into the <b>squaring machine</b> and <b>49</b> came out. What number could have gone in? Find every answer.</p>
+      <div class="chain"><span class="cx q">?</span><span class="arr">→</span><span class="mach sq">( )²</span><span class="arr">→</span><span class="cout">49</span></div>
+      ${ok?`<div class="fb ok">✓ Both work! 7² = 49 <b>and</b> (−7)² = (−7)(−7) = 49. So when you undo a square, there are usually <b>two</b> answers: <b>±7</b> ("plus or minus 7").</div>`
+        :`<div class="row"><i>x</i> = ${numBox('m6a')} <span class="or">or</span> <i>x</i> = ${numBox('m6b',86,'(if any)')} <button class="btn primary" id="m6btn">Check</button></div><div class="fb" id="fb_m6"></div>`}`,ok);
+    prev=ok; }
+  if(prev){
+    h+=card('pairs','Inverse operation pairs',`<table class="tbl pairs"><tr><th>Operation</th><th>Undo it with</th></tr>
+      <tr><td>+ add</td><td>− subtract</td></tr><tr><td>− subtract</td><td>+ add</td></tr><tr><td>× multiply</td><td>÷ divide</td></tr><tr><td>÷ divide</td><td>× multiply</td></tr>
+      <tr class="hl"><td>( )² square</td><td>√ square root, and write <b>±</b></td></tr></table>
+      <div class="wb">📓 <b>Notes:</b> copy this table. Next to the last row write: "√49 = 7, but x² = 49 means x = ±7."</div>`,true);
+    unlock(2); h+=nextBtn(2,'Next: Square roots →'); }
+  P1.innerHTML=h; bindChoices(P1,k=>upd1(k)); bindGo(P1);
+  const mb=$('#m6btn'); if(mb) mb.onclick=()=>{ const a=evalNum($('#m6a').value), b=evalNum($('#m6b').value), vs=[a,b].filter(isFinite);
+    const p=vs.some(v=>near(v,7)), n=vs.some(v=>near(v,-7)), f=$('#fb_m6');
+    if(p&&n){ Q('m6',true); upd1('m6'); return; }
+    f.className='fb no'; f.innerHTML=p?'7 works! Is there another number that, multiplied by itself, makes 49? Think negative.':n?'−7 works! Is there a positive number too?':vs.some(v=>near(v,24.5))?'Squaring isn\'t doubling. Which number <b>times itself</b> is 49?':'Which number times itself is 49?'; };
+  if(sc) scrollTo(sc);
+}
+
+/* =====================================================================
+   PART 2: x² = number
+   ===================================================================== */
+def('a1',[SQ],49); def('a2',[SQ],100); def('a3',[SQ],0); def('a4',[SQ],-16);
+function part2(){
+  $('#stage').innerHTML=`<section><div class="intro"><span class="tag">Part 2 · One step</span><h2>Square roots</h2>
+    <p>To solve <b class="math"><i>x</i><sup>2</sup> = 49</b>, undo the square: take the <b>square root of both sides</b>. Remember there can be two answers!</p>
+    <div class="how">🛠 <b>How the solver works:</b> look at the machine chain. The <b class="o">orange</b> machine is the last thing that happened to <i>x</i>, so undo it first. Pick the inverse operation, then do the arithmetic yourself.</div></div>
+    <div class="card panel" id="p2" style="max-width:900px;margin:0 auto"></div></section>`;
+  upd2();
+}
+function upd2(sc,noScroll){
+  const R=$('#p2'); let h='', prev=true;
+  const items=[['a1','Problem 1'],['a2','Problem 2'],['a3','Problem 3'],['a4','Problem 4']];
+  for(const [id,t] of items){ if(!prev) break; h+=builder(id,t); prev=solved(id); }
+  if(prev){ h+=cq('cnt','How many solutions?','Look back at problems 1–4. Which rule matches what you found for <b class="math"><i>x</i><sup>2</sup> = <i>k</i></b>?',
+      [{id:'r',label:'k positive → 2 solutions · k = 0 → 1 · k negative → none'},{id:'a',label:'Always 2 solutions'},{id:'b',label:'k positive → 1 solution · k negative → 1 solution'}],'r',
+      {r:'✓ A positive number has two square roots (±). Zero has only one (0). A negative number has no real square root, because any number times itself is 0 or positive.',a:'Look at problems 3 and 4 again.',b:'Look at problem 1: 7 and −7 both worked.'});
+    prev=Q('cnt')==='r'; }
+  if(prev){ unlock(3); h+=nextBtn(3,'Next: Inside or outside? →'); }
+  R.innerHTML=h; bindBuilders(R,(id,ns)=>upd2(id,ns)); bindChoices(R,k=>upd2(k)); bindGo(R);
+  if(sc&&!noScroll) scrollTo(sc);
+}
+
+/* =====================================================================
+   PART 3: constants inside vs. outside the square
+   ===================================================================== */
+def('b1',[SQ,A(5)],41); def('b2',[A(5),SQ],36); def('b3',[SQ,S(11)],25); def('b4',[S(4),SQ],49);
+const SORT=[{k:'s1',ops:[A(2),SQ],r:81,a:'sqrt'},{k:'s2',ops:[SQ,A(2)],r:83,a:'as'},{k:'s3',ops:[S(9),SQ],r:16,a:'sqrt'},{k:'s4',ops:[SQ,S(9)],r:16,a:'as'}];
+function part3(){
+  $('#stage').innerHTML=`<section><div class="intro"><span class="tag">Part 3 · Order matters</span><h2>Inside or outside the square?</h2>
+    <p>These look almost the same, but they are built in a different order:</p>
+    <div class="cmp"><div><div class="bigeq sm"><span class="math"><i>x</i><sup>2</sup> + 5</span></div>${chain([SQ,A(5)],2,'')}<p class="small"><b>Square first, then add 5.</b> The 5 is <b>outside</b> the square.</p></div>
+    <div><div class="bigeq sm"><span class="math">(<i>x</i> + 5)<sup>2</sup></span></div>${chain([A(5),SQ],2,'')}<p class="small"><b>Add 5 first, then square.</b> The 5 is <b>inside</b> the parentheses.</p></div></div>
+    <p>To solve, undo in <b>reverse order</b>, from the outside in. Think about putting on socks and then shoes: to undo it, the shoes come off first.</p></div>
+    <div class="card panel" id="p3" style="max-width:900px;margin:0 auto"></div></section>`;
+  upd3();
+}
+function upd3(sc,noScroll){
+  const R=$('#p3'); let h='', prev=true;
+  h+=cq('f1','Undo first?','To solve <b class="math"><i>x</i><sup>2</sup> + 5 = 41</b>, what should you undo first?',
+    [{id:'r',label:'Subtract 5'},{id:'a',label:'Take the square root'}],'r',{r:'✓ The +5 is outside the square, so it comes off first.',a:'√(x² + 5) is <b>not</b> x + √5. The +5 is outside the square, so undo it first.'});
+  prev=Q('f1')==='r';
+  if(prev){ h+=builder('b1','Solve it'); prev=solved('b1'); }
+  if(prev){ h+=cq('f2','Undo first?','To solve <b class="math">(<i>x</i> + 5)<sup>2</sup> = 36</b>, what should you undo first?',
+    [{id:'r',label:'Take the square root'},{id:'a',label:'Subtract 5'}],'r',{r:'✓ The +5 is trapped inside the parentheses. The square is on the outside, so the square root comes first.',a:'The 5 is inside the parentheses. It happened <i>before</i> the squaring, so it gets undone <i>after</i>.'});
+    prev=Q('f2')==='r'; }
+  if(prev){ h+=builder('b2','Solve it'); prev=solved('b2'); }
+  if(prev){ const done=SORT.every(s=>Q(s.k)===s.a);
+    h+=card('sort','Sort them: what comes off first?',`<p>For each equation, decide what you undo <b>first</b>.</p>
+      <div class="sortg">${SORT.map(s=>{const pk=Q(s.k), ok=pk===s.a; return `<div class="sorti ${pk?(ok?'ok':'no'):''}"><div class="math">${expr(s.ops)} = ${s.r}</div>
+        <div class="choices sm"><button class="choice ${pk==='sqrt'?(ok?'ok':'no'):''}" data-c="${s.k}" data-v="sqrt" ${ok?'disabled':''}>√ first</button><button class="choice ${pk==='as'?(ok?'ok':'no'):''}" data-c="${s.k}" data-v="as" ${ok?'disabled':''}>${s.ops[1].t==='add'||s.ops[0].t==='add'?'− 2':'+ 9'} first</button></div></div>`;}).join('')}</div>
+      ${done?'<div class="fb ok">✓ If the constant is <b>inside</b> the parentheses → square root first. If it\'s <b>outside</b> → add or subtract first.</div>':SORT.some(s=>Q(s.k)&&Q(s.k)!==s.a)?'<div class="fb no">Look for parentheses. Is the number inside them (with x) or outside the square?</div>':''}`,done);
+    prev=done; }
+  if(prev){ h+=builder('b3','Practice 1'); prev=solved('b3'); }
+  if(prev){ h+=builder('b4','Practice 2'); prev=solved('b4'); }
+  if(prev){ h+=cq('lin','Lin\'s mistake','Lin solved <b class="math">(<i>x</i> + 3)<sup>2</sup> = 16</b> like this: <span class="math">x + 3 = 4</span>, so <span class="math">x = 1</span>. What did she miss?',
+      [{id:'r',label:'x + 3 could also be −4, so x = −7 is a solution too'},{id:'a',label:'She should have subtracted 3 first'},{id:'b',label:'Nothing, x = 1 is the only answer'}],'r',
+      {r:'✓ Check: (−7 + 3)² = (−4)² = 16. ✓ Writing ± when you take the square root keeps both answers.',a:'The 3 is inside the parentheses, so the square root does come first. Her order was fine. What about the negative?',b:'Try x = −7: (−7 + 3)² = (−4)² = ?'});
+    prev=Q('lin')==='r'; }
+  if(prev){ unlock(4); h+=nextBtn(4,'Next: More layers →'); }
+  R.innerHTML=h; bindBuilders(R,(id,ns)=>upd3(id,ns)); bindChoices(R,k=>upd3(k)); bindGo(R);
+  if(sc&&!noScroll) scrollTo(sc);
+}
+
+/* =====================================================================
+   PART 4: multiplication & division layers
+   ===================================================================== */
+def('c1',[SQ,M(2)],72); def('c2',[SQ,D(3)],12); def('c3',[SQ,M(2),A(3)],35); def('c4',[S(1),SQ,M(3)],48); def('c5',[A(4),SQ,D(2)],18); def('c6',[A(3),SQ,M(2),S(5)],45);
+function part4(){
+  $('#stage').innerHTML=`<section><div class="intro"><span class="tag">Part 4 · More layers</span><h2>Peel it like an onion</h2>
+    <p>Now <i>x</i> goes through more machines. Same rule: undo the <b>last</b> machine first and work your way in toward <i>x</i>. Get the squared part <b>all by itself</b> before you take the square root.</p></div>
+    <div class="card panel" id="p4" style="max-width:900px;margin:0 auto"></div></section>`;
+  upd4();
+}
+function upd4(sc,noScroll){
+  const R=$('#p4'); let h='', prev=true;
+  const items=[['c1','Level 1',''],['c2','Level 2',''],['c3','Level 3','Two machines outside the square this time.'],['c4','Level 4','Where is the 1? Where is the 3?'],['c5','Level 5',''],['c6','Boss level','Four machines! Work from the outside in.']];
+  for(const [id,t,intro] of items){ if(!prev) break; h+=builder(id,t,{intro}); prev=solved(id);
+    if(id==='c1'&&prev){ h+=cq('co','Only x is squared','In <b class="math">2<i>x</i><sup>2</sup></b>, what gets squared?',[{id:'r',label:'Only x (then it\'s multiplied by 2)'},{id:'a',label:'2x, all of it'}],'r',
+      {r:'✓ Exponents happen before multiplying, so 2x² means 2 · x². (If both were squared, it would be written (2x)².)',a:'Order of operations: exponents come before multiplication. Without parentheses, only x is squared.'}); prev=Q('co')==='r'; } }
+  if(prev){ unlock(5); h+=`<div class="wb">📓 <b>Notes:</b> write the rule in your own words: "Undo from the outside in. Get the squared part alone, then take the square root and write ±."</div>`+nextBtn(5,'Next: On your own →'); }
+  R.innerHTML=h; bindBuilders(R,(id,ns)=>upd4(id,ns)); bindChoices(R,k=>upd4(k)); bindGo(R);
+  if(sc&&!noScroll) scrollTo(sc);
+}
+
+/* =====================================================================
+   PART 5: on your own (type the solutions; builder available as help)
+   ===================================================================== */
+def('d1',[SQ,M(4),S(1)],99); def('d2',[S(6),SQ,A(2)],51); def('d3',[A(2),SQ,M(5)],0); def('d4',[S(3),SQ,D(4),A(6)],2); def('d5',[A(1),SQ,M(3),S(10)],65);
+function part5(){
+  $('#stage').innerHTML=`<section><div class="intro"><span class="tag">Part 5 · Challenge</span><h2>On your own</h2>
+    <p>Solve each equation in your notebook, then type your solutions. Stuck? Open the step-by-step solver.</p></div>
+    <div class="card panel" id="p5" style="max-width:900px;margin:0 auto"></div></section>`;
+  upd5();
+}
+function upd5(sc,noScroll){
+  const R=$('#p5'); let h='', prev=true, n=0;
+  for(const id of ['d1','d2','d3','d4','d5']){ if(!prev) break; n++;
+    const pr=P[id], key='own_'+id, ok=Q(key), help=Q(key+'H');
+    const tru=sols(pr);
+    let body=`<div class="bigeq">${eqHTML(pr.ops,[pr.rhs])}</div>`;
+    if(ok) body+=`<div class="fb ok">✓ ${tru.length?tru.map(v=>`<i>x</i> = ${neg(v)}`).join(' and '):'No real solution'}${Q(key+'T')>1?'':' on the first try!'}</div>`;
+    else { body+=`<div class="row"><i>x</i> = ${numBox('o_'+id+'_0')} <span class="or">or</span> <i>x</i> = ${numBox('o_'+id+'_1',86,'(if any)')} <button class="btn primary" data-own="${id}">Check</button></div>
+      <div class="row"><button class="btn" data-ownnone="${id}">No real solution</button> ${help?'':`<button class="linkbtn" data-help="${id}">🛠 Help me step by step</button>`}</div><div class="fb" id="ofb_${id}"></div>`;
+      if(help){ body+=`<div class="helpbox">`+builder(id,'Step-by-step solver').replace(/^<div class="qstep[^"]*"/,'<div class="qstep inner"')+`</div>`; } }
+    h+=card(key,`Challenge ${n}`,body,ok);
+    prev=ok; }
+  if(prev) h+=`<div class="celebrate">🎉 <b>You did it!</b> You can solve equations by undoing operations from the outside in, and you know a square root gives <b>two</b>, one, or no solutions.</div>`;
+  R.innerHTML=h; bindBuilders(R,(id,ns)=>upd5('own_'+id,ns)); bindGo(R);
+  $$('[data-help]',R).forEach(b=>b.onclick=()=>{ Q('own_'+b.dataset.help+'H',true); upd5('own_'+b.dataset.help,true); });
+  const grade=(id,vals)=>{ const key='own_'+id, tru=sols(P[id]); Q(key+'T',(Q(key+'T')||0)+1);
+    const got=[...new Set(vals.filter(isFinite).map(v=>Math.round(v*1e6)/1e6))];
+    const f=$('#ofb_'+id);
+    const match=got.length===tru.length&&tru.every(t=>got.some(g=>near(g,t)));
+    if(match){ Q(key,true); upd5(key); return; }
+    f.className='fb no';
+    if(!tru.length) f.innerHTML=got.length?'Check the step where you take the square root. What is the squared part equal to?':'';
+    else if(!got.length) f.innerHTML='This one does have a real solution. Get the squared part by itself: is it equal to a positive number or 0?';
+    else if(got.length<tru.length&&tru.some(t=>got.some(g=>near(g,t)))) f.innerHTML='One of those is right! Did you forget the ± when you took the square root?';
+    else if(got.some(g=>tru.some(t=>near(g,t)))) f.innerHTML='Part of that is right. Check each answer by plugging it back in.';
+    else f.innerHTML='Not quite. Plug your answer back in to check, or open the step-by-step solver.'; };
+  $$('[data-own]',R).forEach(b=>b.onclick=()=>{ const id=b.dataset.own; const v=[0,1].map(i=>evalNum($(`#o_${id}_${i}`).value)); if(!v.some(isFinite)){ const f=$('#ofb_'+id); f.className='fb no'; f.textContent='Type at least one solution, or choose "No real solution".'; return; } grade(id,v); });
+  $$('[data-ownnone]',R).forEach(b=>b.onclick=()=>grade(b.dataset.ownnone,[]));
+  if(sc&&!noScroll) scrollTo(sc);
+}
+
+render();
+})();
+</script>
+</body></html>
