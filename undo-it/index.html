@@ -313,7 +313,7 @@ const DB = (() => {
 
 <script>
 (function(){
-const KEY='undoIt.v1';
+const KEY='undoIt.v2';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const neg=n=>String(n).replace('-','−');
@@ -617,7 +617,7 @@ function upd2(sc,noScroll){
 /* =====================================================================
    PART 3: constants inside vs. outside the square
    ===================================================================== */
-def('b1',[SQ,A(5)],41); def('b2',[A(5),SQ],36); def('b3',[SQ,S(11)],25); def('b4',[S(4),SQ],49);
+def('b1',[SQ,A(5)],86); def('b2',[A(5),SQ],64); def('b3',[SQ,S(11)],14); def('b4',[S(4),SQ],9);
 const SORT=[{k:'s1',ops:[A(2),SQ],r:81,a:'sqrt'},{k:'s2',ops:[SQ,A(2)],r:83,a:'as'},{k:'s3',ops:[S(9),SQ],r:16,a:'sqrt'},{k:'s4',ops:[SQ,S(9)],r:16,a:'as'}];
 function part3(){
   $('#stage').innerHTML=`<section><div class="intro"><span class="tag">Part 3 · Order matters</span><h2>Inside or outside the square?</h2>
@@ -630,11 +630,11 @@ function part3(){
 }
 function upd3(sc,noScroll){
   const R=$('#p3'); let h='', prev=true;
-  h+=cq('f1','Undo first?','To solve <b class="math"><i>x</i><sup>2</sup> + 5 = 41</b>, what should you undo first?',
+  h+=cq('f1','Undo first?','To solve <b class="math"><i>x</i><sup>2</sup> + 5 = 86</b>, what should you undo first?',
     [{id:'r',label:'Subtract 5'},{id:'a',label:'Take the square root'}],'r',{r:'✓ The +5 is outside the square, so it comes off first.',a:'√(x² + 5) is <b>not</b> x + √5. The +5 is outside the square, so undo it first.'});
   prev=Q('f1')==='r';
   if(prev){ h+=builder('b1','Solve it'); prev=solved('b1'); }
-  if(prev){ h+=cq('f2','Undo first?','To solve <b class="math">(<i>x</i> + 5)<sup>2</sup> = 36</b>, what should you undo first?',
+  if(prev){ h+=cq('f2','Undo first?','To solve <b class="math">(<i>x</i> + 5)<sup>2</sup> = 64</b>, what should you undo first?',
     [{id:'r',label:'Take the square root'},{id:'a',label:'Subtract 5'}],'r',{r:'✓ The +5 is trapped inside the parentheses. The square is on the outside, so the square root comes first.',a:'The 5 is inside the parentheses. It happened <i>before</i> the squaring, so it gets undone <i>after</i>.'});
     prev=Q('f2')==='r'; }
   if(prev){ h+=builder('b2','Solve it'); prev=solved('b2'); }
@@ -658,7 +658,7 @@ function upd3(sc,noScroll){
 /* =====================================================================
    PART 4: multiplication & division layers
    ===================================================================== */
-def('c1',[SQ,M(2)],72); def('c2',[SQ,D(3)],12); def('c3',[SQ,M(2),A(3)],35); def('c4',[S(1),SQ,M(3)],48); def('c5',[A(4),SQ,D(2)],18); def('c6',[A(3),SQ,M(2),S(5)],45);
+def('c1',[SQ,M(2)],32); def('c2',[SQ,D(3)],27); def('c3',[SQ,M(2),A(3)],203); def('c4',[S(1),SQ,M(3)],27); def('c5',[A(4),SQ,D(2)],32); def('c6',[A(3),SQ,M(2),S(5)],93);
 function part4(){
   $('#stage').innerHTML=`<section><div class="intro"><span class="tag">Part 4 · More layers</span><h2>Peel it like an onion</h2>
     <p>Now <i>x</i> goes through more machines. Same rule: undo the <b>last</b> machine first and work your way in toward <i>x</i>. Get the squared part <b>all by itself</b> before you take the square root.</p></div>
@@ -679,7 +679,7 @@ function upd4(sc,noScroll){
 /* =====================================================================
    PART 5: on your own (type the solutions; builder available as help)
    ===================================================================== */
-def('d1',[SQ,M(4),S(1)],99); def('d2',[S(6),SQ,A(2)],51); def('d3',[A(2),SQ,M(5)],0); def('d4',[S(3),SQ,D(4),A(6)],2); def('d5',[A(1),SQ,M(3),S(10)],65);
+def('d1',[SQ,M(4),S(1)],99); def('d2',[S(6),SQ,A(2)],38); def('d3',[A(2),SQ,M(5)],0); def('d4',[S(3),SQ,D(4),A(6)],2); def('d5',[A(1),SQ,M(3),S(10)],353);
 function part5(){
   $('#stage').innerHTML=`<section><div class="intro"><span class="tag">Part 5 · Challenge</span><h2>On your own</h2>
     <p>Solve each equation in your notebook, then type your solutions. Stuck? Open the step-by-step solver.</p></div>

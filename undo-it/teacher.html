@@ -276,23 +276,23 @@ function v2(){
 }
 /* Part 3 */
 function v3(){
-  const R=real(); if(!R.length) return V(none()); const items=[['b1','x² + 5 = 41'],['b2','(x + 5)² = 36'],['b3','x² − 11 = 25'],['b4','(x − 4)² = 49']];
+  const R=real(); if(!R.length) return V(none()); const items=[['b1','x² + 5 = 86'],['b2','(x + 5)² = 64'],['b3','x² − 11 = 14'],['b4','(x − 4)² = 9']];
   const sortOk=s=>['s1','s3'].every(k=>Qq(s,k)==='sqrt')&&['s2','s4'].every(k=>Qq(s,k)==='as');
   V(`<div class="pills">${pill('Undo +5 first (outside)',okN(R,'f1','r'),R)}${pill('√ first (inside)',okN(R,'f2','r'),R)}${pill('Sort',R.filter(sortOk).length,R)}${pill('Lin\'s ±',okN(R,'lin','r'),R)}${tagPills(R,items.map(i=>i[0]))}</div>
   <div class="card"><h2>Inside or outside the square?</h2>${builderTable(R,items,[['Sort',s=>{const any=['s1','s2','s3','s4'].some(k=>Qq(s,k)); return !any?'<span class="dim">—</span>':sortOk(s)?'<span class="pc ok">✓</span>':'<span class="pc no">…</span>';}],['Lin',s=>chCell(s,'lin','r')]])}${watchNote}</div>
-  <div style="height:14px"></div><div class="grid2">${tally('x² + 5 = 41: undo first?',R,s=>Qq(s,'f1'),[{id:'r',label:'subtract 5'},{id:'a',label:'square root'}],'r')}
-  ${tally('(x + 5)² = 36: undo first?',R,s=>Qq(s,'f2'),[{id:'r',label:'square root'},{id:'a',label:'subtract 5'}],'r')}
+  <div style="height:14px"></div><div class="grid2">${tally('x² + 5 = 86: undo first?',R,s=>Qq(s,'f1'),[{id:'r',label:'subtract 5'},{id:'a',label:'square root'}],'r')}
+  ${tally('(x + 5)² = 64: undo first?',R,s=>Qq(s,'f2'),[{id:'r',label:'square root'},{id:'a',label:'subtract 5'}],'r')}
   ${tally('Lin solved (x + 3)² = 16 as x = 1',R,s=>Qq(s,'lin'),[{id:'r',label:'missed x = −7'},{id:'a',label:'should subtract 3 first'},{id:'b',label:'x = 1 is the only answer'}],'r')}</div>`);
 }
 /* Part 4 */
 function v4(){
-  const R=real(); if(!R.length) return V(none()); const items=[['c1','2x² = 72'],['c2','x²/3 = 12'],['c3','2x² + 3 = 35'],['c4','3(x − 1)² = 48'],['c5','(x + 4)²/2 = 18'],['c6','2(x + 3)² − 5 = 45']];
+  const R=real(); if(!R.length) return V(none()); const items=[['c1','2x² = 32'],['c2','x²/3 = 27'],['c3','2x² + 3 = 203'],['c4','3(x − 1)² = 27'],['c5','(x + 4)²/2 = 32'],['c6','2(x + 3)² − 5 = 93']];
   V(`<div class="pills">${items.map(i=>pill(i[1],R.filter(s=>(PB(s,i[0])||{}).done).length,R)).join('')}${tagPills(R,items.map(i=>i[0]))}</div>
   <div class="card"><h2>More layers</h2>${builderTable(R,items,[['Only x²',s=>chCell(s,'co','r')]])}${watchNote}</div>`);
 }
 /* Part 5 */
 function v5(){
-  const R=real(); if(!R.length) return V(none()); const items=[['d1','4x² − 1 = 99'],['d2','(x − 6)² + 2 = 51'],['d3','5(x + 2)² = 0'],['d4','(x − 3)²/4 + 6 = 2'],['d5','3(x + 1)² − 10 = 65']];
+  const R=real(); if(!R.length) return V(none()); const items=[['d1','4x² − 1 = 99'],['d2','(x − 6)² + 2 = 38'],['d3','5(x + 2)² = 0'],['d4','(x − 3)²/4 + 6 = 2'],['d5','3(x + 1)² − 10 = 353']];
   const cell=(s,id)=>{ const k='own_'+id, ok=Qq(s,k), t=Qq(s,k+'T')||0, h=Qq(s,k+'H');
     if(!ok&&!t&&!h) return '<span class="dim">—</span>';
     return `<span class="pc ${ok?'ok':'no'}">${ok?'✓':'…'}${t>1||(!ok&&t)?` <span class="tries">(${t} tr${t>1?'ies':'y'})</span>`:''}</span>${h?' <span class="half">used solver</span>':''}${Qq(s,k+'pm')?' <span class="half">missed ±</span>':''}`; };
