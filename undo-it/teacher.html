@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undo It! · Teacher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#4B9CD3;--blue-d:#2F7AB0;--navy:#13294B;--orange:#F56600;--orange-l:#FFE3CF;--bg:#F4F8FC;--line:#DCE5EF;--muted:#5B6678;--good:#1E9E5A;--bad:#D64545;--ink:#1B2433}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff}
+.hwrap{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--orange);display:grid;place-items:center;font-size:24px}
+.brand h1{margin:0;font-size:1.3rem}.brand p{margin:0;font-size:.85rem;color:#BFD8EE}
+.hb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hbtn{background:transparent;border:1px solid #4A6488;color:#DCE8F5;border-radius:10px;padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none}
+.hbtn:hover{background:#1F3A63}.hbtn.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.codebar{max-width:1280px;margin:0 auto;padding:0 20px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.code{background:#fff;color:var(--navy);border-radius:12px;padding:6px 16px;font-weight:800;font-size:2rem;letter-spacing:.25em}
+.joinurl{color:#DCE8F5;font-size:.95rem}.joinurl b{color:#fff}
+.count{margin-left:auto;background:#1F3A63;border-radius:10px;padding:8px 12px;font-size:.9rem}
+main{max-width:1280px;margin:0 auto;padding:18px 16px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(19,41,75,.05),0 6px 20px rgba(19,41,75,.05)}
+.phases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:800px){.phases{grid-template-columns:repeat(2,1fr)}}
+.ph{border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.ph.cur{border-color:var(--blue);background:#EEF6FD}
+.ph h3{margin:0;font-size:1rem;color:var(--navy)}.ph small{color:var(--muted);font-size:.8rem}
+.ph .here{font-size:.85rem;color:var(--muted)}
+.btn{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--navy);padding:8px 14px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{color:var(--bad)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.big{padding:12px 18px;font-size:1rem}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{border:0;background:#E6EEF6;color:var(--navy);font:inherit;font-weight:600;padding:8px 14px;border-radius:10px;cursor:pointer}
+.tab.on{background:var(--navy);color:#fff}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.grid2.wl{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:900px){.grid2,.grid2.wl{grid-template-columns:1fr}}
+h2{margin:0 0 10px;color:var(--navy);font-size:1.1rem}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{background:#EEF5FB;border-radius:99px;padding:6px 12px;font-size:.88rem;color:var(--navy)}.pill b{color:var(--blue-d)}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th{background:#EEF5FB;color:var(--navy);font-weight:600;padding:8px;text-align:left}
+.tbl td{padding:7px 8px;border-bottom:1px solid #EEF2F6;vertical-align:top}
+.tbl td.c,.tbl th.c{text-align:center}
+.bars .row{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr 36px;gap:10px;align-items:center;margin-bottom:8px;font-size:.88rem}
+.bar{height:24px;background:#E5ECF3;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;background:var(--blue)}
+.bar i.ok{background:var(--good)}.bar i.no{background:#E9A3A3}
+.eq{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:1.05rem}
+.ok{color:var(--good)}.no{color:var(--bad)}.dim{color:#A0AABB}
+.tries{font-size:.75rem;color:var(--muted)}
+.steps{display:inline-flex;gap:3px}.steps i{width:14px;height:8px;border-radius:4px;background:#E1E8F0;display:block}.steps i.on{background:var(--good)}
+.online{display:inline-block;width:9px;height:9px;border-radius:50%;background:#C3CCD8;margin-right:6px}.online.y{background:var(--good)}
+.tag{font-size:.7rem;background:var(--orange-l);color:#B44A00;border-radius:99px;padding:1px 7px;font-weight:600}
+.landing{max-width:480px;margin:40px auto;display:flex;flex-direction:column;gap:14px;text-align:center}
+.landing h2{font-size:1.5rem}
+.err{color:var(--bad);font-weight:600;min-height:1.2em;margin:0}
+.banner{background:#FFF4EC;border:1px solid #FFD2B0;border-radius:12px;padding:10px 12px;font-size:.88rem;color:#7A3A0B;text-align:left}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 0}
+.note{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#FFF1E6;border-radius:8px;padding:3px 9px;font-size:.88rem}
+.chip.ok{background:#EAF8F0;color:var(--good);font-weight:700}
+.stack{display:flex;flex-direction:column;gap:14px}
+.pc{font-size:.85rem;white-space:nowrap}.pc .bx{font-size:.75rem}
+.wl{font-size:.85rem;margin:2px 0}.wl .eq{color:var(--bad)}
+#pv{display:none}#pv.on{display:block}
+.pvbar{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pvbar .lbl{font-weight:700;color:var(--navy);margin-right:6px}
+.pvbar .sbtn{font:inherit;font-weight:600;font-size:.85rem;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:10px;padding:6px 12px;cursor:pointer}
+.pvbar .sbtn.cur{background:var(--blue);border-color:var(--blue);color:#fff}
+.pvbar .frz{margin-left:auto;font-size:.85rem;font-weight:700;border-radius:99px;padding:5px 12px;background:#EEF5FB;color:var(--navy)}
+.pvbar .frz.on{background:var(--orange);color:#fff}
+.pvframe{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#fff}
+.skc{display:inline-flex;gap:3px;vertical-align:middle}.sd{display:inline-block;width:11px;height:11px;border-radius:50%;background:#DCE5EF;vertical-align:middle}.sd.ok{background:#1E9E5A}.sd.no{background:#D64545}.hot{color:#C0392B}.tbl td.eq{white-space:nowrap}.half{display:inline-block;background:#FDECEA;color:#C0392B;font-weight:700;border-radius:6px;padding:0 5px;font-size:.78rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand"><div class="logo">↩️</div><div><h1>Lesson 2: Undo It!</h1><p>Teacher dashboard</p></div></div>
+    <div class="hb" id="hb"></div>
+  </div>
+  <div class="codebar" id="codebar"></div>
+</header>
+<main id="app"></main>
+<div id="pv"><div class="pvbar" id="pvbar"></div><iframe class="pvframe" id="pvf" title="Student view"></iframe></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDkuZVoCbhVotMLGi_iI8wGYCrRKie8ex8",
+  authDomain: "exponentproperties-7198b.firebaseapp.com",
+  databaseURL: "https://exponentproperties-7198b-default-rtdb.firebaseio.com",
+  projectId: "exponentproperties-7198b",
+  appId: "1:189445254765:web:3e6f1c783f9b6fdfa85964"
+};
+const DB = (() => {
+  const live = !!FIREBASE_CONFIG.databaseURL && typeof firebase !== 'undefined';
+  if (live) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const fdb = firebase.database();
+    let offset = 0;
+    fdb.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+    return {
+      mode: 'live', ts: () => firebase.database.ServerValue.TIMESTAMP, now: () => Date.now() + offset,
+      set: (p, v) => fdb.ref(p).set(v), update: (p, v) => fdb.ref(p).update(v), remove: p => fdb.ref(p).remove(),
+      once: p => fdb.ref(p).once('value').then(s => s.val()),
+      on: (p, cb) => { const r = fdb.ref(p); const h = r.on('value', s => cb(s.val())); return () => r.off('value', h); }
+    };
+  }
+  const KEY = 'undo:tree', subs = [];
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const get = (t, p) => { const v = p.split('/').reduce((o, k) => (o == null ? null : o[k]), t); return v === undefined ? null : v; };
+  const clone = v => (v == null ? null : JSON.parse(JSON.stringify(v)));
+  const notify = () => { const t = read(); subs.slice().forEach(s => s.cb(clone(get(t, s.p)))); };
+  window.addEventListener('storage', e => { if (e.key === KEY) notify(); });
+  function write(p, v) {
+    const t = read(), ks = p.split('/'); let o = t;
+    ks.slice(0, -1).forEach(k => { if (typeof o[k] !== 'object' || o[k] === null) o[k] = {}; o = o[k]; });
+    if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v;
+    localStorage.setItem(KEY, JSON.stringify(t)); notify();
+  }
+  return {
+    mode: 'local', ts: () => Date.now(), now: () => Date.now(),
+    set: (p, v) => { write(p, clone(v)); return Promise.resolve(); },
+    update: (p, v) => { Object.keys(v).forEach(k => write(p + '/' + k, clone(v[k]))); return Promise.resolve(); },
+    remove: p => { write(p, null); return Promise.resolve(); },
+    once: p => Promise.resolve(clone(get(read(), p))),
+    on: (p, cb) => { const s = { p, cb }; subs.push(s); setTimeout(() => { if (subs.includes(s)) cb(clone(get(read(), p))); }, 0); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; }
+  };
+})();
+
+(function(){
+const APP='undo-it';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
+const pretty=t=>esc(String(t||'').trim().replace(/^[a-zA-Z](\([a-zA-Z]\))?\s*=\s*/,'')).replace(/\*/g,' · ').replace(/\^2/g,'²').replace(/-/g,' − ').replace(/\+/g,' + ').replace(/\s+/g,' ').replace(/\(\s/g,'(').replace(/\s\)/g,')').trim();
+const studentURL=()=>new URL('./',location.href).href;
+
+let pvOn=false;
+let CODE=null, ST={stage:1,freeze:false}, STU={}, unsubs=[], tab=1, userTab=false, hide=!!LS.get('undo:hide');
+const base=()=>`sessions/${CODE}`;
+
+function landing(msg){
+  setPv(false); const pf=document.getElementById('pvf'); if(pf) pf.removeAttribute('src');
+  unsubs.forEach(u=>u()); unsubs=[]; CODE=null; $('#codebar').innerHTML=''; $('#hb').innerHTML=`<a class="hbtn" href="./">Student view</a>`;
+  const saved=LS.get('undo:teacher');
+  $('#app').innerHTML=`<div class="landing card"><h2>Start a class session</h2>
+    ${DB.mode==='local'?'<div class="banner"><b>Practice mode:</b> the live connection isn\'t available, so this only syncs with student tabs in this same browser.</div>':''}
+    <p class="note" style="margin:0">Students go to the Undo It! page and type the 4-letter code you get.</p>
+    <button class="btn primary big" id="newS">Start a new session</button>
+    ${saved?`<button class="btn big" id="resS">Resume session ${esc(saved.code)}</button>`:''}
+    <p class="err" id="err">${esc(msg||'')}</p></div>`;
+  $('#newS').onclick=newSession; const r=$('#resS'); if(r) r.onclick=()=>resume(saved.code);
+}
+function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
+async function newSession(){
+  try{ let code; for(let i=0;i<12;i++){code=genCode(); if(!(await DB.once(`sessions/${code}/state`))) break;}
+    await DB.set(`sessions/${code}`,{app:APP,created:DB.ts(),state:{stage:1,freeze:false}}); LS.set('undo:teacher',{code}); start(code);
+  }catch(e){ $('#err').textContent='Could not reach the database. Check the setup and rules.'; }
+}
+async function resume(code){
+  try{ const st=await DB.once(`sessions/${code}/state`); if(!st){ LS.del('undo:teacher'); return landing('That session no longer exists.'); } start(code); }
+  catch(e){ $('#err').textContent='Could not reach the database.'; }
+}
+function start(code){
+  CODE=code; tab=1; userTab=false;
+  unsubs.push(DB.on(`${base()}/state`,st=>{ if(!st){ LS.del('undo:teacher'); return landing('Session ended.'); }
+    const prev=ST.stage; ST={stage:st.stage||1,freeze:!!st.freeze,s1:st.s1||null}; if(!userTab||prev!==ST.stage){tab=ST.stage;userTab=false;} renderAll(); }));
+  unsubs.push(DB.on(`${base()}/students`,v=>{ STU=v||{}; renderAll(); }));
+  setInterval(()=>{ if(CODE&&tab===6) renderBody(); },15000);
+}
+function roster(){ return Object.entries(STU).filter(([k,v])=>v&&v.name).map(([sid,v])=>({sid,...v,work:v.work||{}})).sort((a,b)=>(a.joined||0)-(b.joined||0)); }
+const real=()=>roster().filter(s=>!s.demo);
+function nameOf(s){ if(s.demo) return esc(s.name)+' <span class="tag">you</span>'; if(!hide) return esc(s.name); return 'Student '+(real().findIndex(x=>x.sid===s.sid)+1); }
+const online=s=>s.seen&&DB.now()-s.seen<75000;
+
+function renderAll(){ renderHeader(); renderBody(); }
+// In-dashboard student preview. It joins as "Teacher" (a demo student: not counted, and never frozen).
+function sizePv(){ const f=$('#pvf'); if(!pvOn||!f) return; f.style.height=Math.max(400,window.innerHeight-f.getBoundingClientRect().top-4)+'px'; }
+window.addEventListener('resize',sizePv);
+function setPv(on){
+  pvOn=!!on; const pv=$('#pv'), app=$('#app'); if(!pv) return;
+  pv.classList.toggle('on',pvOn); app.style.display=pvOn?'none':'';
+  if(pvOn){ const f=$('#pvf'); if(!f.getAttribute('src')) f.src=`${studentURL()}?code=${CODE}&name=${encodeURIComponent('Teacher')}&demo=1`; }
+  if(CODE){ renderHeader(); } setTimeout(sizePv,0); window.scrollTo({top:0});
+}
+function renderPvBar(){
+  const b=$('#pvbar'); if(!b||!CODE) return;
+  const cur=ST.stage;
+  b.innerHTML=`<span class="lbl">👁 Student view</span>${STG.map(p=>`<button class="sbtn ${p.n===cur?'cur':''}" data-pvmove="${p.n}" title="Move the class to Part ${p.n}">Part ${p.n}${p.n===cur?' ✓':''}</button>`).join('')}
+    <span class="frz ${ST.freeze?'on':''}">${ST.freeze?'⏸ Students are frozen (your view still works)':'▶ Students can work'}</span>`;
+  $$('[data-pvmove]',b).forEach(x=>x.onclick=()=>DB.update(`${base()}/state`,{stage:+x.dataset.pvmove}));
+}
+function renderHeader(){
+  const n=real().length, on=real().filter(online).length;
+  $('#hb').innerHTML=`<button class="hbtn ${pvOn?'on':''}" id="pvBtn">${pvOn?'📊 Back to dashboard':'👁 Student view'}</button>
+    <button class="hbtn ${ST.freeze?'on':''}" id="frz">${ST.freeze?'▶ Unfreeze screens':'⏸ Freeze screens'}</button>
+    <button class="hbtn ${hide?'on':''}" id="hide">${hide?'Show names':'Hide names'}</button>
+    <button class="hbtn" id="end">End session</button>`;
+  $('#codebar').innerHTML=`<div class="code">${CODE}</div><div class="joinurl">Students go to<br><b>${esc(studentURL().replace(/^https?:\/\//,''))}</b></div><div class="count">👥 ${n} joined · ${on} online</div>`;
+  $('#frz').onclick=()=>DB.update(`${base()}/state`,{freeze:!ST.freeze});
+  $('#pvBtn').onclick=()=>setPv(!pvOn);
+  renderPvBar();
+  $('#hide').onclick=()=>{hide=!hide;LS.set('undo:hide',hide);renderAll();};
+  $('#end').onclick=async()=>{ if(!confirm('End this session? All student work in it will be deleted.')) return; await DB.remove(base()); LS.del('undo:teacher'); landing('Session ended.'); };
+}
+const STG=[{n:1,t:'Undo it',s:'Inverse operations'},{n:2,t:'Square roots',s:'x² = number'},{n:3,t:'Inside or outside?',s:'Order matters'},{n:4,t:'More layers',s:'× and ÷ too'},{n:5,t:'On your own',s:'Challenge'}];
+function renderBody(){
+  if(!CODE) return; const R=real(), here=n=>R.filter(s=>(s.stage||1)===n).length;
+  $('#app').innerHTML=`<div class="phases">${STG.map(p=>`<div class="ph ${ST.stage===p.n?'cur':''}"><h3>Part ${p.n}: ${p.t}</h3><small>${p.s}</small>
+    <span class="here">${here(p.n)} student${here(p.n)===1?'':'s'} on this part</span>
+    ${ST.stage===p.n?'<button class="btn" disabled>✓ Class is open to here</button>':`<button class="btn ${p.n>ST.stage?'primary':''}" data-move="${p.n}">${p.n>ST.stage?'Open & move class here →':'Move class back here'}</button>`}</div>`).join('')}</div>
+    <div class="tabs">${STG.map(p=>`<button class="tab ${tab===p.n?'on':''}" data-tab="${p.n}">Part ${p.n} work</button>`).join('')}<button class="tab ${tab===6?'on':''}" data-tab="6">Roster (${R.length})</button></div><div id="view"></div>`;
+  $$('[data-move]').forEach(b=>b.onclick=()=>DB.update(`${base()}/state`,{stage:+b.dataset.move}));
+  $$('[data-tab]').forEach(b=>b.onclick=()=>{tab=+b.dataset.tab;userTab=true;renderBody();});
+  [null,v1,v2,v3,v4,v5,v6][tab]();
+}
+const V=h=>{$('#view').innerHTML=h;};
+const none=()=>'<div class="empty">No students have joined yet. Put the code on the board!</div>';
+function tally(title,R,get,opts,correct,note){
+  const cnt={}; opts.forEach(o=>cnt[o.id]=0); let n0=0;
+  R.forEach(s=>{const v=get(s); if(v!=null&&cnt[v]!=null) cnt[v]++; else n0++;});
+  const mx=Math.max(1,...Object.values(cnt));
+  return `<div class="card"><h2>${title}</h2><div class="bars">${opts.map(o=>`<div class="row"><span>${o.label}</span><div class="bar"><i class="${o.id===correct?'ok':'no'}" style="width:${cnt[o.id]/mx*100}%"></i></div><b>${cnt[o.id]}</b></div>`).join('')}</div>
+    <p class="note">${n0?`${n0} haven't answered yet. `:''}Counts show each student's latest answer (green = correct).${note?' '+note:''}</p></div>`;
+}
+const W=s=>s.work||{}, Qq=(s,k)=>((W(s).q||{})[k]), Kk=(s,id)=>((W(s).k||{})[id])||null;
+const pill=(l,n,R)=>`<span class="pill">${l}: <b>${n} / ${R.length}</b></span>`;
+const triesCell=(ok,n,flip)=>!ok&&!n?'<span class="dim">—</span>':`<span class="pc ${ok?'ok':'no'}">${ok?'✓':'…'}${n>1||(!ok&&n)?` <span class="tries">(${n} ${n===1?'try':'tries'})</span>`:''}${flip?' <span title="Flipped the signs of the zeros">🔁</span>':''}</span>`;
+
+const okN=(R,k,v)=>R.filter(s=>Qq(s,k)===v).length;
+const PB=(s,id)=>((W(s).p||{})[id])||null;
+const NOPS={a1:1,a2:1,a3:1,a4:1,b1:2,b2:2,b3:2,b4:2,c1:2,c2:2,c3:3,c4:3,c5:3,c6:4,d1:3,d2:3,d3:3,d4:4,d5:4};
+const bCell=s=>id=>{ const b=PB(s,id); if(!b||(!b.done&&!(b.lines&&b.lines.length>1)&&!b.miss)) return '<span class="dim">—</span>';
+  if(b.done) return `<span class="pc ok">✓${b.miss?` <span class="tries">(${b.miss} miss${b.miss>1?'es':''})</span>`:''}</span>`;
+  return `<span class="pc no">step ${(b.lines||[]).length}/${(NOPS[id]||1)+1}${b.miss?` <span class="tries">(${b.miss})</span>`:''}</span>`; };
+const chCell=(s,k,good)=>{ const v=Qq(s,k); if(!v) return '<span class="dim">—</span>'; return `<span class="pc ${v===good?'ok':'no'}">${v===good?'✓':'✗'}</span>`; };
+const tagSum=(s,ids)=>{ const t={}; ids.forEach(id=>{ const b=PB(s,id); if(b&&b.tags) Object.entries(b.tags).forEach(([k,n])=>t[k]=(t[k]||0)+n); }); return t; };
+const LBL={early:'√ too early',inside:'inside first',pm:'missed ±',half:'√ as ÷2'};
+const watch=(s,ids,extra=[])=>{ const t=tagSum(s,ids); return Object.keys(LBL).filter(k=>t[k]).map(k=>`<span class="half">${LBL[k]}${t[k]>1?' ×'+t[k]:''}</span>`).concat(extra.filter(Boolean)).join(' ')||''; };
+const watchNote='<p class="note">Watch for: <span class="half">√ too early</span> took the square root while a number was still outside the square · <span class="half">inside first</span> tried to undo a number inside the parentheses before the square root · <span class="half">missed ±</span> gave only the positive (or only the negative) square root · <span class="half">√ as ÷2</span> halved instead of taking the square root.</p>';
+const tagPills=(R,ids)=>{ const c=k=>R.filter(s=>tagSum(s,ids)[k]).length; return Object.keys(LBL).map(k=>c(k)?`<span class="pill"><b>${c(k)}</b> ${LBL[k]}</span>`:'').join(''); };
+function builderTable(R,items,extraCols=[]){
+  const ids=items.map(i=>i[0]);
+  return `<div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th>${items.map(i=>`<th class="c">${i[1]}</th>`).join('')}${extraCols.map(c=>`<th class="c">${c[0]}</th>`).join('')}<th>Watch for</th></tr></thead><tbody>
+  ${R.map(s=>`<tr><td>${nameOf(s)}</td>${ids.map(id=>`<td class="c">${bCell(s)(id)}</td>`).join('')}${extraCols.map(c=>`<td class="c">${c[1](s)}</td>`).join('')}<td>${watch(s,ids)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+/* Part 1 */
+function v1(){
+  const R=real(); if(!R.length) return V(none());
+  const MK=[['m1','undo +4','r'],['m2','undo ×3','r'],['m3','undo −7','r'],['m4','undo ÷2','r'],['m5','undo ( )²','r']];
+  V(`<div class="pills">${MK.map(m=>pill(m[1],okN(R,m[0],'r'),R)).join('')}${pill('Found ±7',R.filter(s=>Qq(s,'m6')).length,R)}</div>
+  <div class="grid2 wl"><div class="card"><h2>Inverse operations</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th>${MK.map(m=>`<th class="c">${m[1]}</th>`).join('')}<th class="c">? → ( )² → 49</th></tr></thead><tbody>
+  ${R.map(s=>`<tr><td>${nameOf(s)}</td>${MK.map(m=>`<td class="c">${chCell(s,m[0],'r')}</td>`).join('')}<td class="c">${Qq(s,'m6')?`<span class="pc ok">✓ ±7</span>${Qq(s,'m6pm')?' <span class="half">only one at first</span>':''}`:Qq(s,'m6pm')?'<span class="pc no">only one</span>':'<span class="dim">—</span>'}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">A ✗ shows the student's latest pick was wrong (they keep trying until it's right).</p></div>
+  <div class="stack">${tally('What undoes squaring?',R,s=>Qq(s,'m5'),[{id:'r',label:'√ square root'},{id:'a',label:'÷ 2 (squaring = doubling)'},{id:'b',label:'− 5'},{id:'c',label:'square it again'}],'r','Students who picked ÷ 2 think squaring means doubling. Worth a quick "5² = 5 × 5" reminder.')}
+  <div class="card"><h2>Discussion</h2><p class="note" style="margin:0">"7 squared is 49. What else squared is 49? So if x² = 49, how many values could x be?" Introduce the ± symbol.</p></div></div></div>`);
+}
+/* Part 2 */
+function v2(){
+  const R=real(); if(!R.length) return V(none()); const items=[['a1','x² = 49'],['a2','x² = 100'],['a3','x² = 0'],['a4','x² = −16']];
+  V(`<div class="pills">${items.map(i=>pill(i[1],R.filter(s=>(PB(s,i[0])||{}).done).length,R)).join('')}${pill('Solution-count rule',okN(R,'cnt','r'),R)}${tagPills(R,items.map(i=>i[0]))}</div>
+  <div class="card"><h2>One-step square roots</h2>${builderTable(R,items,[['How many?',s=>chCell(s,'cnt','r')]])}${watchNote}</div>
+  <div style="height:14px"></div><div class="grid2">${tally('How many solutions does x² = k have?',R,s=>Qq(s,'cnt'),[{id:'r',label:'2 / 1 / 0 depending on k'},{id:'a',label:'always 2'},{id:'b',label:'1 each'}],'r')}
+  <div class="card"><h2>Discussion</h2><p class="note" style="margin:0">"Why does x² = 0 have only one solution? Why does x² = −16 have none?" Connect to the graph of y = x² and horizontal lines y = 49, y = 0, y = −16.</p></div></div>`);
+}
+/* Part 3 */
+function v3(){
+  const R=real(); if(!R.length) return V(none()); const items=[['b1','x² + 5 = 41'],['b2','(x + 5)² = 36'],['b3','x² − 11 = 25'],['b4','(x − 4)² = 49']];
+  const sortOk=s=>['s1','s3'].every(k=>Qq(s,k)==='sqrt')&&['s2','s4'].every(k=>Qq(s,k)==='as');
+  V(`<div class="pills">${pill('Undo +5 first (outside)',okN(R,'f1','r'),R)}${pill('√ first (inside)',okN(R,'f2','r'),R)}${pill('Sort',R.filter(sortOk).length,R)}${pill('Lin\'s ±',okN(R,'lin','r'),R)}${tagPills(R,items.map(i=>i[0]))}</div>
+  <div class="card"><h2>Inside or outside the square?</h2>${builderTable(R,items,[['Sort',s=>{const any=['s1','s2','s3','s4'].some(k=>Qq(s,k)); return !any?'<span class="dim">—</span>':sortOk(s)?'<span class="pc ok">✓</span>':'<span class="pc no">…</span>';}],['Lin',s=>chCell(s,'lin','r')]])}${watchNote}</div>
+  <div style="height:14px"></div><div class="grid2">${tally('x² + 5 = 41: undo first?',R,s=>Qq(s,'f1'),[{id:'r',label:'subtract 5'},{id:'a',label:'square root'}],'r')}
+  ${tally('(x + 5)² = 36: undo first?',R,s=>Qq(s,'f2'),[{id:'r',label:'square root'},{id:'a',label:'subtract 5'}],'r')}
+  ${tally('Lin solved (x + 3)² = 16 as x = 1',R,s=>Qq(s,'lin'),[{id:'r',label:'missed x = −7'},{id:'a',label:'should subtract 3 first'},{id:'b',label:'x = 1 is the only answer'}],'r')}</div>`);
+}
+/* Part 4 */
+function v4(){
+  const R=real(); if(!R.length) return V(none()); const items=[['c1','2x² = 72'],['c2','x²/3 = 12'],['c3','2x² + 3 = 35'],['c4','3(x − 1)² = 48'],['c5','(x + 4)²/2 = 18'],['c6','2(x + 3)² − 5 = 45']];
+  V(`<div class="pills">${items.map(i=>pill(i[1],R.filter(s=>(PB(s,i[0])||{}).done).length,R)).join('')}${tagPills(R,items.map(i=>i[0]))}</div>
+  <div class="card"><h2>More layers</h2>${builderTable(R,items,[['Only x²',s=>chCell(s,'co','r')]])}${watchNote}</div>`);
+}
+/* Part 5 */
+function v5(){
+  const R=real(); if(!R.length) return V(none()); const items=[['d1','4x² − 1 = 99'],['d2','(x − 6)² + 2 = 51'],['d3','5(x + 2)² = 0'],['d4','(x − 3)²/4 + 6 = 2'],['d5','3(x + 1)² − 10 = 65']];
+  const cell=(s,id)=>{ const k='own_'+id, ok=Qq(s,k), t=Qq(s,k+'T')||0, h=Qq(s,k+'H');
+    if(!ok&&!t&&!h) return '<span class="dim">—</span>';
+    return `<span class="pc ${ok?'ok':'no'}">${ok?'✓':'…'}${t>1||(!ok&&t)?` <span class="tries">(${t} tr${t>1?'ies':'y'})</span>`:''}</span>${h?' <span class="half">used solver</span>':''}${Qq(s,k+'pm')?' <span class="half">missed ±</span>':''}`; };
+  V(`<div class="pills">${items.map(i=>pill(i[1],R.filter(s=>Qq(s,'own_'+i[0])).length,R)).join('')}${pill('First-try correct',R.filter(s=>items.every(i=>Qq(s,'own_'+i[0])&&(Qq(s,'own_'+i[0]+'T')||0)<=1)).length,R)}</div>
+  <div class="card"><h2>On your own</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th>${items.map(i=>`<th class="c">${i[1]}</th>`).join('')}</tr></thead><tbody>
+  ${R.map(s=>`<tr><td>${nameOf(s)}</td>${items.map(i=>`<td class="c">${cell(s,i[0])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="note">#3 has one solution (x = −2) and #4 has no real solution: good ones to discuss. "Used solver" means the student opened the step-by-step help.</p></div>`);
+}
+/* Roster */
+function v6(){
+  const R=roster(); if(!R.length) return V(none());
+  const ago=t=>{if(!t)return '—';const s=Math.round((DB.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':'over an hour ago';};
+  V(`<div class="card"><h2>Roster</h2><table class="tbl"><thead><tr><th>Student</th><th class="c">On part</th><th>Last active</th><th></th></tr></thead><tbody>
+    ${R.map(s=>`<tr><td><span class="online ${online(s)?'y':''}"></span>${nameOf(s)}</td><td class="c">${s.stage||1}</td><td>${ago(s.seen)}</td><td style="text-align:right"><button class="btn danger" data-kick="${s.sid}">Remove</button></td></tr>`).join('')}
+  </tbody></table><p class="note">Remove a duplicate or misspelled name. That student goes back to the join screen. A student who rejoins with the same name gets their work back.</p></div>`);
+  $$('[data-kick]').forEach(b=>b.onclick=async()=>{ if(!confirm('Remove this student and their work from the session?')) return; await DB.set(`${base()}/kicked/${b.dataset.kick}`,true); await DB.remove(`${base()}/students/${b.dataset.kick}`); });
+}
+landing();
+})();
+</script>
+</body>
+</html>

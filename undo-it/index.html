@@ -257,12 +257,60 @@ footer a{color:var(--muted)}
 <header>
   <div class="hwrap">
     <div class="brand"><div class="logo">↩️</div><div><h1>Undo It! Solving with Square Roots</h1><p>Inverse operations, from the outside in</p></div></div>
-    <div class="hbtns"><a class="reset" href="../">← All Unit 8 activities</a><button class="reset" id="reset">↺ Start over</button></div>
+    <div class="hbtns" id="hbtns"></div>
   </div>
   <nav id="steps"></nav>
 </header>
 <main id="stage"></main>
-<footer>Honors Math 1 · Unit 8 · Solving quadratic equations with square roots · Tip: number boxes can do math, like 41 − 5</footer>
+<footer>Honors Math 1 · Unit 8 · Solving quadratic equations with square roots · Tip: number boxes can do math, like 41 − 5 · <a href="teacher.html">Teacher dashboard</a></footer>
+<div class="freeze" id="freeze" hidden><div>👀 Eyes up front!<small>Your teacher paused the screens.</small></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDkuZVoCbhVotMLGi_iI8wGYCrRKie8ex8",
+  authDomain: "exponentproperties-7198b.firebaseapp.com",
+  databaseURL: "https://exponentproperties-7198b-default-rtdb.firebaseio.com",
+  projectId: "exponentproperties-7198b",
+  appId: "1:189445254765:web:3e6f1c783f9b6fdfa85964"
+};
+const DB = (() => {
+  const live = !!FIREBASE_CONFIG.databaseURL && typeof firebase !== 'undefined';
+  if (live) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const fdb = firebase.database();
+    let offset = 0;
+    fdb.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+    return {
+      mode: 'live', ts: () => firebase.database.ServerValue.TIMESTAMP, now: () => Date.now() + offset,
+      set: (p, v) => fdb.ref(p).set(v), update: (p, v) => fdb.ref(p).update(v), remove: p => fdb.ref(p).remove(),
+      once: p => fdb.ref(p).once('value').then(s => s.val()),
+      on: (p, cb) => { const r = fdb.ref(p); const h = r.on('value', s => cb(s.val())); return () => r.off('value', h); }
+    };
+  }
+  const KEY = 'undo:tree', subs = [];
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const get = (t, p) => { const v = p.split('/').reduce((o, k) => (o == null ? null : o[k]), t); return v === undefined ? null : v; };
+  const clone = v => (v == null ? null : JSON.parse(JSON.stringify(v)));
+  const notify = () => { const t = read(); subs.slice().forEach(s => s.cb(clone(get(t, s.p)))); };
+  window.addEventListener('storage', e => { if (e.key === KEY) notify(); });
+  function write(p, v) {
+    const t = read(), ks = p.split('/'); let o = t;
+    ks.slice(0, -1).forEach(k => { if (typeof o[k] !== 'object' || o[k] === null) o[k] = {}; o = o[k]; });
+    if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v;
+    localStorage.setItem(KEY, JSON.stringify(t)); notify();
+  }
+  return {
+    mode: 'local', ts: () => Date.now(), now: () => Date.now(),
+    set: (p, v) => { write(p, clone(v)); return Promise.resolve(); },
+    update: (p, v) => { Object.keys(v).forEach(k => write(p + '/' + k, clone(v[k]))); return Promise.resolve(); },
+    remove: p => { write(p, null); return Promise.resolve(); },
+    once: p => Promise.resolve(clone(get(read(), p))),
+    on: (p, cb) => { const s = { p, cb }; subs.push(s); setTimeout(() => { if (subs.includes(s)) cb(clone(get(read(), p))); }, 0); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; }
+  };
+})();
+</script>
+
 <script>
 (function(){
 const KEY='undoIt.v1';
@@ -273,7 +321,7 @@ const neg=n=>String(n).replace('-','−');
 function evalNum(v){ const s=String(v||'').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
   if(!s) return NaN; if(!/^[0-9.+\-*/()]+$/.test(s)) return NaN; try{ const r=Function('"use strict";return ('+s+')')(); return typeof r==='number'?r:NaN; }catch(e){ return NaN; } }
 const near=(a,b)=>isFinite(a)&&Math.abs(a-b)<1e-9;
-const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
 function shuffle(a,seed){ let h=2166136261; for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619);} const r=()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
   a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
@@ -304,24 +352,86 @@ function chain(ops,L,rhs){
   return h;
 }
 
-/* ---------- state ---------- */
-let state=LS.get(KEY)||{}; state.q=state.q||{}; state.p=state.p||{}; state.part=state.part||1; state.unlocked=state.unlocked||1;
-if(new URLSearchParams(location.search).has('teacher')) state.unlocked=5;
-const save=()=>LS.set(KEY,state);
+/* ---------- state + live class sync ---------- */
+const APP='undo-it';
+const params=new URLSearchParams(location.search), teacherAll=params.has('teacher');
+const defaults=()=>({q:{},p:{},part:1,unlocked:1});
+function merge(d){ const b=defaults(); if(!d) return b; const p=d.p||{};
+  Object.values(p).forEach(x=>{ if(x&&x.lines) x.lines.forEach(l=>{ if(!l.br) l.br=[]; }); if(x&&!x.br) x.br=[]; });
+  return {...b,...d,q:d.q||{},p}; }
+let state=defaults(), LIVE=null, CLS={stage:1,freeze:false}, unsubs=[], firstState=true, heartbeat=null, syncT=null;
+const base=()=>`sessions/${LIVE.code}`;
+const maxPart=()=>LIVE?Math.max(1,Math.min(5,CLS.stage||1)):state.unlocked;
+function save(){ if(LIVE){ LS.set('undo:live:work:'+LIVE.code,state); clearTimeout(syncT); syncT=setTimeout(pushMe,350); } else LS.set(KEY,state); }
+function pushMe(){ if(!LIVE) return; try{ DB.update(`${base()}/students/${LIVE.sid}`,{name:LIVE.name,demo:!!LIVE.demo,stage:state.part,seen:DB.ts(),work:JSON.parse(JSON.stringify(state))}).catch(e=>console.warn('save failed',e)); }catch(e){ console.warn('save failed',e); } }
 const Q=(k,v)=>{ if(v===undefined) return state.q[k]; state.q[k]=v; save(); };
+function cleanup(){ unsubs.forEach(u=>u()); unsubs=[]; if(heartbeat) clearInterval(heartbeat); heartbeat=null; }
+function renderHeader(){
+  $('#hbtns').innerHTML = LIVE
+    ? `<span class="who">👤 <b>${esc(LIVE.name)}</b> · Class ${esc(LIVE.code)}</span>${LIVE.demo?'':'<button class="reset" id="leave">Leave</button>'}`
+    : `<a class="reset" href="../">← All Unit 8 activities</a>${$('#steps').innerHTML?'<button class="reset" id="reset">↺ Start over</button>':''}`;
+  const lv=$('#leave'); if(lv) lv.onclick=()=>{ if(!confirm('Leave this class session? Your work is saved and you can rejoin with the same code and name.')) return; cleanup(); LS.del('undo:live'); LIVE=null; showJoin(); };
+  const rs=$('#reset'); if(rs) rs.onclick=()=>{ if(!confirm('Start over? This clears your progress on this device.')) return; state=defaults(); if(teacherAll) state.unlocked=5; save(); render(); };
+}
+function showJoin(msg){
+  cleanup(); $('#steps').innerHTML=''; $('#freeze').hidden=true; renderHeader();
+  const saved=LS.get('undo:live')||{}, qcode=(params.get('code')||saved.code||'').toUpperCase();
+  $('#stage').innerHTML=`<div class="join card"><h2>Join your class</h2>
+    ${DB.mode==='local'?'<div class="banner"><b>Practice mode:</b> the live connection isn\'t available, so this only syncs between tabs of this browser.</div>':''}
+    <div><label for="code">Class code</label><input id="code" class="txt code-in" maxlength="4" autocomplete="off" value="${esc(qcode)}" placeholder="ABCD"></div>
+    <div><label for="name">Your first name and last initial</label><input id="name" class="txt" maxlength="24" autocomplete="off" value="${esc(saved.name||params.get('name')||'')}" placeholder="e.g. Jordan M."></div>
+    <button class="btn primary big" id="joinBtn">Join class</button><p class="err" id="err">${esc(msg||'')}</p>
+    <p class="muted">No code? <button class="linkbtn" id="solo">Work on my own</button></p></div>`;
+  const go=()=>joinLive($('#code').value.trim().toUpperCase(),$('#name').value.trim(),!!params.get('demo'));
+  $('#joinBtn').onclick=go; $$('.txt').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go();});
+  $('#solo').onclick=startSolo; (qcode?$('#name'):$('#code')).focus();
+}
+async function joinLive(code,name,demo){
+  const err=m=>{const e=$('#err');if(e)e.textContent=m;};
+  if(!/^[A-Z]{4}$/.test(code)) return err('Enter the 4-letter class code.');
+  if(!name) return err('Enter your name.');
+  err('Joining…');
+  try{
+    const st=await DB.once(`sessions/${code}/state`);
+    if(!st) return err('No class found with that code. Check with your teacher.');
+    if((await DB.once(`sessions/${code}/app`))!==APP) return err('That code is for a different activity.');
+    const studs=await DB.once(`sessions/${code}/students`)||{}, saved=LS.get('undo:live');
+    let sid=(saved&&saved.code===code&&studs[saved.sid]&&(studs[saved.sid].name||'').toLowerCase()===name.toLowerCase())?saved.sid:null;
+    if(!sid) sid=Object.keys(studs).find(k=>(studs[k].name||'').trim().toLowerCase()===name.toLowerCase())||null;
+    const work=sid&&studs[sid]?studs[sid].work:null;
+    if(!sid) sid='s'+Math.random().toString(36).slice(2,10);
+    LIVE={code,sid,name,demo}; LS.set('undo:live',{code,sid,name,demo});
+    state=merge(work); firstState=true;
+    await DB.update(`sessions/${code}/students/${sid}`,{name,demo:!!demo,stage:state.part,joined:DB.ts(),seen:DB.ts(),work:JSON.parse(JSON.stringify(state))});
+    startLive();
+  }catch(e){ err('Could not connect. Ask your teacher to check the setup.'); }
+}
+function startLive(){
+  cleanup();
+  unsubs.push(DB.on(`${base()}/state`,st=>{
+    if(!st){ LS.del('undo:live'); return showJoin('That class session has ended.'); }
+    const prev=CLS.stage; CLS={stage:st.stage||1,freeze:!!st.freeze};
+    $('#freeze').hidden=!CLS.freeze||!!(LIVE&&LIVE.demo);
+    if(firstState){ firstState=false; state.part=CLS.stage; save(); render(); return; }
+    if(CLS.stage!==prev) go(CLS.stage);
+  }));
+  unsubs.push(DB.on(`${base()}/kicked/${LIVE.sid}`,k=>{ if(k){ DB.remove(`${base()}/kicked/${LIVE.sid}`); LS.del('undo:live'); LIVE=null; showJoin('You were removed from the class. Rejoin with your correct name.'); } }));
+  heartbeat=setInterval(()=>{ if(LIVE) DB.update(`${base()}/students/${LIVE.sid}`,{seen:DB.ts(),stage:state.part}).catch(()=>{}); },30000);
+}
+function startSolo(){ cleanup(); LIVE=null; LS.del('undo:live'); state=merge(LS.get(KEY)); if(teacherAll) state.unlocked=5; if(state.part>state.unlocked) state.part=state.unlocked; render(); }
 
 /* ---------- navigation ---------- */
 const PARTS=[{n:1,t:'Undo it',s:'Inverse operations'},{n:2,t:'Square roots',s:'x² = number'},{n:3,t:'Inside or outside?',s:'Order matters'},{n:4,t:'More layers',s:'× and ÷ too'},{n:5,t:'On your own',s:'Challenge'}];
 function renderSteps(){
-  $('#steps').innerHTML=PARTS.map(p=>{const locked=p.n>state.unlocked,cur=p.n===state.part,done=p.n<state.unlocked&&!cur;
+  const mx=maxPart();
+  $('#steps').innerHTML=PARTS.map(p=>{const locked=p.n>mx,cur=p.n===state.part,done=p.n<mx&&!cur;
     return `<button class="step ${cur?'cur':''} ${locked?'locked':''} ${done?'done':''}" data-n="${p.n}" ${locked?'disabled':''}><span class="num">${locked?'🔒':(done?'✓':p.n)}</span><span><b>${p.t}</b><small>${p.s}</small></span></button>`;}).join('');
   $$('#steps .step').forEach(b=>b.onclick=()=>go(+b.dataset.n));
 }
-function go(n){ if(n>state.unlocked) return; state.part=n; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
-function unlock(n){ if(state.unlocked<n){ state.unlocked=n; save(); renderSteps(); } }
-const nextBtn=(n,label)=>`<button class="btn primary big" data-go="${n}">${label}</button>`;
-function render(){ renderSteps(); [null,part1,part2,part3,part4,part5][state.part](); }
-$('#reset').onclick=()=>{ if(!confirm('Start over? This clears your progress on this device.')) return; state={q:{},p:{},part:1,unlocked:1}; save(); render(); };
+function go(n){ if(n>maxPart()) return; state.part=n; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function unlock(n){ if(LIVE) return; if(state.unlocked<n){ state.unlocked=n; save(); renderSteps(); } }
+const nextBtn=(n,label)=>n<=maxPart()?`<button class="btn primary big" data-go="${n}">${label}</button>`:`<div class="waitbox">⏳ Nice work! Your teacher will open Part ${n} soon.</div>`;
+function render(){ renderSteps(); renderHeader(); [null,part1,part2,part3,part4,part5][state.part](); }
 
 /* ---------- small UI helpers ---------- */
 const card=(id,title,body,ok)=>`<div class="qstep ${ok?'doneStep':''}" id="card_${id}"><h4><span>${title}</span>${ok?'<span class="ck">✓ Done</span>':''}</h4>${body}</div>`;
@@ -396,7 +506,7 @@ function bindBuilders(root,rerender){
     if(t!=='sqrt'){ v=evalNum($('#bv_'+id).value); if(!isFinite(v)) return fb(id,'no','Type the number to '+({add:'add',sub:'subtract',mul:'multiply by',div:'divide by'})[t]+'.'); }
     const outer=pr.ops[b.L-1];
     if(INV[outer.t]===t&&(t==='sqrt'||outer.v===v)){ b.pending={t,v}; b.phase='calc'; save(); rerender(id,true); const c=$(`#bc_${id}_0`); if(c) c.focus(); return; }
-    b.miss++; save(); fb(id,'no',missMsg(pr,b,t,v)); });
+    b.miss++; tag(b,t==='sqrt'&&outer.t!=='sq'?'early':pr.ops.slice(0,b.L-1).some(o=>INV[o.t]===t&&(t==='sqrt'||o.v===v))?'inside':'other'); save(); fb(id,'no',missMsg(pr,b,t,v)); });
   $$('[data-neg]',root).forEach(x=>x.onclick=()=>{ const id=x.dataset.neg, b=bs(id);
     if(x.dataset.v==='no'){ b.lines.push({L:b.L-1,br:[],note:'√ both sides',none:true}); b.done=true; b.none=true; b.phase='done'; save(); rerender(id); }
     else { b.miss++; save(); fb(id,'no',`Check it: (${neg(-Math.sqrt(-b.br[0]))})² = ${Math.abs(b.br[0])}, which is positive. Can any number squared be negative?`); } });
@@ -409,7 +519,7 @@ function bindBuilders(root,rerender){
       if(r===0){ want=[0]; if(!near(vals[0],0)){ b.miss++; save(); return fb(id,'no','What number times itself is 0?'); } }
       else { const s=Math.sqrt(r); want=[s,-s];
         const hasP=vals.some(v=>near(v,s)), hasN=vals.some(v=>near(v,-s));
-        if(!(hasP&&hasN)){ b.miss++; save();
+        if(!(hasP&&hasN)){ b.miss++; tag(b,(hasP||hasN)?'pm':vals.some(v=>near(Math.abs(v),r/2))?'half':'other'); save();
           if(hasP||hasN) return fb(id,'no',`${hasP?neg(s):neg(-s)} works! But there's another number whose square is ${r}. What about ${hasP?'a negative':'a positive'} number?`);
           if(vals.some(v=>near(Math.abs(v),r/2))) return fb(id,'no',`Square root isn't dividing by 2. Which number <b>times itself</b> is ${r}?`);
           return fb(id,'no',`Which number times itself is ${r}? (And don't forget its opposite.)`); } }
@@ -423,6 +533,7 @@ function bindBuilders(root,rerender){
     if(b.L===0){ b.done=true; b.phase='done'; }
     save(); rerender(id,!b.done); });
 }
+function tag(b,k){ b.tags=b.tags||{}; b.tags[k]=(b.tags[k]||0)+1; }
 function fb(id,cls,msg){ const e=$('#bfb_'+id); if(e){ e.className='fb '+cls; e.innerHTML=msg; } }
 const solved=id=>!!(state.p[id]&&state.p[id].done);
 
@@ -475,7 +586,7 @@ function upd1(sc){
   const mb=$('#m6btn'); if(mb) mb.onclick=()=>{ const a=evalNum($('#m6a').value), b=evalNum($('#m6b').value), vs=[a,b].filter(isFinite);
     const p=vs.some(v=>near(v,7)), n=vs.some(v=>near(v,-7)), f=$('#fb_m6');
     if(p&&n){ Q('m6',true); upd1('m6'); return; }
-    f.className='fb no'; f.innerHTML=p?'7 works! Is there another number that, multiplied by itself, makes 49? Think negative.':n?'−7 works! Is there a positive number too?':vs.some(v=>near(v,24.5))?'Squaring isn\'t doubling. Which number <b>times itself</b> is 49?':'Which number times itself is 49?'; };
+    if(p!==n) Q('m6pm',true); f.className='fb no'; f.innerHTML=p?'7 works! Is there another number that, multiplied by itself, makes 49? Think negative.':n?'−7 works! Is there a positive number too?':vs.some(v=>near(v,24.5))?'Squaring isn\'t doubling. Which number <b>times itself</b> is 49?':'Which number times itself is 49?'; };
   if(sc) scrollTo(sc);
 }
 
@@ -598,7 +709,7 @@ function upd5(sc,noScroll){
     f.className='fb no';
     if(!tru.length) f.innerHTML=got.length?'Check the step where you take the square root. What is the squared part equal to?':'';
     else if(!got.length) f.innerHTML='This one does have a real solution. Get the squared part by itself: is it equal to a positive number or 0?';
-    else if(got.length<tru.length&&tru.some(t=>got.some(g=>near(g,t)))) f.innerHTML='One of those is right! Did you forget the ± when you took the square root?';
+    else if(got.length<tru.length&&tru.some(t=>got.some(g=>near(g,t)))) { Q(key+'pm',true); f.innerHTML='One of those is right! Did you forget the ± when you took the square root?'; }
     else if(got.some(g=>tru.some(t=>near(g,t)))) f.innerHTML='Part of that is right. Check each answer by plugging it back in.';
     else f.innerHTML='Not quite. Plug your answer back in to check, or open the step-by-step solver.'; };
   $$('[data-own]',R).forEach(b=>b.onclick=()=>{ const id=b.dataset.own; const v=[0,1].map(i=>evalNum($(`#o_${id}_${i}`).value)); if(!v.some(isFinite)){ const f=$('#ofb_'+id); f.className='fb no'; f.textContent='Type at least one solution, or choose "No real solution".'; return; } grade(id,v); });
@@ -606,7 +717,14 @@ function upd5(sc,noScroll){
   if(sc&&!noScroll) scrollTo(sc);
 }
 
-render();
+(function boot(){
+  if(teacherAll) return startSolo();
+  const saved=LS.get('undo:live'), qcode=(params.get('code')||'').toUpperCase(), qname=params.get('name');
+  if(qcode&&qname){ showJoin('Joining…'); return joinLive(qcode,qname,!!params.get('demo')); }
+  if(saved&&saved.code&&(!qcode||qcode===saved.code)){ showJoin('Reconnecting…'); return joinLive(saved.code,saved.name,!!saved.demo); }
+  if(LS.get(KEY)&&!qcode) return startSolo();
+  showJoin();
+})();
 })();
 </script>
 </body></html>
