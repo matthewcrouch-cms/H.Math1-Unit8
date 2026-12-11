@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 3: Make It Zero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#4B9CD3; --blue-d:#2F7AB0; --navy:#13294B; --orange:#F56600; --orange-l:#FFE3CF;
+  --bg:#F4F8FC; --card:#fff; --ink:#1B2433; --muted:#5B6678; --line:#DCE5EF; --good:#1E9E5A; --bad:#D64545;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff}
+.hwrap{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--orange);display:grid;place-items:center;font-size:24px}
+.brand h1{margin:0;font-size:1.35rem}.brand p{margin:0;font-size:.85rem;color:#BFD8EE}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.reset{background:transparent;border:1px solid #4A6488;color:#DCE8F5;border-radius:10px;padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none}
+.reset:hover{background:#1F3A63}
+nav#steps{max-width:1180px;margin:0 auto;padding:0 20px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:0;background:#1F3A63;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.step .num{width:30px;height:30px;border-radius:50%;background:#2E4E7D;display:grid;place-items:center;font-weight:700;flex:none;font-size:.9rem}
+.step b{font-size:.9rem;display:block}.step small{display:block;color:#A9C3DD;font-size:.72rem}
+.step.cur{background:var(--blue)} .step.cur .num{background:#fff;color:var(--blue-d)} .step.cur small{color:#EAF4FC}
+.step.done .num{background:var(--good)}
+.step.locked{opacity:.5;cursor:not-allowed}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:0 16px 24px}
+.intro{margin-bottom:16px}
+.tag{display:inline-block;background:var(--orange-l);color:#B44A00;font-weight:700;font-size:.75rem;padding:4px 10px;border-radius:99px;letter-spacing:.04em;text-transform:uppercase}
+.intro h2{margin:8px 0 6px;font-size:1.6rem;color:var(--navy)}
+.intro p{margin:0;max-width:860px;line-height:1.55;color:#33405A}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.split.nar{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+@media(max-width:860px){.split,.split.nar{grid-template-columns:1fr} nav#steps{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(19,41,75,.06),0 6px 24px rgba(19,41,75,.06);border:1px solid var(--line)}
+.sticky{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:860px){.sticky{position:static}}
+.panel{display:flex;flex-direction:column;gap:14px}
+.panel p{margin:0;line-height:1.5;font-size:.95rem}
+.ph{margin:0;color:var(--navy);font-size:1.1rem}
+.small{font-size:.86rem;color:var(--muted)}
+
+/* scene */
+.scene{width:100%;height:min(600px,70vh);display:block}
+.sky{fill:url(#skyg)}
+.bld{fill:#5B6B82}.bldTop{fill:#46556B}.win{fill:#BFD8EE;opacity:.75}
+.ground{fill:#7FB069}.groundLine{stroke:#4E7A3E;stroke-width:2}
+.rock{fill:#6B5B4B;stroke:#3E342A;stroke-width:2}
+.ghost{fill:#6B5B4B;opacity:.35}
+.snapLab{fill:var(--navy);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.ruler{stroke:#33405A;stroke-width:1.5}.rtk{fill:#33405A}
+.brk{fill:none;stroke-width:3}
+.brk.f{stroke:var(--orange)}.brk.h{stroke:var(--blue-d)}
+.brkLab{font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.thud{fill:#C9A877;opacity:.8}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.readout{font-weight:700;color:var(--navy);font-size:1.05rem;margin-left:auto}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+
+.btn{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px 16px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--blue)}
+.btn.big{padding:14px 18px;font-size:1rem;width:100%}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--blue-d)}
+.btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{flex:1;min-width:140px;font:inherit;font-weight:600;font-size:.92rem;border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:center}
+.choice:hover:not(:disabled){border-color:var(--blue)}
+.choice.ok{border-color:var(--good);background:#EAF8F0}.choice.no{border-color:var(--bad);background:#FDEEEE}
+.choice:disabled{cursor:default}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.95rem}
+.tbl th{background:#EEF5FB;color:var(--navy);font-weight:600;padding:7px 8px;text-align:center;border:1px solid var(--line)}
+.tbl td{padding:6px 8px;text-align:center;border:1px solid var(--line)}
+.tbl td.hl{color:var(--orange);font-weight:700}
+.tbl td.bl{color:var(--blue-d);font-weight:700}
+.tbl tr.new td{animation:flash 1s}
+@keyframes flash{from{background:#FFF1E6}to{background:transparent}}
+.tbl input{width:100%;max-width:90px;font:inherit;padding:5px;border:2px solid var(--line);border-radius:8px;text-align:center}
+.tbl .dim{color:#B5BFCC}
+
+.qstep{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.qstep.fresh{animation:pop .35s}
+.qstep.doneStep{background:#F7FBF8;border-color:#CDE9D7}
+.qstep h4 .eq{text-transform:none;letter-spacing:0;font-size:1.1rem;color:var(--navy)}
+.qstep h4{margin:0 0 6px;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;justify-content:space-between}
+.qstep h4 .ck{color:var(--good)}
+.qstep p{margin:4px 0}
+@keyframes pop{0%{transform:scale(.95);opacity:0}100%{transform:none;opacity:1}}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.num{width:100px;font:inherit;font-size:1.05rem;padding:7px 9px;border:2px solid var(--line);border-radius:10px;text-align:center}
+input.ok{border-color:var(--good)!important;background:#EAF8F0} input.no{border-color:var(--bad)!important;background:#FDEEEE}
+.fb{font-size:.88rem;font-weight:600;line-height:1.45;margin-top:6px}.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}.fb.tip{color:#7A3A0B}
+.exrow{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.exrow .lhs{font-family:"Cambria Math",Cambria,serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
+.ex{flex:1;min-width:150px;font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:1.2rem;padding:8px 10px;border:2px solid var(--line);border-radius:10px}
+.ex:focus,.num:focus{outline:none;border-color:var(--blue)}
+.keys{display:flex;gap:6px;flex-wrap:wrap}
+.key{font:inherit;font-family:"Cambria Math",Cambria,serif;font-size:1.05rem;min-width:40px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:#F8FBFE;cursor:pointer;color:var(--navy)}
+.preview{font-size:.85rem;color:var(--muted);min-height:1.2em}
+.reveal{background:#FFF4EC;border-left:4px solid var(--orange);padding:10px 12px;border-radius:8px;font-size:.93rem;line-height:1.5}
+.fact{background:#EEF5FB;border-left:4px solid var(--blue);padding:10px 12px;border-radius:8px;font-size:.9rem;line-height:1.5}
+.eq{font-family:"Cambria Math",Cambria,"Times New Roman",serif}
+.celebrate{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;border-radius:14px;padding:16px;animation:pop .4s;line-height:1.5}
+.celebrate b{color:#FFD2B0}
+.waitbox{background:#EEF5FB;border:1px dashed #A9CBE8;border-radius:12px;padding:12px;text-align:center;color:var(--navy);font-weight:600;font-size:.92rem}
+
+/* graph */
+svg.graph{width:100%;height:auto;display:block}
+.gl{stroke:#EDF1F6;stroke-width:1}.axis{stroke:#5B6678;stroke-width:1.5}
+.tk{font-size:12px;fill:var(--muted)}.axt{font-size:13px;font-weight:600;fill:var(--navy)}
+.cv{fill:none;stroke-width:3.5;stroke-linecap:round}
+.cv.o{stroke:var(--orange)}.cv.b{stroke:var(--blue-d)}.cv.g{stroke:#8E5BC7}.cv.r{stroke:var(--bad);stroke-dasharray:8 6}
+.pt{stroke:#fff;stroke-width:2}.pt.o{fill:var(--orange)}.pt.b{fill:var(--blue-d)}.pt.g{fill:#8E5BC7}.pt.x{fill:var(--bad)}
+.refl{stroke:#7FB069;stroke-width:2;stroke-dasharray:6 5}.reft{font-size:12px;fill:#4E7A3E;font-weight:700}
+.glab{font-size:13px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.gnote{font-size:.85rem;color:var(--muted);margin-top:8px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.lg{display:inline-flex;align-items:center;gap:6px}.lg i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.slider{width:100%;accent-color:var(--orange)}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.race>div{border-radius:12px;padding:10px 12px;font-size:.9rem}
+.race .q{background:#FFF1E6}.race .e{background:#F3ECFB}
+.race b{display:block;font-size:1.3rem;color:var(--navy)}
+.lead{font-size:.75rem;font-weight:700;color:var(--good);text-transform:uppercase;letter-spacing:.04em}
+.who{background:#1F3A63;border-radius:10px;padding:7px 12px;font-size:.85rem;color:#DCE8F5}.who b{color:#fff}
+.join{max-width:460px;margin:24px auto;display:flex;flex-direction:column;gap:14px}
+.join h2{margin:0;color:var(--navy);font-size:1.5rem}
+.join label{font-weight:600;font-size:.9rem;color:var(--navy);display:block;margin-bottom:6px}
+.txt{width:100%;font:inherit;font-size:1.1rem;padding:12px 14px;border:2px solid var(--line);border-radius:12px}
+.txt:focus{outline:none;border-color:var(--blue)}
+.code-in{text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:1.6rem;text-align:center}
+.err{color:var(--bad);font-weight:600;font-size:.9rem;min-height:1.2em;margin:0}
+.linkbtn{background:none;border:0;color:var(--blue-d);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.muted{color:var(--muted);font-size:.9rem;text-align:center;margin:0}
+.banner{background:#FFF4EC;border:1px solid #FFD2B0;border-radius:12px;padding:10px 12px;font-size:.88rem;color:#7A3A0B}
+.freeze{position:fixed;inset:0;background:rgba(19,41,75,.94);color:#fff;display:grid;place-items:center;text-align:center;z-index:50;padding:20px}
+.freeze div{font-size:2.2rem;font-weight:800}.freeze small{display:block;font-size:1rem;font-weight:400;color:#BFD8EE;margin-top:8px}
+.desmos{background:#fff;color:var(--navy);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.desmos:hover{background:#EAF3FB}
+.t2{margin-top:10px;overflow-x:auto}.t2 .tbl{font-size:.9rem}.t2 .tbl td,.t2 .tbl th{padding:5px 6px;white-space:nowrap}
+.t2 .tbl th{text-align:left;font-size:.8rem}.t2 td.past{color:var(--bad)!important;background:#FDEEEE}.t2 td.tall{background:#EEF5FB}
+.t2 .tnote{font-size:.78rem;color:var(--muted);margin-top:4px}
+footer a{color:var(--muted)}
+.wb{background:#FFF8E6;border:2px dashed #E8B84A;border-radius:12px;padding:8px 12px;font-size:.92rem;line-height:1.45;color:#5C4300;margin:6px 0 8px}
+/* Floating Desmos window */
+#calc{position:fixed;right:20px;bottom:20px;width:min(560px,calc(100vw - 32px));height:min(600px,calc(100vh - 110px));min-width:300px;min-height:300px;background:#fff;border:2px solid var(--navy);border-radius:14px;box-shadow:0 18px 50px rgba(15,40,60,.28);z-index:60;display:none;flex-direction:column;overflow:hidden;resize:both}
+#calc.open{display:flex}
+#calc .cbar{background:var(--navy);color:#fff;padding:6px 8px 6px 14px;display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none}
+#calc .cbar b{flex:1;font-size:.95rem}
+#calc .cbar a,#calc .cbar button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:7px;padding:3px 9px;font-size:.85rem;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+#calc .cbar button.close{font-size:1.1rem;line-height:1;padding:2px 9px}
+#calc iframe{flex:1;border:0;width:100%;display:block}
+#calc.dragging iframe{pointer-events:none}
+#calc .grip{position:absolute;right:2px;bottom:0;font-size:12px;color:#8FA6B8;pointer-events:none}
+@media (max-width:560px){#calc{left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;height:62vh!important;resize:none}}
+[hidden]{display:none!important}
+.bigeq{font-family:"Cambria Math",Cambria,serif;font-size:1.8rem;font-weight:700;color:var(--navy);text-align:center;background:#F4F8FC;border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:8px 0 6px}
+.exbox{background:#EEF6FD;border:1px solid #BFDDF4;border-radius:10px;padding:8px 12px;font-size:.92rem;margin:6px 0 4px;line-height:1.5}
+.exbox .howeq{font-size:1.15rem}
+/* frame shop */
+.scene2{width:100%;height:auto;display:block;max-height:52vh}
+.pic{stroke:#13294B;stroke-width:.04}
+.wood{fill:#C08A55;stroke:#7A4E24;stroke-width:.035}
+.wood.short{fill:#E58B8B;stroke:#B03A3A}
+.pcC{fill:#F7A35C;stroke:#B44A00;stroke-width:.035}.pcT{fill:#8EC1E6;stroke:#2F7AB0;stroke-width:.035}.pcS{fill:#9ED6B0;stroke:#1E9E5A;stroke-width:.035}
+.pcl{font-size:.42px;font-weight:700;fill:#13294B;text-anchor:middle;dominant-baseline:middle;font-family:"Cambria Math",Cambria,serif}
+.dl{font-size:.46px;font-weight:700;fill:#13294B;text-anchor:middle;font-family:Lexend,system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:.12px}
+.dl.x{fill:#B44A00;font-family:"Cambria Math",Cambria,serif;font-style:italic}
+.dline{stroke:#13294B;stroke-width:.03}
+.matbox{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;margin-top:12px;background:#F7FAFD;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.matbox svg{width:150px;height:auto;display:block}
+.sheet{fill:#fff;stroke:#13294B;stroke-width:.04}
+.need{fill:#C08A55}.left{fill:url(#hatch)}.miss{fill:#FDEEEE;stroke:#D64545;stroke-width:.05;stroke-dasharray:.15 .1}
+.mlab{font-size:.34px;font-weight:700;text-anchor:middle;font-family:Lexend,system-ui,sans-serif}
+.verdict{font-weight:700;font-size:1rem;line-height:1.4;color:var(--navy)}
+.verdict.short{color:var(--bad)}.verdict.left{color:#7A5600}.verdict.perf{color:var(--good)}
+.vsmall{font-size:.82rem;color:var(--muted);margin-top:4px}
+.thick{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:12px}
+.thick b{color:var(--navy)}
+.thick input[type=range]{width:100%;accent-color:var(--orange);height:28px}
+.trytbl td.v{text-align:left}
+.dotplot{width:100%;height:auto;display:block}
+.zoomt td{font-variant-numeric:tabular-nums}
+.zoomt td.lo{color:#7A5600}.zoomt td.hi{color:var(--bad)}
+.eqline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eqline .ex{min-width:180px}
+.eqline .rhs{font-family:"Cambria Math",Cambria,serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
+.pclegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:.85rem;margin-top:6px}
+.pclegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.chip{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px 8px 10px}
+.chip svg{width:56px;height:auto;display:block}
+.chip small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.chip b{font-size:1.05rem;color:var(--navy)}
+.chip.mat{border-color:var(--orange);background:#FFF4EC}
+.chip.mat .ar{display:inline-block;margin-left:6px;background:var(--orange);color:#fff;border-radius:999px;padding:2px 10px;font-size:1rem}
+.big38{font-size:1.15rem;font-weight:700;color:var(--navy)}
+.calcTip{position:fixed;z-index:70;background:#13294B;color:#fff;font:600 .85rem Lexend,system-ui,sans-serif;padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(19,41,75,.25)}
+.calcTip b{color:#FFD2B0;font-size:.95rem}
+.calcTip small{opacity:.75;font-weight:400;margin-left:6px}
+.calcTip::before{content:"";position:absolute;top:-5px;left:14px;border:5px solid transparent;border-top:0;border-bottom-color:#13294B}
+/* make it zero */
+.math{font-family:"Cambria Math",Cambria,serif;font-weight:700;color:var(--navy);white-space:nowrap}
+.math sup,.eqc sup{font-size:.7em}
+.or{font-weight:600;color:var(--muted);font-size:.85em;margin:0 4px}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:70px;padding:12px;border:2px dashed var(--line);border-radius:14px;background:#FBFCFE;align-items:flex-start}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.bin{border:2px solid var(--line);border-radius:14px;padding:10px;min-height:170px;background:#F7FAFD;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:.15s}
+.bin.over{border-color:var(--orange);background:#FFF4EC}
+.bh{font-weight:800;color:var(--navy);text-align:center;font-size:.95rem;text-transform:uppercase;letter-spacing:.04em}
+.scard{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:grab;box-shadow:0 2px 0 var(--line);user-select:none;transition:transform .12s,border-color .12s}
+.scard:hover{border-color:var(--blue)}
+.scard.sel{border-color:var(--orange);box-shadow:0 0 0 3px #FFD9BF;transform:translateY(-2px)}
+.scard.flip{cursor:default}
+.scard .eqc{font-family:"Cambria Math",Cambria,serif;font-weight:700;font-size:1.15rem;color:var(--navy);text-align:center;white-space:nowrap}
+.scard .mini{width:100%;height:auto;display:block;margin-top:6px;background:#FBFCFE;border-radius:8px}
+.scard .sl{text-align:center;font-size:.85rem;font-weight:700;color:var(--good);margin-top:4px}
+.shake{animation:shk .45s}
+@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.fmach{display:flex;align-items:stretch;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.ftile{display:flex;flex-direction:column;align-items:center;gap:4px;background:#F7FAFD;border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-width:120px}
+.ftile small{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ftile .math{font-size:1.15rem}
+.ftile b{font-size:1.6rem;color:var(--navy);font-variant-numeric:tabular-nums}
+.ftile b .z{color:var(--good)}.ftile b .q{color:#B5BFCC}
+.ftile.prod{border-color:var(--blue)}.ftile.prod.hit{border-color:var(--good);background:#EFFAF3}
+.fop{align-self:center;font-size:1.6rem;font-weight:800;color:var(--muted)}
+.found{margin-top:8px;font-weight:600}
+.chipz{display:inline-block;min-width:44px;text-align:center;padding:3px 10px;border-radius:999px;border:2px dashed var(--line);color:var(--muted);font-weight:700}
+.chipz.ok{border:2px solid var(--good);background:#EFFAF3;color:var(--good)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.sbt{font:inherit;font-weight:700;font-size:.85rem;border:0;background:#fff;color:var(--navy);padding:6px 12px;cursor:pointer}
+.sbt.on{background:var(--navy);color:#fff}
+.kread{text-align:center;margin-top:8px}
+.kread .math{font-size:1.2rem}
+.kn{font-size:1.3rem;font-weight:800;color:var(--good);margin:4px 0}.kn.none{color:var(--bad)}
+@media(max-width:720px){.bins{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand"><div class="logo">0️⃣</div><div><h1>Lesson 3: Make It Zero</h1><p>Solving with the zero product property</p></div></div>
+    <div class="hbtns"><button class="desmos" id="desmosBtn" title="Show or hide the NC Desmos graphing calculator">🧮 Desmos calculator</button><span class="hbtns" id="hbtns"></span></div>
+  </div>
+  <nav id="steps"></nav>
+</header>
+<main id="stage"></main>
+<footer>Honors Math 1 · Unit 8 Lesson 3 · Solving with the Zero Product Property · <a href="teacher.html">Teacher dashboard</a></footer>
+<div id="calc" role="dialog" aria-label="Desmos graphing calculator">
+  <div class="cbar" id="calcbar">
+    <b>🧮 Desmos · NC test version</b>
+    <a href="https://www.desmos.com/testing/northcarolina/graphing" target="_blank" rel="noopener" title="Open in a new tab">↗ New tab</a>
+    <button class="close" id="calcclose" title="Hide (your graph stays)">×</button>
+  </div>
+  <span class="grip">◢</span>
+</div>
+<div class="freeze" id="freeze" hidden><div>👀 Eyes up front!<small>Your teacher paused the screens.</small></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDkuZVoCbhVotMLGi_iI8wGYCrRKie8ex8",
+  authDomain: "exponentproperties-7198b.firebaseapp.com",
+  databaseURL: "https://exponentproperties-7198b-default-rtdb.firebaseio.com",
+  projectId: "exponentproperties-7198b",
+  appId: "1:189445254765:web:3e6f1c783f9b6fdfa85964"
+};
+const DB = (() => {
+  const live = !!FIREBASE_CONFIG.databaseURL && typeof firebase !== 'undefined';
+  if (live) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const fdb = firebase.database();
+    let offset = 0;
+    fdb.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+    return {
+      mode: 'live', ts: () => firebase.database.ServerValue.TIMESTAMP, now: () => Date.now() + offset,
+      set: (p, v) => fdb.ref(p).set(v), update: (p, v) => fdb.ref(p).update(v), remove: p => fdb.ref(p).remove(),
+      once: p => fdb.ref(p).once('value').then(s => s.val()),
+      on: (p, cb) => { const r = fdb.ref(p); const h = r.on('value', s => cb(s.val())); return () => r.off('value', h); }
+    };
+  }
+  const KEY = 'zero:tree', subs = [];
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const get = (t, p) => { const v = p.split('/').reduce((o, k) => (o == null ? null : o[k]), t); return v === undefined ? null : v; };
+  const clone = v => (v == null ? null : JSON.parse(JSON.stringify(v)));
+  const notify = () => { const t = read(); subs.slice().forEach(s => s.cb(clone(get(t, s.p)))); };
+  window.addEventListener('storage', e => { if (e.key === KEY) notify(); });
+  function write(p, v) {
+    const t = read(), ks = p.split('/'); let o = t;
+    ks.slice(0, -1).forEach(k => { if (typeof o[k] !== 'object' || o[k] === null) o[k] = {}; o = o[k]; });
+    if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v;
+    localStorage.setItem(KEY, JSON.stringify(t)); notify();
+  }
+  return {
+    mode: 'local', ts: () => Date.now(), now: () => Date.now(),
+    set: (p, v) => { write(p, clone(v)); return Promise.resolve(); },
+    update: (p, v) => { Object.keys(v).forEach(k => write(p + '/' + k, clone(v[k]))); return Promise.resolve(); },
+    remove: p => { write(p, null); return Promise.resolve(); },
+    once: p => Promise.resolve(clone(get(read(), p))),
+    on: (p, cb) => { const s = { p, cb }; subs.push(s); setTimeout(() => { if (subs.includes(s)) cb(clone(get(read(), p))); }, 0); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; }
+  };
+})();
+</script>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>{const p=Math.pow(10,d),r=Math.round(n*p)/p;return (Object.is(r,-0)?0:r).toLocaleString('en-US',{maximumFractionDigits:d});};
+const fm=(n,d=2)=>fmt(n,d).replace('-','−');
+const num=v=>parseFloat(String(v).replace(/[−–—]/g,'-').replace(/[,\s]/g,''));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const close=(a,b,tol=1e-6)=>isFinite(a)&&Math.abs(a-b)<=tol;
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
+const params=new URLSearchParams(location.search), teacherAll=params.has('teacher');
+let state=defaults();
+let LIVE=null, CLS={stage:1,freeze:false}, unsubs=[], firstState=true, heartbeat=null, syncT=null;
+const base=()=>`sessions/${LIVE.code}`;
+const maxStage=()=>LIVE?clamp(CLS.stage||1,1,4):state.unlocked;
+function persist(){
+  if(LIVE){ clearTimeout(syncT); syncT=setTimeout(pushMe,350); LS.set('zero:live:work:'+LIVE.code,state); }
+  else LS.set(KEY,state);
+}
+const dbSafe=(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).map(([a,b])=>[(a===''?'_c':a).replace(/[.#$\/\[\]]/g,'_'),b])):v;
+function pushMe(){ if(!LIVE) return; try{ DB.update(`${base()}/students/${LIVE.sid}`,{name:LIVE.name,demo:!!LIVE.demo,stage:state.stage,seen:DB.ts(),work:JSON.parse(JSON.stringify(state,dbSafe))}).catch(e=>console.warn('save failed',e)); }catch(e){ console.warn('save failed',e); } }
+function cleanup(){ unsubs.forEach(u=>u()); unsubs=[]; if(heartbeat) clearInterval(heartbeat); heartbeat=null; }
+function renderHeader(){
+  $('#hbtns').innerHTML = LIVE
+    ? `<span class="who">👤 <b>${esc(LIVE.name)}</b> · Class ${esc(LIVE.code)}</span>${LIVE.demo?'':'<button class="reset" id="leave">Leave</button>'}`
+    : `<a class="reset" href="../">← All Unit 8 activities</a>${$('#steps').innerHTML?'<button class="reset" id="reset">↺ Start over</button>':''}`;
+  const lv=$('#leave'); if(lv) lv.onclick=()=>{ if(!confirm('Leave this class session? Your work is saved and you can rejoin with the same code and name.')) return; cleanup(); LS.del('zero:live'); LIVE=null; showJoin(); };
+  const rs=$('#reset'); if(rs) rs.onclick=()=>{ if(!confirm('Start over? This clears your answers on this device.')) return; state=defaults(); if(teacherAll) state.unlocked=4; persist(); render(); };
+}
+function showJoin(msg){
+  cleanup(); $('#steps').innerHTML=''; $('#freeze').hidden=true; renderHeader();
+  const saved=LS.get('zero:live')||{};
+  const qcode=(params.get('code')||saved.code||'').toUpperCase();
+  $('#stage').innerHTML=`<div class="join card">
+    <h2>Join your class</h2>
+    ${DB.mode==='local'?'<div class="banner"><b>Practice mode:</b> the live connection isn\'t available, so this only syncs between tabs of this browser.</div>':''}
+    <div><label for="code">Class code</label><input id="code" class="txt code-in" maxlength="4" autocomplete="off" value="${esc(qcode)}" placeholder="ABCD"></div>
+    <div><label for="name">Your first name and last initial</label><input id="name" class="txt" maxlength="24" autocomplete="off" value="${esc(saved.name||params.get('name')||'')}" placeholder="e.g. Jordan M."></div>
+    <button class="btn primary big" id="joinBtn">Join class</button>
+    <p class="err" id="err">${esc(msg||'')}</p>
+    <p class="muted">No code? <button class="linkbtn" id="solo">Work on my own</button></p></div>`;
+  const go=()=>joinLive($('#code').value.trim().toUpperCase(),$('#name').value.trim(),!!params.get('demo'));
+  $('#joinBtn').onclick=go; $$('.txt').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go();});
+  $('#solo').onclick=startSolo; (qcode?$('#name'):$('#code')).focus();
+}
+async function joinLive(code,name,demo){
+  const err=m=>{const e=$('#err');if(e)e.textContent=m;};
+  if(!/^[A-Z]{4}$/.test(code)) return err('Enter the 4-letter class code.');
+  if(!name) return err('Enter your name.');
+  err('Joining…');
+  try{
+    const st=await DB.once(`sessions/${code}/state`);
+    if(!st) return err('No class found with that code. Check with your teacher.');
+    if((await DB.once(`sessions/${code}/app`))!==APP) return err('That code is for a different activity.');
+    const studs=await DB.once(`sessions/${code}/students`)||{};
+    const saved=LS.get('zero:live');
+    let sid=(saved&&saved.code===code&&studs[saved.sid]&&(studs[saved.sid].name||'').toLowerCase()===name.toLowerCase())?saved.sid:null;
+    if(!sid) sid=Object.keys(studs).find(k=>(studs[k].name||'').trim().toLowerCase()===name.toLowerCase())||null;
+    let work=sid&&studs[sid]?studs[sid].work:null;
+    if(!sid) sid='s'+Math.random().toString(36).slice(2,10);
+    LIVE={code,sid,name,demo}; LS.set('zero:live',{code,sid,name,demo});
+    state=merge(work); firstState=true;
+    await DB.update(`sessions/${code}/students/${sid}`,{name,demo:!!demo,stage:state.stage,joined:DB.ts(),seen:DB.ts(),work:JSON.parse(JSON.stringify(state,dbSafe))});
+    startLive();
+  }catch(e){ err('Could not connect. Ask your teacher to check the setup.'); }
+}
+function startLive(){
+  cleanup();
+  unsubs.push(DB.on(`${base()}/state`,st=>{
+    if(!st){ LS.del('zero:live'); return showJoin('That class session has ended.'); }
+    const prev=CLS.stage;
+    CLS={stage:st.stage||1,freeze:!!st.freeze};
+    $('#freeze').hidden=!CLS.freeze||!!(LIVE&&LIVE.demo);
+    if(firstState){ firstState=false; state.stage=CLS.stage; persist(); render(); return; }
+    if(CLS.stage!==prev){ go(CLS.stage); return; }
+  }));
+  unsubs.push(DB.on(`${base()}/kicked/${LIVE.sid}`,k=>{ if(k){ DB.remove(`${base()}/kicked/${LIVE.sid}`); LS.del('zero:live'); LIVE=null; showJoin('You were removed from the class. Rejoin with your correct name.'); } }));
+  heartbeat=setInterval(()=>{ if(LIVE) DB.update(`${base()}/students/${LIVE.sid}`,{seen:DB.ts(),stage:state.stage}).catch(()=>{}); },30000);
+}
+function startSolo(){
+  cleanup(); LIVE=null; LS.del('zero:live');
+  state=merge(LS.get(KEY)); if(teacherAll) state.unlocked=4;
+  if(state.stage>state.unlocked) state.stage=state.unlocked;
+  render();
+}
+// Floating Desmos window (same calculator students use on the NC state test). Closing only hides it, so the graph stays.
+const calcBox=document.getElementById('calc');
+function openCalc(){
+  if(!calcBox.querySelector('iframe')){ const f=document.createElement('iframe'); f.src='https://www.desmos.com/testing/northcarolina/graphing'; f.title='Desmos graphing calculator'; f.allow='clipboard-write'; calcBox.insertBefore(f,calcBox.querySelector('.grip')); }
+  calcBox.classList.toggle('open');
+}
+$('#desmosBtn').onclick=openCalc;
+document.getElementById('calcclose').onclick=()=>calcBox.classList.remove('open');
+(function(){ const bar=document.getElementById('calcbar'); let sx,sy,ox,oy;
+  bar.addEventListener('pointerdown',e=>{ if(e.target.closest('a,button')) return; const r=calcBox.getBoundingClientRect(); sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;
+    calcBox.style.left=ox+'px';calcBox.style.top=oy+'px';calcBox.style.right='auto';calcBox.style.bottom='auto';calcBox.classList.add('dragging');bar.setPointerCapture(e.pointerId); });
+  bar.addEventListener('pointermove',e=>{ if(!calcBox.classList.contains('dragging')) return;
+    calcBox.style.left=Math.min(Math.max(0,ox+e.clientX-sx),window.innerWidth-80)+'px'; calcBox.style.top=Math.min(Math.max(0,oy+e.clientY-sy),window.innerHeight-40)+'px'; });
+  const stop=()=>calcBox.classList.remove('dragging'); bar.addEventListener('pointerup',stop); bar.addEventListener('pointercancel',stop);
+})();
+
+/* ---------- navigation ---------- */
+const STAGES=[{n:1,t:'How many solutions?',s:'Card sort'},{n:2,t:'Make it zero',s:'Zero product property'},{n:3,t:'When it isn\'t zero',s:'Priya, Diego & Mai'},{n:4,t:'Solve by graphing',s:'Han\'s strategy'}];
+function renderSteps(){
+  const mx=maxStage();
+  $('#steps').innerHTML=STAGES.map(p=>{const locked=p.n>mx,cur=p.n===state.stage,done=p.n<mx&&!cur;
+    return `<button class="step ${cur?'cur':''} ${locked?'locked':''} ${done?'done':''}" data-n="${p.n}" ${locked?'disabled':''}><span class="num">${locked?'🔒':(done?'✓':p.n)}</span><span><b>${p.t}</b><small>${p.s}</small></span></button>`;}).join('');
+  $$('#steps .step').forEach(b=>b.onclick=()=>go(+b.dataset.n));
+}
+function go(n){if(n>maxStage())return;state.stage=n;persist();render();window.scrollTo({top:0,behavior:'smooth'});}
+function unlock(n){if(LIVE)return;state.unlocked=Math.max(state.unlocked,n);persist();renderSteps();}
+function nextBtn(n,label,id){ if(n<=maxStage()) return `<button class="btn primary big" id="${id}">${label}</button>`; return `<div class="waitbox">⏳ Nice work! Your teacher will open Stage ${n} soon.</div>`; }
+function render(){renderSteps();renderHeader();[null,buildS1,buildS2,buildS3,buildS4][state.stage]();}
+
+/* ---------- shared UI helpers ---------- */
+const head=(n,title,ok)=>`<h4><span>${n?`${n} · `:''}${title}</span>${ok?'<span class="ck">✓ Done</span>':''}</h4>`;
+const fbSet=(id,cls,msg)=>{const e=$('#'+id);if(e){e.className='fb '+cls;e.innerHTML=msg;}};
+const mark=(el,ok)=>{el.classList.remove('ok','no');el.classList.add(ok?'ok':'no');};
+function shuffledIdx(n,key){
+  const str=(LIVE?LIVE.sid:'solo')+'|'+key; let h=2166136261;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+  const rnd=()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
+  const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a;
+}
+function choiceRow(name,opts,picked,correct){
+  opts=shuffledIdx(opts.length,name).map(i=>opts[i]);
+  return `<div class="choices">${opts.map(o=>`<button class="choice ${picked===o.id?(o.id===correct?'ok':'no'):''}" data-c="${name}" data-v="${o.id}" ${picked===correct?'disabled':''}>${o.label}</button>`).join('')}</div>`;
+}
+const fbChoice=(picked,correct,msgs)=>picked?`<div class="fb ${picked===correct?'ok':'no'}">${msgs[picked]||''}</div>`:'';
+function scrollCard(id){ const el=$('#card_'+id); if(!el) return; const nx=el.nextElementSibling&&el.nextElementSibling.classList.contains('qstep')?el.nextElementSibling:el; nx.classList.add('fresh'); nx.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+const Q=(k,v)=>{ if(v===undefined) return state.q[k]; state.q[k]=v; persist(); };
+const numIn=(id,val,ok,w=90)=>`<input class="num ${ok?'ok':''}" id="${id}" inputmode="decimal" autocomplete="off" style="width:${w}px" value="${esc(val==null?'':val)}" ${ok?'readonly':''}>`;
+const WB=(pg,txt)=>`<div class="wb">📓 <b>Workbook (${pg}):</b> ${txt}</div>`;
+const qcard=(key,n,title,body,ok)=>`<div class="qstep ${ok?'doneStep':''}" id="card_${key}">${head(n,title,ok)}${body}</div>`;
+function cq(key,n,title,prompt,opts,good,msgs){
+  const pk=Q(key);
+  return qcard(key,n,title,`${prompt?`<p>${prompt}</p>`:''}${choiceRow(key,opts,pk,good)}${fbChoice(pk,good,msgs)}`,pk===good);
+}
+function bindChoices(root,rerender){
+  $$('[data-c]',root).forEach(b=>{ b.onclick=()=>{ const k=b.dataset.c; Q(k,b.dataset.v); Q(k+'N',(Q(k+'N')||0)+1); pushMe(); rerender(k); }; });
+}
+/* numeric question: NQ[key]={want, tol, hint(v)->msg} */
+function nq(key,n,title,prompt,okMsg,{w=110,unit=''}={}){
+  const ok=Q(key+'Ok');
+  return qcard(key,n,title,`<p>${prompt}</p><div class="row">${numIn('n_'+key,ok?Q(key+'v'):Q(key+'v'),ok,w)}${unit?` <span>${unit}</span>`:''} ${ok?'':`<button class="btn" data-nq="${key}">Check</button>`}</div>
+    <div class="fb ${ok?'ok':''}" id="fb_${key}">${ok?okMsg:''}</div>`,ok);
+}
+function bindNums(root,defs,rerender){
+  $$('[data-nq]',root).forEach(b=>b.onclick=()=>{ const key=b.dataset.nq, d=defs[key], el=$('#n_'+key), v=num(el.value);
+    Q(key+'v',el.value); if(!el.value.trim()) return fbSet('fb_'+key,'no','Type a number first.');
+    Q(key+'Tries',(Q(key+'Tries')||0)+1);
+    const want=typeof d.want==='function'?d.want():d.want;
+    if(close(v,want,d.tol||1e-6)){ Q(key+'Ok',true); pushMe(); rerender(key); return; }
+    mark(el,false); pushMe(); fbSet('fb_'+key,'no',(d.hint&&d.hint(v))||'Not quite. Try again.'); });
+  $$('input[id^="n_"]',root).forEach(el=>el.addEventListener('input',()=>{ Q(el.id.slice(2)+'v',el.value); el.classList.remove('no'); }));
+}
+
+let gid=0;
+function Graph(container,{xMin,xMax,yMin,yMax,xStep=1,yStep=1,xl='x',W=560,H=400}){
+  const x0=48,x1=W-14,y0=H-36,y1=14, id='g'+(++gid);
+  const X=t=>x0+(t-xMin)/(xMax-xMin)*(x1-x0), Y=v=>y0-(v-yMin)/(yMax-yMin)*(y0-y1);
+  let ax='';
+  for(let t=Math.ceil(xMin/xStep)*xStep;t<=xMax+1e-9;t+=xStep) ax+=`<line class="gl" x1="${X(t)}" x2="${X(t)}" y1="${y1}" y2="${y0}"/><text class="tk" x="${X(t)}" y="${y0+18}" text-anchor="middle">${fm(t)}</text>`;
+  for(let v=Math.ceil(yMin/yStep)*yStep;v<=yMax+1e-9;v+=yStep) ax+=`<line class="gl" x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${x0-8}" y="${Y(v)+4}" text-anchor="end">${fm(v)}</text>`;
+  const zx=xMin<=0&&xMax>=0?X(0):x0, zy=yMin<=0&&yMax>=0?Y(0):y0;
+  container.innerHTML=`<svg class="graph" viewBox="0 0 ${W} ${H}"><defs><clipPath id="${id}c"><rect x="${x0}" y="${y1-4}" width="${x1-x0+4}" height="${y0-y1+8}"/></clipPath></defs>${ax}
+    <line class="axis" x1="${x0}" x2="${x1}" y1="${zy}" y2="${zy}"/><line class="axis" x1="${zx}" x2="${zx}" y1="${y0}" y2="${y1}"/>
+    <text class="axt" x="${(x0+x1)/2}" y="${H-4}" text-anchor="middle">${xl}</text>
+    <g class="curves" clip-path="url(#${id}c)"></g><g class="pts"></g></svg>`;
+  const svg=container.querySelector('svg');
+  return {X,Y,layer:n=>svg.querySelector('.'+n),
+    path:(f,a=xMin,b=xMax,n=240)=>{let d='',pen=false;const span=yMax-yMin;for(let i=0;i<=n;i++){const t=a+(b-a)*i/n,v=f(t);if(!isFinite(v)||v>yMax+span||v<yMin-span){pen=false;continue;}d+=(pen?'L':'M')+X(t).toFixed(1)+' '+Y(v).toFixed(1);pen=true;}return d;}};
+}
+const KEY='makeItZero.v1', APP='make-it-zero';
+function defaults(){return{unlocked:1,stage:1,q:{},sort:{place:{},checks:0,wrong:{},done:false},m:{}};}
+function merge(d){ const b=defaults(); if(!d) return b;
+  const so=d.sort||{}; return {...b,...d,q:d.q||{},m:d.m||{},sort:{...b.sort,...so,place:so.place||{},wrong:so.wrong||{}}}; }
+function evalNum(v){ const s=String(v||'').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
+  if(!s||!/^[0-9.+\-*/()]+$/.test(s)) return NaN; try{ const r=Function('"use strict";return ('+s+')')(); return typeof r==='number'?r:NaN; }catch(e){ return NaN; } }
+const near=(a,b)=>isFinite(a)&&Math.abs(a-b)<1e-6;
+const neg=n=>String(n).replace('-','−');
+const M=s=>`<span class="math">${s}</span>`;
+
+/* ---------- reusable: "type the solutions" question ---------- */
+function solq(key,n,title,prompt,sols,{none=false,okMsg=''}={}){
+  const ok=Q(key+'Ok');
+  const body=ok?`<p>${prompt}</p><div class="fb ok">✓ ${sols.length?sols.map(v=>`<i>x</i> = ${neg(fmt(v,4))}`).join(' and '):'No solution'}. ${okMsg}</div>`
+    :`<p>${prompt}</p><div class="row"><i>x</i> = ${numIn('s_'+key+'_0','',false,96)} <span class="or">or</span> <i>x</i> = ${numIn('s_'+key+'_1','',false,96)} <button class="btn primary" data-sol="${key}">Check</button>
+      ${none?`<button class="btn" data-solnone="${key}">No solution</button>`:''}</div><div class="fb" id="fb_${key}"></div>`;
+  return qcard(key,n,title,body,ok);
+}
+function bindSols(root,defs,rerender){
+  const grade=(key,vals)=>{ const want=defs[key].sols, f=$('#fb_'+key); Q(key+'T',(Q(key+'T')||0)+1);
+    const got=[...new Set(vals.filter(isFinite).map(v=>Math.round(v*1e6)/1e6))];
+    if(got.length===want.length&&want.every(w=>got.some(g=>near(g,w)))){ Q(key+'Ok',true); pushMe(); rerender(key); return; }
+    let msg;
+    if(!want.length) msg='Look at the graph again. Does the parabola ever reach the line?';
+    else if(!got.length) msg='This one does have a solution. Find where the expression equals the target.';
+    else if(want.length&&got.length===want.length&&want.every(w=>got.some(g=>near(g,-w)))&&want.some(w=>w!==0)){ Q(key+'sign',true); msg='Check your signs! What value of x makes each factor <b>equal 0</b>? Plug it in to check.'; }
+    else if(got.length<want.length&&got.every(g=>want.some(w=>near(w,g)))){ Q(key+'one',true); msg='That one works! Is there another solution? Check the other factor.'; }
+    else if(got.length>want.length&&want.every(w=>got.some(g=>near(g,w)))) msg='One of those isn\'t a solution. Plug each back in to check.';
+    else msg=(defs[key].hint&&defs[key].hint(got))||'Not quite. Plug your answers back in to check.';
+    pushMe(); if(f){ f.className='fb no'; f.innerHTML=msg; } };
+  $$('[data-sol]',root).forEach(b=>b.onclick=()=>{ const k=b.dataset.sol, v=[0,1].map(i=>evalNum($(`#s_${k}_${i}`).value)); if(!v.some(isFinite)) return fbSet('fb_'+k,'no','Type at least one solution.'); grade(k,v); });
+  $$('[data-solnone]',root).forEach(b=>b.onclick=()=>grade(b.dataset.solnone,[]));
+  $$('input[id^="s_"]',root).forEach(el=>el.onkeydown=e=>{ if(e.key==='Enter'){ const k=el.id.slice(2).replace(/_[01]$/,''); const bt=$(`[data-sol="${k}"]`); if(bt) setTimeout(()=>bt.click(),0); } });
+}
+
+/* =====================================================================
+   STAGE 1: How many solutions? (card sort)
+   ===================================================================== */
+const CARDS=[
+  {id:'a',t:'<i>x</i><sup>2</sup> = 49',f:x=>x*x,r:49,s:[7,-7],w:[-9,9,-10,60]},
+  {id:'b',t:'<i>x</i><sup>2</sup> − 9 = 0',f:x=>x*x-9,r:0,s:[3,-3],w:[-5,5,-12,16]},
+  {id:'c',t:'<i>x</i>(<i>x</i> − 7) = 0',f:x=>x*(x-7),r:0,s:[0,7],w:[-2,9,-14,10]},
+  {id:'d',t:'(<i>x</i> + 2)<sup>2</sup> = 16',f:x=>(x+2)**2,r:16,s:[2,-6],w:[-8,4,-3,22]},
+  {id:'e',t:'(<i>x</i> − 5)(<i>x</i> + 7) = 0',f:x=>(x-5)*(x+7),r:0,s:[5,-7],w:[-9,7,-40,15]},
+  {id:'f',t:'(<i>x</i> − 4)<sup>2</sup> = 0',f:x=>(x-4)**2,r:0,s:[4],w:[0,8,-4,10]},
+  {id:'g',t:'5(<i>x</i> + 1)<sup>2</sup> = 0',f:x=>5*(x+1)**2,r:0,s:[-1],w:[-4,2,-4,14]},
+  {id:'h',t:'<i>x</i><sup>2</sup> + 25 = 0',f:x=>x*x+25,r:0,s:[],w:[-6,6,-6,45]},
+  {id:'i',t:'(<i>x</i> − 1)<sup>2</sup> = −4',f:x=>(x-1)**2,r:-4,s:[],w:[-3,5,-7,10]},
+  {id:'j',t:'<i>x</i><sup>2</sup> + 10 = 1',f:x=>x*x+10,r:1,s:[],w:[-4,4,-3,22]}];
+const BINS=[{n:0,t:'No solutions'},{n:1,t:'1 solution'},{n:2,t:'2 solutions'}];
+const CARD_HINT={a:'What two numbers squared make 49?',b:'Get x² alone first: x² = 9.',c:'Each factor can be 0: x = 0 or x − 7 = 0.',d:'(x + 2) could be 4 or −4.',e:'Each factor can be 0.',
+  f:'x − 4 has to be 0. How many numbers make that true?',g:'Divide by 5 first: (x + 1)² = 0.',h:'Get x² alone: x² = −25. Can a square be negative?',i:'Can anything squared equal −4?',j:'Get x² alone: x² = −9.'};
+function miniGraph(c){
+  const [a,b,lo,hi]=c.w, W=220,H=150, X=t=>8+(t-a)/(b-a)*(W-16), Y=v=>H-8-(v-lo)/(hi-lo)*(H-16);
+  let d='',pen=false; for(let i=0;i<=120;i++){ const t=a+(b-a)*i/120, v=c.f(t); if(v>hi+(hi-lo)||v<lo-(hi-lo)){pen=false;continue;} d+=(pen?'L':'M')+X(t).toFixed(1)+' '+Y(v).toFixed(1); pen=true; }
+  const ax=(lo<=0&&hi>=0)?`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#9AA6B6" stroke-width="1"/>`:'';
+  const ay=(a<=0&&b>=0)?`<line x1="${X(0)}" x2="${X(0)}" y1="0" y2="${H}" stroke="#9AA6B6" stroke-width="1"/>`:'';
+  const line=c.r!==0?`<line x1="0" x2="${W}" y1="${Y(c.r)}" y2="${Y(c.r)}" stroke="#2F7AB0" stroke-width="2.5" stroke-dasharray="6 4"/>`:'';
+  const pts=c.s.map(v=>`<circle cx="${X(v)}" cy="${Y(c.r)}" r="5.5" fill="#1E9E5A" stroke="#fff" stroke-width="2"/>`).join('');
+  return `<svg class="mini" viewBox="0 0 ${W} ${H}"><defs><clipPath id="mc${c.id}"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#mc${c.id})">${ax}${ay}${line}<path d="${d}" fill="none" stroke="#F56600" stroke-width="3"/>${pts}</g></svg>`;
+}
+let selCard=null;
+function buildS1(){
+  $('#stage').innerHTML=`<section>
+    <div class="intro"><span class="tag">Stage 1 · Card sort</span><h2>How many solutions?</h2>
+    <p>Some quadratic equations have <b>two</b> solutions, some have <b>one</b>, and some have <b>none</b>. Sort each equation into the right group <b>without</b> graphing. Use what you know about square roots and about multiplying to get 0.</p>
+    <p class="small">Click a card, then click a group (or drag it). Click a card in a group to move it again.</p></div>
+    <div class="card panel" id="p1" style="max-width:1000px;margin:0 auto"></div></section>`;
+  upd1();
+}
+function upd1(sc){
+  const P=$('#p1'); if(!P) return; const so=state.sort, done=so.done; let h='', n=1;
+  const cardHTML=c=>`<div class="scard ${selCard===c.id?'sel':''} ${done?'flip':''} ${so.last&&so.last[c.id]==='no'?'shake':''}" data-card="${c.id}" draggable="${done?'false':'true'}">
+      <div class="eqc">${M(c.t)}</div>${done?`${miniGraph(c)}<div class="sl">${c.s.length?c.s.map(v=>'<i>x</i> = '+neg(v)).join(', '):'no solution'}</div>`:''}</div>`;
+  const order=shuffledIdx(CARDS.length,'sort').map(i=>CARDS[i]);
+  const pool=order.filter(c=>so.place[c.id]==null);
+  h+=qcard('sort',n++,'Sort the equations',`
+    ${done?'':`<div class="pool" data-bin="pool">${pool.length?pool.map(cardHTML).join(''):'<span class="small">All cards are placed. Check your sort!</span>'}</div>`}
+    <div class="bins">${BINS.map(b=>`<div class="bin" data-bin="${b.n}"><div class="bh">${b.t}</div>${order.filter(c=>so.place[c.id]===b.n).map(cardHTML).join('')}</div>`).join('')}</div>
+    ${done?`<div class="fb ok">✓ All sorted${so.checks>1?` (in ${so.checks} checks)`:' on the first check!'} Each card now shows the graph: the <b style="color:var(--orange)">parabola</b> and the <b style="color:var(--blue-d)">target line</b>. Solutions are where they meet.</div>`
+      :`<div class="row" style="margin-top:10px"><button class="btn primary" id="chk" ${pool.length?'disabled':''}>Check my sort</button><span class="small">${so.checks?`Checks so far: ${so.checks}`:''}</span></div><div class="fb ${so.msg?'no':''}" id="fb_sort">${so.msg||''}</div>`}`,done);
+  if(done){
+    h+=cq('q1g',n++,'One solution','Look at the graphs of the <b>1 solution</b> cards. What does the parabola do?',
+      [{id:'r',label:'Its vertex just touches the line'},{id:'a',label:'It crosses the line twice'},{id:'b',label:'It never reaches the line'}],'r',
+      {r:'✓ The vertex sits right on the line, so there\'s exactly one meeting point.',a:'Look again at (x − 4)² = 0. How many green dots are there?',b:'That\'s the no-solution cards. Look at the 1-solution ones.'});
+    if(Q('q1g')==='r') h+=cq('q2g',n++,'No solutions','Why does <b class="math"><i>x</i><sup>2</sup> + 25 = 0</b> have no solution?',
+      [{id:'r',label:'x² would have to equal −25, and no number squared is negative'},{id:'a',label:'25 is not a perfect square'},{id:'b',label:'There\'s no x term to solve for'}],'r',
+      {r:'✓ A square is always 0 or positive, so x² = −25 is impossible. On the graph, the parabola never reaches 0.',a:'25 is a perfect square (5²)! Get x² by itself first. What is it equal to?',b:'x² = 49 has no x term either, and it has 2 solutions. Get x² by itself first.'});
+    if(Q('q2g')==='r'){ unlock(2); h+=nextBtn(2,'Next: Make it zero →','to2'); }
+  }
+  P.innerHTML=h;
+  bindChoices(P,k=>upd1(k));
+  const n2=$('#to2'); if(n2) n2.onclick=()=>go(2);
+  if(!done) bindSort(P);
+  if(so.last){ delete so.last; }
+  if(sc) scrollCard(sc);
+}
+function place(id,bin){ const so=state.sort; if(bin==='pool') delete so.place[id]; else so.place[id]=+bin; so.msg=''; selCard=null; persist(); upd1(); }
+function bindSort(P){
+  $$('.scard',P).forEach(el=>{
+    el.onclick=e=>{ e.stopPropagation(); const id=el.dataset.card, bin=el.closest('[data-bin]');
+      if(selCard&&selCard!==id&&bin&&bin.dataset.bin!=='pool'){ place(selCard,bin.dataset.bin); return; }
+      selCard=selCard===id?null:id; upd1(); };
+    el.ondragstart=e=>{ e.dataTransfer.setData('text/plain',el.dataset.card); selCard=el.dataset.card; };
+  });
+  $$('[data-bin]',P).forEach(b=>{
+    b.onclick=()=>{ if(selCard) place(selCard,b.dataset.bin); };
+    b.ondragover=e=>{ e.preventDefault(); b.classList.add('over'); };
+    b.ondragleave=()=>b.classList.remove('over');
+    b.ondrop=e=>{ e.preventDefault(); const id=e.dataTransfer.getData('text/plain'); if(id) place(id,b.dataset.bin); };
+  });
+  const ck=$('#chk'); if(ck) ck.onclick=()=>{ const so=state.sort; so.checks++; so.last={}; let right=0; const wrongIds=[];
+    CARDS.forEach(c=>{ if(so.place[c.id]===c.s.length) right++; else { wrongIds.push(c.id); so.wrong[c.id]=(so.wrong[c.id]||0)+1; so.last[c.id]='no'; delete so.place[c.id]; } });
+    if(!wrongIds.length){ so.done=true; so.msg=''; }
+    else so.msg=`${right} of ${CARDS.length} are right. The ${wrongIds.length} wrong card${wrongIds.length>1?'s went':' went'} back to the top.${so.checks>=2?`<br><b>Hint${wrongIds.length>1?'s':''}:</b> ${wrongIds.map(id=>`${M(CARDS.find(c=>c.id===id).t)}: ${CARD_HINT[id]}`).join('<br>')}`:' Try solving each one in your head.'}`;
+    persist(); pushMe(); upd1('sort'); };
+}
+
+/* =====================================================================
+   FACTOR MACHINE (used in stages 2 and 3)
+   ===================================================================== */
+/* def: {f:[{t,fn},{t,fn}], target, sols, need:[x values that must be tried] } */
+const MACH={
+  m1:{f:[{t:'<i>x</i> − 3',fn:x=>x-3},{t:'<i>x</i> + 11',fn:x=>x+11}],target:0,sols:[3,-11]},
+  m2:{f:[{t:'<i>x</i>',fn:x=>x},{t:'2<i>x</i> + 11',fn:x=>2*x+11}],target:0,sols:[0,-5.5]},
+  m3:{f:[{t:'<i>x</i> − 3',fn:x=>x-3},{t:'2<i>x</i> + 11',fn:x=>2*x+11}],target:0,sols:[3,-5.5]},
+  pr:{f:[{t:'<i>x</i> − 5',fn:x=>x-5},{t:'<i>x</i> + 1',fn:x=>x+1}],target:7,sols:[],need:[12,6]}};
+const MS=k=>{ state.m[k]=state.m[k]||{tries:[]}; if(!state.m[k].tries) state.m[k].tries=[]; return state.m[k]; };
+const mDone=k=>{ const d=MACH[k], t=MS(k).tries; const req=d.need||d.sols; return req.every(v=>t.some(x=>near(x,v))); };
+function machine(k,n,title,prompt){
+  const d=MACH[k], m=MS(k), ok=mDone(k), t=m.tries, last=t.length?t[t.length-1]:null;
+  const v1=last!=null?d.f[0].fn(last):null, v2=last!=null?d.f[1].fn(last):null, pr=last!=null?v1*v2:null;
+  const cell=(v,zero)=>v==null?'<span class="q">?</span>':`<span class="${zero?'z':''}">${neg(fmt(v,4))}</span>`;
+  const found=[...new Set(t.filter(x=>near(d.f[0].fn(x)*d.f[1].fn(x),d.target)).map(x=>Math.round(x*1e6)/1e6))];
+  let h=`${prompt?`<p>${prompt}</p>`:''}
+    <div class="fmach"><div class="ftile"><small>first factor</small>${M('('+d.f[0].t+')')}<b>${cell(v1,v1!=null&&near(v1,0))}</b></div><div class="fop">×</div>
+      <div class="ftile"><small>second factor</small>${M('('+d.f[1].t+')')}<b>${cell(v2,v2!=null&&near(v2,0))}</b></div><div class="fop">=</div>
+      <div class="ftile prod ${pr!=null&&near(pr,d.target)?'hit':''}"><small>product</small><span class="math">want ${neg(d.target)}</span><b>${cell(pr,pr!=null&&near(pr,d.target))}</b></div></div>
+    ${ok&&!d.need?'':`<div class="row" style="justify-content:center">Try <i>x</i> = ${numIn('mx_'+k,'',false,100)} <button class="btn primary" data-mtry="${k}">Run it</button></div>`}
+    ${t.length?`<div style="max-height:220px;overflow:auto"><table class="tbl"><tr><th><i>x</i></th><th>${M(d.f[0].t)}</th><th>${M(d.f[1].t)}</th><th>product</th></tr>
+      ${t.map((x,i)=>{const a=d.f[0].fn(x),b=d.f[1].fn(x),p=a*b;return `<tr${i===t.length-1?' class="new"':''}><td><b>${neg(fmt(x,4))}</b></td><td class="${near(a,0)?'bl':''}">${neg(fmt(a,4))}</td><td class="${near(b,0)?'bl':''}">${neg(fmt(b,4))}</td><td class="${near(p,d.target)?'bl':''}">${neg(fmt(p,4))}</td></tr>`;}).join('')}</table></div>`:''}`;
+  if(!d.need){
+    h+=`<div class="found">Solutions found: ${d.sols.map((s,i)=>found[i]!=null?`<span class="chipz ok">${neg(fmt(found[i],4))}</span>`:'<span class="chipz">?</span>').join(' ')}</div>`;
+    h+=`<div class="fb ${ok?'ok':''}" id="fb_${k}">${ok?`✓ Both found! Each solution makes <b>one of the factors</b> equal 0, so the whole product is 0.`:found.length===1?'Found one! Notice which factor is 0. What value makes the <b>other</b> factor equal 0?':t.length>=3?'Hint: what value of x makes the first factor, '+M(d.f[0].t)+', equal 0?':''}</div>`;
+  }
+  return qcard(k,n,title,h,ok);
+}
+function bindMachines(root,rerender){
+  $$('[data-mtry]',root).forEach(b=>{ const k=b.dataset.mtry, inp=$('#mx_'+k);
+    const run=()=>{ const v=evalNum(inp.value); if(!isFinite(v)) return fbSet('fb_'+k,'no','Type a number (fractions like −11/2 are OK).'); const m=MS(k); m.tries.push(Math.round(v*1e6)/1e6); if(m.tries.length>20) m.tries.shift(); persist(); pushMe(); rerender(k); const ni=$('#mx_'+k); if(ni) ni.focus(); };
+    b.onclick=run; inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); setTimeout(run,0); } }; });
+}
+
+/* =====================================================================
+   STAGE 2: Make it zero (warm-up + Activity 1)
+   ===================================================================== */
+const SOL2={d1:{sols:[8,-2]},d2:{sols:[0,250]},d3:{sols:[-4]},d4:{sols:[2.5,-9],hint:()=>'Set each factor equal to 0. For 2x − 5 = 0, add 5, then divide by 2.'}};
+function buildS2(){
+  $('#stage').innerHTML=`<section>
+    <div class="intro"><span class="tag">Stage 2 · Warm-up + Activity 1 · p. 175</span><h2>Make it zero</h2>
+    <p>The factor machine multiplies two factors. Your job: find <b>every</b> value of <i>x</i> that makes the product <b>zero</b>.</p></div>
+    <div class="card panel" id="p2" style="max-width:900px;margin:0 auto"></div></section>`;
+  upd2();
+}
+function upd2(sc){
+  const P=$('#p2'); if(!P) return; let h='', n=1, prev=true;
+  h+=cq('zp',n++,'Warm-up','If <b class="math">g · h = 0</b>, what must be true?',
+    [{id:'r',label:'g = 0 or h = 0 (at least one of them is 0)'},{id:'both',label:'Both g and h must be 0'},{id:'g',label:'g must be 0'}],'r',
+    {r:'✓ The only way to multiply and get 0 is if one of the numbers (or both) is 0.',both:'Try g = 0 and h = 5. What is g · h?',g:'Try g = 5 and h = 0. What is g · h?'});
+  prev=Q('zp')==='r';
+  if(prev) h+=`<div class="fact"><b>Zero Product Property:</b> if the product of two numbers is 0, then at least one of the numbers is 0. &nbsp;If <span class="math">a · b = 0</span>, then <span class="math">a = 0</span> or <span class="math">b = 0</span>.</div>`;
+  if(prev){ h+=machine('m1',n++,'Machine 1','Find both values of <i>x</i> that make the product 0. Test your guesses!'); prev=mDone('m1'); }
+  if(prev){ h+=machine('m2',n++,'Machine 2','Now one factor is just <i>x</i>. Fractions and decimals are allowed (type −11/2 or −5.5).'); prev=mDone('m2'); }
+  if(prev){ h+=machine('m3',n++,'Machine 3',''); prev=mDone('m3'); }
+  if(prev){ h+=cq('pat',n++,'The shortcut','What\'s the quick way to solve <b class="math">(x − 3)(2x + 11) = 0</b> without guessing?',
+      [{id:'r',label:'Set each factor equal to 0 and solve each one'},{id:'a',label:'Multiply it out first'},{id:'b',label:'Divide both sides by (x − 3)'}],'r',
+      {r:'✓ x − 3 = 0 gives x = 3, and 2x + 11 = 0 gives x = −5.5. Two small equations instead of one big one!',a:'That makes it harder. The factored form already tells us what we need.',b:'Dividing by (x − 3) loses the solution x = 3 (we\'d be dividing by 0!).'});
+    prev=Q('pat')==='r'; }
+  if(prev){ h+=WB('p. 175','Show your work: write each factor = 0 and solve.');
+    h+=solq('d1',n++,'Solve it',`${M('(<i>x</i> − 8)(3<i>x</i> + 6) = 0')}`,SOL2.d1.sols); prev=Q('d1Ok'); }
+  if(prev){ h+=solq('d2',n++,'Solve it',`${M('<i>x</i>(<i>x</i> − 250) = 0')}`,SOL2.d2.sols); prev=Q('d2Ok'); }
+  if(prev){ h+=solq('d3',n++,'Solve it',`${M('(<i>x</i> + 4)(<i>x</i> + 4) = 0')} <span class="small">(careful!)</span>`,SOL2.d3.sols,{okMsg:'Both factors give the same value, so there is only <b>one</b> solution, just like (x − 4)² = 0 in the card sort.'}); prev=Q('d3Ok'); }
+  if(prev){ h+=solq('d4',n++,'Solve it',`${M('(2<i>x</i> − 5)(<i>x</i> + 9) = 0')}`,SOL2.d4.sols); prev=Q('d4Ok'); }
+  if(prev){ unlock(3); h+=nextBtn(3,'Next: When it isn\'t zero →','to3'); }
+  P.innerHTML=h; bindChoices(P,k=>upd2(k)); bindMachines(P,k=>upd2(k)); bindSols(P,SOL2,k=>upd2(k));
+  const n3=$('#to3'); if(n3) n3.onclick=()=>go(3);
+  if(sc) scrollCard(sc);
+}
+
+/* =====================================================================
+   STAGE 3: When it isn't zero (Activity 5 + Activity 2 ideas)
+   ===================================================================== */
+const SOL3={fix:{sols:[6,-2]},mai:{sols:[0,10]}};
+function buildS3(){
+  $('#stage').innerHTML=`<section>
+    <div class="intro"><span class="tag">Stage 3 · Activity 5 · p. 182</span><h2>When it isn't zero</h2>
+    <p>The zero product property is powerful, but it has one big rule. Let's find it by checking someone else's work.</p></div>
+    <div class="card panel" id="p3" style="max-width:900px;margin:0 auto"></div></section>`;
+  upd3();
+}
+function upd3(sc){
+  const P=$('#p3'); if(!P) return; let h='', n=1, prev=true;
+  h+=`<div class="fact"><b>Priya's work:</b> To solve ${M('(<i>x</i> − 5)(<i>x</i> + 1) = 7')}, Priya says "either x − 5 = 7 or x + 1 = 7. So the solutions are <b>12</b> and <b>6</b>."</div>`;
+  h+=machine('pr',n++,'Test Priya\'s answers','The machine now wants a product of <b>7</b>. Run Priya\'s two answers, <b>12</b> and <b>6</b>.');
+  prev=mDone('pr');
+  if(prev){ h+=cq('priya',n++,'What went wrong?','12 gives a product of 91, not 7. Where is the mistake in Priya\'s reasoning?',
+      [{id:'r',label:'Two factors can multiply to 7 without either one being 7, so the "set each factor = 7" trick doesn\'t work'},{id:'a',label:'She should have set each factor equal to 0 instead'},{id:'b',label:'There\'s no mistake, since 6 works'}],'r',
+      {r:'✓ The trick only works for <b>0</b>: 0 is the only product that forces a factor to be a certain number. 7 could be 1 × 7, 0.5 × 14, (−1)(−7)…',a:'That gives x = 5 and x = −1. Try them: (0)(6) = 0, not 7.',b:'6 works by luck, but 12 gives 91. A method that gives wrong answers isn\'t a good method.'});
+    prev=Q('priya')==='r'; }
+  if(prev){ h+=cq('fix1',n++,'Fix it: make one side 0',`To use the zero product property, first rewrite so one side is 0. Expand ${M('(<i>x</i> − 5)(<i>x</i> + 1)')} and subtract 7. Which equation do you get?`,
+      [{id:'r',label:'<span class="math"><i>x</i><sup>2</sup> − 4<i>x</i> − 12 = 0</span>'},{id:'a',label:'<span class="math"><i>x</i><sup>2</sup> − 4<i>x</i> − 5 = 0</span>'},{id:'b',label:'<span class="math"><i>x</i><sup>2</sup> − 6<i>x</i> − 12 = 0</span>'}],'r',
+      {r:'✓ (x − 5)(x + 1) = x² − 4x − 5, and x² − 4x − 5 − 7 = x² − 4x − 12.',a:'That\'s the expansion, but you still need to subtract 7 from both sides.',b:'Check the middle term with a box: −5x + 1x = ?'}); prev=Q('fix1')==='r'; }
+  if(prev){ h+=cq('fix2',n++,'Fix it: factor',`Which is the factored form of ${M('<i>x</i><sup>2</sup> − 4<i>x</i> − 12')}?`,
+      [{id:'r',label:'<span class="math">(<i>x</i> − 6)(<i>x</i> + 2)</span>'},{id:'a',label:'<span class="math">(<i>x</i> + 6)(<i>x</i> − 2)</span>'},{id:'b',label:'<span class="math">(<i>x</i> − 12)(<i>x</i> + 1)</span>'}],'r',
+      {r:'✓ −6 · 2 = −12 and −6 + 2 = −4.',a:'Multiply it out: −2x + 6x = +4x. We need −4x.',b:'Multiply it out: x − 12x = −11x. We need −4x.'}); prev=Q('fix2')==='r'; }
+  if(prev){ h+=solq('fix',n++,'Fix it: solve',`Now use the zero product property: ${M('(<i>x</i> − 6)(<i>x</i> + 2) = 0')}`,SOL3.fix.sols,{okMsg:'Check in the original: (6 − 5)(6 + 1) = 7 ✓ and (−2 − 5)(−2 + 1) = (−7)(−1) = 7 ✓. Priya found one by luck and missed −2!'}); prev=Q('fixOk'); }
+  if(prev){ h+=`<div class="fact" style="margin-top:6px"><b>Diego and Mai</b> both solve ${M('<i>x</i><sup>2</sup> − 10<i>x</i> = 0')}.<br>Diego: "Divide each side by <i>x</i>: x − 10 = 0, so x = 10."<br>Mai: "Factor it: x(x − 10) = 0, so x = 0 or x = 10."</div>`;
+    h+=cq('dm',n++,'Who is right?','Do you agree with Diego or Mai?',
+      [{id:'r',label:'Mai: dividing by x throws away the solution x = 0'},{id:'d',label:'Diego: 10 is the only solution'},{id:'b',label:'Both are right; they just did it differently'}],'r',
+      {r:'✓ Check: 0² − 10(0) = 0 ✓. Dividing by x is dividing by 0 when x = 0, so that step isn\'t allowed. <b>Never divide by a variable</b> to solve a quadratic.',d:'Try x = 0 in x² − 10x. What do you get?',b:'They got different answers. Try x = 0 in x² − 10x: does it work?'}); prev=Q('dm')==='r'; }
+  if(prev){ unlock(4); h+=nextBtn(4,'Next: Solve by graphing →','to4'); }
+  P.innerHTML=h; bindChoices(P,k=>upd3(k)); bindMachines(P,k=>upd3(k)); bindSols(P,SOL3,k=>upd3(k));
+  const n4=$('#to4'); if(n4) n4.onclick=()=>go(4);
+  if(sc) scrollCard(sc);
+}
+
+/* =====================================================================
+   STAGE 4: Solve by graphing (Activity 4 + debrief)
+   ===================================================================== */
+const SOL4={k0:{sols:[3,5]},k1:{sols:[4]},k4:{sols:[]}};
+const pf=x=>(x-5)*(x-3);
+function buildS4(){
+  if(state.q.kv==null) state.q.kv=2;
+  $('#stage').innerHTML=`<section>
+    <div class="intro"><span class="tag">Stage 4 · Activity 4 · p. 178</span><h2>Solve by graphing</h2>
+    <p>Han is solving three equations: ${M('(<i>x</i> − 5)(<i>x</i> − 3) = 0')}, ${M('(<i>x</i> − 5)(<i>x</i> − 3) = −1')}, and ${M('(<i>x</i> − 5)(<i>x</i> − 3) = −4')}. Move the line to explore.</p></div>
+    <div class="split"><div class="card sticky"><div class="row" style="justify-content:space-between;margin:0 0 6px">
+      <span class="seg"><button class="sbt ${Q('han')?'':'on'}" data-view="0">Parabola + line</button><button class="sbt ${Q('han')?'on':''}" data-view="1">Han's way (= 0)</button></span></div>
+      <div id="g4"></div>
+      <div class="thick"><b class="math">k =</b><input type="range" id="ks" min="-5" max="6" step="1" value="${Q('kv')}"><b class="math" id="kvl"></b></div>
+      <div class="kread" id="kread"></div></div>
+    <div class="card panel" id="p4"></div></div></section>`;
+  $('#ks').oninput=()=>{ state.q.kv=+$('#ks').value; persist(); draw4(); };
+  $$('[data-view]').forEach(b=>b.onclick=()=>{ Q('han',b.dataset.view==='1'); $$('[data-view]').forEach(x=>x.classList.toggle('on',x===b)); draw4(); });
+  draw4(); upd4();
+}
+function draw4(){
+  const k=state.q.kv, han=!!Q('han'), box=$('#g4'); if(!box) return;
+  const G=han?Graph(box,{xMin:-1,xMax:9,yMin:-10,yMax:16,xStep:1,yStep:2,W:560,H:420}):Graph(box,{xMin:-1,xMax:9,yMin:-6,yMax:16,xStep:1,yStep:2,W:560,H:420});
+  const xs=k>-1?[4-Math.sqrt(1+k),4+Math.sqrt(1+k)]:k===-1?[4]:[];
+  if(han){ G.layer('curves').innerHTML=`<path class="cv o" d="${G.path(x=>pf(x)-k,-1,9)}"/>`;
+    G.layer('pts').innerHTML=xs.map(x=>`<circle class="pt b" cx="${G.X(x)}" cy="${G.Y(0)}" r="7"/><text class="glab" x="${G.X(x)}" y="${G.Y(0)-14}" text-anchor="middle" fill="#13294B">${fm(x)}</text>`).join(''); }
+  else { G.layer('curves').innerHTML=`<path class="cv o" d="${G.path(pf,-1,9)}"/><line x1="${G.X(-1)}" x2="${G.X(9)}" y1="${G.Y(k)}" y2="${G.Y(k)}" stroke="#2F7AB0" stroke-width="3"/>`;
+    G.layer('pts').innerHTML=xs.map(x=>`<circle class="pt b" cx="${G.X(x)}" cy="${G.Y(k)}" r="7"/><text class="glab" x="${G.X(x)}" y="${G.Y(k)-14}" text-anchor="middle" fill="#13294B">${fm(x)}</text>`).join(''); }
+  $('#kvl').textContent=neg(k);
+  const eq=`(<i>x</i> − 5)(<i>x</i> − 3) = ${neg(k)}`, heq=`(<i>x</i> − 5)(<i>x</i> − 3) ${k>0?'− '+k:k<0?'+ '+(-k):''} = 0`;
+  $('#kread').innerHTML=`<div>${M(han?heq:eq)}</div><div class="kn ${xs.length?'':'none'}">${xs.length===2?'2 solutions':xs.length===1?'1 solution':'No solutions'}</div>
+    <div class="small">${han?'Graphing <b>y = '+heq.replace(' = 0','')+'</b>: solutions are the <b>x-intercepts</b>.':'Graphing <b>y = (x − 5)(x − 3)</b> and the line <b>y = '+neg(k)+'</b>: solutions are where they meet.'}</div>`;
+}
+function upd4(sc){
+  const P=$('#p4'); if(!P) return; let h='', n=1, prev=true;
+  h+=WB('p. 178','Sketch each graph and record the solutions.');
+  h+=solq('k0',n++,'k = 0',`Set k = 0. Solve ${M('(<i>x</i> − 5)(<i>x</i> − 3) = 0')}.`,SOL4.k0.sols); prev=Q('k0Ok');
+  if(prev){ h+=solq('k1',n++,'k = −1',`Set k = −1. Solve ${M('(<i>x</i> − 5)(<i>x</i> − 3) = −1')}.`,SOL4.k1.sols,{none:true,okMsg:'The line just touches the vertex: one solution.'}); prev=Q('k1Ok'); }
+  if(prev){ h+=solq('k4',n++,'k = −4',`Set k = −4. Solve ${M('(<i>x</i> − 5)(<i>x</i> − 3) = −4')}.`,SOL4.k4.sols,{none:true,okMsg:'The line is below the vertex, so they never meet.'}); prev=Q('k4Ok'); }
+  if(prev){ h+=cq('hw',n++,'Han\'s strategy',`Han rewrote ${M('(<i>x</i> − 5)(<i>x</i> − 3) = −1')} as ${M('(<i>x</i> − 5)(<i>x</i> − 3) + 1 = 0')} and graphed ${M('<i>y</i> = (<i>x</i> − 5)(<i>x</i> − 3) + 1')}. Click <b>Han's way</b> on the graph. Why is making one side 0 helpful?`,
+      [{id:'r',label:'Then the solutions are just the x-intercepts of one graph'},{id:'a',label:'It changes the solutions to nicer numbers'},{id:'b',label:'Graphs can\'t show negative numbers'}],'r',
+      {r:'✓ Same solutions, one graph: just read where it crosses the x-axis.',a:'Move k and switch views. Do the solutions change?',b:'The graph shows negatives fine. What do you look for when one side is 0?'}); prev=Q('hw')==='r'; }
+  if(prev){ h+=cq('cnt',n++,'Reading the graph','How can a graph tell you how many solutions a quadratic equation has?',
+      [{id:'r',label:'Count the x-intercepts: 2 (crosses), 1 (vertex touches), or 0 (never reaches)'},{id:'a',label:'Count the turning points'},{id:'b',label:'Look at the y-intercept'}],'r',
+      {r:'✓ That matches the card sort from Stage 1: two, one, or no solutions.',a:'A parabola always has exactly one turning point (the vertex).',b:'The y-intercept is where x = 0. Solutions are where y = 0.'}); prev=Q('cnt')==='r'; }
+  if(prev){ h+=cq('db',n++,'Debrief',`Can we use the zero product property right away to solve ${M('<i>x</i>(<i>x</i> − 250) = 100')}?`,
+      [{id:'r',label:'No: the product isn\'t 0. Rewrite so one side is 0 first (or graph it)'},{id:'a',label:'Yes: x = 100 or x − 250 = 100'}],'r',
+      {r:'✓ Just like Priya\'s problem. Subtract 100 first, or graph y = x(x − 250) − 100 and find the x-intercepts.',a:'That\'s Priya\'s mistake! Would x = 100 work? 100(100 − 250) = −15,000.'}); prev=Q('db')==='r'; }
+  if(prev) h+=`<div class="celebrate">🎉 <b>Lesson 3 complete!</b> Make one side 0, factor, and set each factor equal to 0. The graph shows how many solutions to expect.</div>`;
+  P.innerHTML=h; bindChoices(P,k=>upd4(k)); bindSols(P,SOL4,k=>upd4(k));
+  if(sc) scrollCard(sc);
+}
+
+(function boot(){
+  if(teacherAll) return startSolo();
+  const saved=LS.get('zero:live'), qcode=(params.get('code')||'').toUpperCase(), qname=params.get('name');
+  if(qcode&&qname){ showJoin('Joining…'); return joinLive(qcode,qname,!!params.get('demo')); }
+  if(saved&&saved.code&&(!qcode||qcode===saved.code)){ showJoin('Reconnecting…'); return joinLive(saved.code,saved.name,!!saved.demo); }
+  if(LS.get(KEY)&&!qcode) return startSolo();
+  showJoin();
+})();
+})();
+</script>
+<!-- Calculator boxes: number boxes can do arithmetic (e.g. 100+300 → 400, 16(6)^2 → 576). Equation boxes (.ex) are left alone. -->
+<style>
+.calcTip{position:fixed;z-index:70;background:#13294B;color:#fff;font:600 .85rem Lexend,system-ui,sans-serif;padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(19,41,75,.25)}
+.calcTip b{color:#FFD2B0;font-size:.95rem}
+.calcTip small{opacity:.75;font-weight:400;margin-left:6px}
+.calcTip::before{content:"";position:absolute;top:-5px;left:14px;border:5px solid transparent;border-top:0;border-bottom-color:#13294B}
+</style>
+<script>
+(function(){
+  function evalArith(src){
+    let s=String(src||'').replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/[×·•∙xX*]/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3').replace(/,(?=\d{3}(\D|$))/g,'');
+    if(!s||!/^[0-9.+\-*/^()√]+$/.test(s)) return null;
+    if(/^-?\d*\.?\d+$/.test(s)) return null;               // already just a number
+    const t=[];let i=0;
+    while(i<s.length){const c=s[i];
+      if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const v=parseFloat(s.slice(i,j));if(isNaN(v)||(s.slice(i,j).split('.').length>2))return null;t.push({k:'n',v});i=j;continue;}
+      t.push({k:c});i++;}
+    const o=[];t.forEach((b,k)=>{const a=t[k-1];if(a&&(a.k==='n'||a.k===')')&&(b.k==='n'||b.k==='('||b.k==='√'))o.push({k:'*'});o.push(b);});
+    let p=0;const pk=()=>o[p],eat=k=>{if(o[p]&&o[p].k===k){p++;return true;}return false;};
+    function E(){let v=T();while(pk()&&(pk().k==='+'||pk().k==='-')){const op=o[p++].k,w=T();v=op==='+'?v+w:v-w;}return v;}
+    function T(){let v=U();while(pk()&&(pk().k==='*'||pk().k==='/')){const op=o[p++].k,w=U();v=op==='*'?v*w:v/w;}return v;}
+    function U(){if(eat('-'))return -U();if(eat('+'))return U();if(eat('√'))return Math.sqrt(U());return P();}
+    function P(){const b=A();if(eat('^'))return Math.pow(b,U());return b;}
+    function A(){const x=o[p++];if(!x)throw 0;if(x.k==='n')return x.v;if(x.k==='('){const v=E();if(!eat(')'))throw 0;return v;}throw 0;}
+    try{const v=E();if(p!==o.length||!isFinite(v))return null;return Math.round(v*1e6)/1e6;}catch(e){return null;}
+  }
+  const isCalcBox=el=>el&&el.tagName==='INPUT'&&!el.readOnly&&!el.classList.contains('ex')&&/^(decimal|numeric)$/.test(el.getAttribute('inputmode')||'');
+  const tip=document.createElement('div');tip.className='calcTip';tip.hidden=true;document.body.appendChild(tip);
+  let cur=null;
+  function show(el){
+    const v=evalArith(el.value);
+    if(v==null){tip.hidden=true;return;}
+    tip.innerHTML=`= <b>${String(v)}</b><small>press Enter</small>`;
+    const r=el.getBoundingClientRect();tip.style.left=Math.max(4,r.left)+'px';tip.style.top=(r.bottom+6)+'px';tip.hidden=false;
+  }
+  function commit(el){
+    const v=evalArith(el.value); tip.hidden=true;
+    if(v==null) return false;
+    el.value=String(v); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true}));
+    return true;
+  }
+  document.addEventListener('input',e=>{ if(isCalcBox(e.target)){cur=e.target;show(e.target);} },true);
+  document.addEventListener('focusin',e=>{ if(isCalcBox(e.target)){cur=e.target;show(e.target);} });
+  document.addEventListener('focusout',e=>{ if(isCalcBox(e.target)){commit(e.target);cur=null;} });
+  document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&isCalcBox(e.target)&&evalArith(e.target.value)!=null){ e.preventDefault(); e.stopPropagation(); commit(e.target); show(e.target); } },true);
+  // Clicking Check counts too: convert before the click handler reads the box
+  document.addEventListener('pointerdown',e=>{ if(cur&&e.target!==cur) commit(cur); },true);
+  window.addEventListener('scroll',()=>{ if(cur&&!tip.hidden) show(cur); },true);
+  window.addEventListener('resize',()=>{ if(cur&&!tip.hidden) show(cur); });
+})();
+</script>
+</body>
+</html>
