@@ -220,6 +220,13 @@ footer a{color:var(--muted)}
 .scard.flip{cursor:default}
 .scard .eqc{font-family:"Cambria Math",Cambria,serif;font-weight:700;font-size:1.15rem;color:var(--navy);text-align:center;white-space:nowrap}
 .scard .mini{width:100%;height:auto;display:block;margin-top:6px;background:#FBFCFE;border-radius:8px}
+.gcard{padding:6px 8px;width:200px}
+.gcard .mini{margin-top:2px}
+.glet{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
+.bins.gb{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.gname{display:flex;gap:6px;align-items:center}.gname .gin{flex:1;font-size:.9rem;padding:6px 8px}.gname b{color:var(--navy)}
+.addg{font:inherit;font-weight:700;border:2px dashed var(--line);background:#fff;border-radius:14px;min-height:170px;color:var(--blue-d);cursor:pointer}
+.addg:hover{border-color:var(--blue)}
 .scard .sl{text-align:center;font-size:.85rem;font-weight:700;color:var(--good);margin-top:4px}
 .shake{animation:shk .45s}
 @keyframes shk{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
@@ -379,10 +386,11 @@ function startLive(){
   unsubs.push(DB.on(`${base()}/state`,st=>{
     if(!st){ LS.del('zero:live'); return showJoin('That class session has ended.'); }
     const prev=CLS.stage;
-    CLS={stage:st.stage||1,freeze:!!st.freeze};
+    const prevR=CLS.r1; CLS={stage:st.stage||1,freeze:!!st.freeze,r1:!!(st.s1&&st.s1.revealed)};
     $('#freeze').hidden=!CLS.freeze||!!(LIVE&&LIVE.demo);
     if(firstState){ firstState=false; state.stage=CLS.stage; persist(); render(); return; }
     if(CLS.stage!==prev){ go(CLS.stage); return; }
+    if(CLS.r1!==prevR&&state.stage===1) upd1();
   }));
   unsubs.push(DB.on(`${base()}/kicked/${LIVE.sid}`,k=>{ if(k){ DB.remove(`${base()}/kicked/${LIVE.sid}`); LS.del('zero:live'); LIVE=null; showJoin('You were removed from the class. Rejoin with your correct name.'); } }));
   heartbeat=setInterval(()=>{ if(LIVE) DB.update(`${base()}/students/${LIVE.sid}`,{seen:DB.ts(),stage:state.stage}).catch(()=>{}); },30000);
@@ -410,7 +418,7 @@ document.getElementById('calcclose').onclick=()=>calcBox.classList.remove('open'
 })();
 
 /* ---------- navigation ---------- */
-const STAGES=[{n:1,t:'How many solutions?',s:'Card sort'},{n:2,t:'Make it zero',s:'Zero product property'},{n:3,t:'When it isn\'t zero',s:'Priya, Diego & Mai'},{n:4,t:'Solve by graphing',s:'Han\'s strategy'}];
+const STAGES=[{n:1,t:'How many solutions?',s:'Graphs → equations'},{n:2,t:'Make it zero',s:'Zero product property'},{n:3,t:'When it isn\'t zero',s:'Priya, Diego & Mai'},{n:4,t:'Solve by graphing',s:'Han\'s strategy'}];
 function renderSteps(){
   const mx=maxStage();
   $('#steps').innerHTML=STAGES.map(p=>{const locked=p.n>mx,cur=p.n===state.stage,done=p.n<mx&&!cur;
@@ -481,10 +489,9 @@ function Graph(container,{xMin,xMax,yMin,yMax,xStep=1,yStep=1,xl='x',W=560,H=400
   return {X,Y,layer:n=>svg.querySelector('.'+n),
     path:(f,a=xMin,b=xMax,n=240)=>{let d='',pen=false;const span=yMax-yMin;for(let i=0;i<=n;i++){const t=a+(b-a)*i/n,v=f(t);if(!isFinite(v)||v>yMax+span||v<yMin-span){pen=false;continue;}d+=(pen?'L':'M')+X(t).toFixed(1)+' '+Y(v).toFixed(1);pen=true;}return d;}};
 }
-const KEY='makeItZero.v1', APP='make-it-zero';
-function defaults(){return{unlocked:1,stage:1,q:{},sort:{place:{},checks:0,wrong:{},done:false},m:{}};}
-function merge(d){ const b=defaults(); if(!d) return b;
-  const so=d.sort||{}; return {...b,...d,q:d.q||{},m:d.m||{},sort:{...b.sort,...so,place:so.place||{},wrong:so.wrong||{}}}; }
+const KEY='makeItZero.v2', APP='make-it-zero';
+function defaults(){return{unlocked:1,stage:1,q:{},sorts:{},grp:null,m:{}};}
+function merge(d){ const b=defaults(); if(!d) return b; return {...b,...d,q:d.q||{},m:d.m||{},sorts:d.sorts||{},grp:d.grp||null}; }
 function evalNum(v){ const s=String(v||'').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
   if(!s||!/^[0-9.+\-*/()]+$/.test(s)) return NaN; try{ const r=Function('"use strict";return ('+s+')')(); return typeof r==='number'?r:NaN; }catch(e){ return NaN; } }
 const near=(a,b)=>isFinite(a)&&Math.abs(a-b)<1e-6;
@@ -517,7 +524,7 @@ function bindSols(root,defs,rerender){
 }
 
 /* =====================================================================
-   STAGE 1: How many solutions? (card sort)
+   STAGE 1: How many solutions? graphs → equations → predict
    ===================================================================== */
 const CARDS=[
   {id:'a',t:'<i>x</i><sup>2</sup> = 49',f:x=>x*x,r:49,s:[7,-7],w:[-9,9,-10,60]},
@@ -530,73 +537,132 @@ const CARDS=[
   {id:'h',t:'<i>x</i><sup>2</sup> + 25 = 0',f:x=>x*x+25,r:0,s:[],w:[-6,6,-6,45]},
   {id:'i',t:'(<i>x</i> − 1)<sup>2</sup> = −4',f:x=>(x-1)**2,r:-4,s:[],w:[-3,5,-7,10]},
   {id:'j',t:'<i>x</i><sup>2</sup> + 10 = 1',f:x=>x*x+10,r:1,s:[],w:[-4,4,-3,22]}];
+const PRED=[
+  {id:'p1',t:'(<i>x</i> − 3)<sup>2</sup> = 25',f:x=>(x-3)**2,r:25,s:[8,-2],w:[-4,10,-3,32]},
+  {id:'p2',t:'<i>x</i><sup>2</sup> + 4 = 0',f:x=>x*x+4,r:0,s:[],w:[-4,4,-3,20]},
+  {id:'p3',t:'(<i>x</i> + 6)(<i>x</i> − 1) = 0',f:x=>(x+6)*(x-1),r:0,s:[-6,1],w:[-8,3,-15,10]},
+  {id:'p4',t:'3<i>x</i><sup>2</sup> = 0',f:x=>3*x*x,r:0,s:[0],w:[-3,3,-3,15]},
+  {id:'p5',t:'(<i>x</i> + 2)<sup>2</sup> + 9 = 0',f:x=>(x+2)**2+9,r:0,s:[],w:[-6,2,-3,22]},
+  {id:'p6',t:'(<i>x</i> − 7)(<i>x</i> − 7) = 0',f:x=>(x-7)**2,r:0,s:[7],w:[3,11,-3,12]}];
+const ALLC=Object.fromEntries(CARDS.concat(PRED).map(c=>[c.id,c]));
+const LETTER=Object.fromEntries(CARDS.map((c,i)=>[c.id,'ABCDEFGHIJ'[i]]));
 const BINS=[{n:0,t:'No solutions'},{n:1,t:'1 solution'},{n:2,t:'2 solutions'}];
-const CARD_HINT={a:'What two numbers squared make 49?',b:'Get x² alone first: x² = 9.',c:'Each factor can be 0: x = 0 or x − 7 = 0.',d:'(x + 2) could be 4 or −4.',e:'Each factor can be 0.',
-  f:'x − 4 has to be 0. How many numbers make that true?',g:'Divide by 5 first: (x + 1)² = 0.',h:'Get x² alone: x² = −25. Can a square be negative?',i:'Can anything squared equal −4?',j:'Get x² alone: x² = −9.'};
-function miniGraph(c){
+const GBINS=[{n:0,t:'Never meet'},{n:1,t:'Meet once'},{n:2,t:'Meet twice'}];
+const HINT={a:'',b:'',c:'',d:'',e:'',f:'',g:'',h:'',i:'',j:'',
+  p1:'Square root both sides: x − 3 = ±5.',p2:'Get x² alone: x² = −4. Can a square be negative?',p3:'Each factor can be 0: x + 6 = 0 or x − 1 = 0.',
+  p4:'Divide by 3: x² = 0. How many numbers square to 0?',p5:'Get the squared part alone: (x + 2)² = −9.',p6:'Both factors are the same. How many different x-values make x − 7 = 0?'};
+/* graph card. dots: show meeting points */
+function miniGraph(c,dots,pre='m'){
   const [a,b,lo,hi]=c.w, W=220,H=150, X=t=>8+(t-a)/(b-a)*(W-16), Y=v=>H-8-(v-lo)/(hi-lo)*(H-16);
   let d='',pen=false; for(let i=0;i<=120;i++){ const t=a+(b-a)*i/120, v=c.f(t); if(v>hi+(hi-lo)||v<lo-(hi-lo)){pen=false;continue;} d+=(pen?'L':'M')+X(t).toFixed(1)+' '+Y(v).toFixed(1); pen=true; }
   const ax=(lo<=0&&hi>=0)?`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#9AA6B6" stroke-width="1"/>`:'';
   const ay=(a<=0&&b>=0)?`<line x1="${X(0)}" x2="${X(0)}" y1="0" y2="${H}" stroke="#9AA6B6" stroke-width="1"/>`:'';
-  const line=c.r!==0?`<line x1="0" x2="${W}" y1="${Y(c.r)}" y2="${Y(c.r)}" stroke="#2F7AB0" stroke-width="2.5" stroke-dasharray="6 4"/>`:'';
-  const pts=c.s.map(v=>`<circle cx="${X(v)}" cy="${Y(c.r)}" r="5.5" fill="#1E9E5A" stroke="#fff" stroke-width="2"/>`).join('');
-  return `<svg class="mini" viewBox="0 0 ${W} ${H}"><defs><clipPath id="mc${c.id}"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#mc${c.id})">${ax}${ay}${line}<path d="${d}" fill="none" stroke="#F56600" stroke-width="3"/>${pts}</g></svg>`;
+  const line=`<line x1="0" x2="${W}" y1="${Y(c.r)}" y2="${Y(c.r)}" stroke="#2F7AB0" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+  const pts=dots?c.s.map(v=>`<circle cx="${X(v)}" cy="${Y(c.r)}" r="5.5" fill="#1E9E5A" stroke="#fff" stroke-width="2"/>`).join(''):'';
+  return `<svg class="mini" viewBox="0 0 ${W} ${H}"><defs><clipPath id="${pre}${c.id}"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#${pre}${c.id})">${ax}${ay}${line}<path d="${d}" fill="none" stroke="#F56600" stroke-width="3"/>${pts}</g></svg>`;
 }
-let selCard=null;
+const S1=k=>{ state.sorts=state.sorts||{}; const s=state.sorts[k]=state.sorts[k]||{}; s.place=s.place||{}; s.wrong=s.wrong||{}; s.checks=s.checks||0; return s; };
+const G=()=>{ const g=state.grp=state.grp||{}; if(!g.groups||!g.groups.length) g.groups=[{id:'g1',name:''},{id:'g2',name:''}]; g.place=g.place||{}; return g; };
+let sel=null; // "key:id"
+const revealed=()=>!LIVE||!!CLS.r1;
 function buildS1(){
   $('#stage').innerHTML=`<section>
-    <div class="intro"><span class="tag">Stage 1 · Card sort</span><h2>How many solutions?</h2>
-    <p>Some quadratic equations have <b>two</b> solutions, some have <b>one</b>, and some have <b>none</b>. Sort each equation into the right group <b>without</b> graphing. Use what you know about square roots and about multiplying to get 0.</p>
-    <p class="small">Click a card, then click a group (or drag it). Click a card in a group to move it again.</p></div>
+    <div class="intro"><span class="tag">Stage 1 · Graphs first</span><h2>How many solutions?</h2>
+    <p>Each graph shows a <b style="color:var(--orange)">parabola</b> and a <b style="color:var(--blue-d)">dashed line</b>. Look closely: how are some of these graphs alike?</p>
+    <p class="small">Click a graph, then click a group (or drag it). Click a graph in a group to move it again.</p></div>
     <div class="card panel" id="p1" style="max-width:1000px;margin:0 auto"></div></section>`;
   upd1();
 }
-function upd1(sc){
-  const P=$('#p1'); if(!P) return; const so=state.sort, done=so.done; let h='', n=1;
-  const cardHTML=c=>`<div class="scard ${selCard===c.id?'sel':''} ${done?'flip':''} ${so.last&&so.last[c.id]==='no'?'shake':''}" data-card="${c.id}" draggable="${done?'false':'true'}">
-      <div class="eqc">${M(c.t)}</div>${done?`${miniGraph(c)}<div class="sl">${c.s.length?c.s.map(v=>'<i>x</i> = '+neg(v)).join(', '):'no solution'}</div>`:''}</div>`;
-  const order=shuffledIdx(CARDS.length,'sort').map(i=>CARDS[i]);
-  const pool=order.filter(c=>so.place[c.id]==null);
-  h+=qcard('sort',n++,'Sort the equations',`
-    ${done?'':`<div class="pool" data-bin="pool">${pool.length?pool.map(cardHTML).join(''):'<span class="small">All cards are placed. Check your sort!</span>'}</div>`}
-    <div class="bins">${BINS.map(b=>`<div class="bin" data-bin="${b.n}"><div class="bh">${b.t}</div>${order.filter(c=>so.place[c.id]===b.n).map(cardHTML).join('')}</div>`).join('')}</div>
-    ${done?`<div class="fb ok">✓ All sorted${so.checks>1?` (in ${so.checks} checks)`:' on the first check!'} Each card now shows the graph: the <b style="color:var(--orange)">parabola</b> and the <b style="color:var(--blue-d)">target line</b>. Solutions are where they meet.</div>`
-      :`<div class="row" style="margin-top:10px"><button class="btn primary" id="chk" ${pool.length?'disabled':''}>Check my sort</button><span class="small">${so.checks?`Checks so far: ${so.checks}`:''}</span></div><div class="fb ${so.msg?'no':''}" id="fb_sort">${so.msg||''}</div>`}`,done);
-  if(done){
-    h+=cq('q1g',n++,'One solution','Look at the graphs of the <b>1 solution</b> cards. What does the parabola do?',
-      [{id:'r',label:'Its vertex just touches the line'},{id:'a',label:'It crosses the line twice'},{id:'b',label:'It never reaches the line'}],'r',
-      {r:'✓ The vertex sits right on the line, so there\'s exactly one meeting point.',a:'Look again at (x − 4)² = 0. How many green dots are there?',b:'That\'s the no-solution cards. Look at the 1-solution ones.'});
-    if(Q('q1g')==='r') h+=cq('q2g',n++,'No solutions','Why does <b class="math"><i>x</i><sup>2</sup> + 25 = 0</b> have no solution?',
-      [{id:'r',label:'x² would have to equal −25, and no number squared is negative'},{id:'a',label:'25 is not a perfect square'},{id:'b',label:'There\'s no x term to solve for'}],'r',
-      {r:'✓ A square is always 0 or positive, so x² = −25 is impossible. On the graph, the parabola never reaches 0.',a:'25 is a perfect square (5²)! Get x² by itself first. What is it equal to?',b:'x² = 49 has no x term either, and it has 2 solutions. Get x² by itself first.'});
-    if(Q('q2g')==='r'){ unlock(2); h+=nextBtn(2,'Next: Make it zero →','to2'); }
-  }
-  P.innerHTML=h;
-  bindChoices(P,k=>upd1(k));
-  const n2=$('#to2'); if(n2) n2.onclick=()=>go(2);
-  if(!done) bindSort(P);
-  if(so.last){ delete so.last; }
-  if(sc) scrollCard(sc);
+/* ---- step 1: open grouping ---- */
+function groupStep(n){
+  const g=G(), sub=!!g.submitted, order=shuffledIdx(CARDS.length,'grp').map(i=>CARDS[i]);
+  const cardH=c=>`<div class="scard gcard ${sel==='grp:'+c.id?'sel':''}" data-k="grp" data-card="${c.id}" draggable="${sub?'false':'true'}"><div class="glet">Graph ${LETTER[c.id]}</div>${miniGraph(c,false,'gg')}</div>`;
+  const pool=order.filter(c=>!g.place[c.id]);
+  const named=g.groups.filter(x=>order.some(c=>g.place[c.id]===x.id));
+  const ready=!pool.length&&named.length>=2&&named.every(x=>(x.name||'').trim());
+  let h=`<p>Put graphs that are <b>alike in some way</b> into the same group. Make as many groups as you need, then <b>name</b> each group.</p>
+    ${sub?'':`<div class="pool" data-k="grp" data-bin="pool">${pool.length?pool.map(cardH).join(''):'<span class="small">All graphs are in groups.</span>'}</div>`}
+    <div class="bins gb">${g.groups.map(x=>{const cs=order.filter(c=>g.place[c.id]===x.id); return `<div class="bin" data-k="grp" data-bin="${x.id}">
+      <div class="gname">${sub?`<b>${esc(x.name||'(unnamed)')}</b>`:`<input class="txt gin" data-g="${x.id}" maxlength="40" placeholder="Name this group" value="${esc(x.name||'')}">${cs.length||g.groups.length<=2?'':''}${!cs.length&&g.groups.length>2?`<button class="linkbtn" data-delg="${x.id}" title="Remove group">✕</button>`:''}`}</div>
+      ${cs.map(cardH).join('')}</div>`;}).join('')}
+      ${sub||g.groups.length>=5?'':'<button class="addg" id="addg">+ New group</button>'}</div>
+    ${sub?'':`<div class="row" style="margin-top:10px"><button class="btn primary" id="gsub" ${ready?'':'disabled'}>Submit my groups</button><span class="small">${pool.length?`${pool.length} graph${pool.length>1?'s':''} left to place`:!ready?'Name every group that has graphs in it.':''}</span></div>`}`;
+  if(sub) h+=revealed()?'':`<div class="waitbox">⏳ Groups submitted! Be ready to explain how you grouped them. Your teacher will lead a quick discussion.</div>`;
+  return qcard('grp',n,'Group the graphs',h,sub);
 }
-function place(id,bin){ const so=state.sort; if(bin==='pool') delete so.place[id]; else so.place[id]=+bin; so.msg=''; selCard=null; persist(); upd1(); }
-function bindSort(P){
-  $$('.scard',P).forEach(el=>{
-    el.onclick=e=>{ e.stopPropagation(); const id=el.dataset.card, bin=el.closest('[data-bin]');
-      if(selCard&&selCard!==id&&bin&&bin.dataset.bin!=='pool'){ place(selCard,bin.dataset.bin); return; }
-      selCard=selCard===id?null:id; upd1(); };
-    el.ondragstart=e=>{ e.dataTransfer.setData('text/plain',el.dataset.card); selCard=el.dataset.card; };
+function bindGroups(P){
+  const g=G(); if(g.submitted) return;
+  $$('.gin',P).forEach(i=>{ i.onclick=e=>e.stopPropagation(); i.oninput=()=>{ const x=g.groups.find(y=>y.id===i.dataset.g); x.name=i.value; persist(); const sb=$('#gsub'); if(sb){ const order=CARDS; const pool=order.filter(c=>!g.place[c.id]); const named=g.groups.filter(y=>order.some(c=>g.place[c.id]===y.id)); sb.disabled=!(!pool.length&&named.length>=2&&named.every(y=>(y.name||'').trim())); } }; });
+  const ad=$('#addg'); if(ad) ad.onclick=e=>{ e.stopPropagation(); g.groups.push({id:'g'+(Date.now()%100000),name:''}); persist(); upd1(); };
+  $$('[data-delg]',P).forEach(b=>b.onclick=e=>{ e.stopPropagation(); g.groups=g.groups.filter(x=>x.id!==b.dataset.delg); persist(); upd1(); });
+  const sb=$('#gsub'); if(sb) sb.onclick=()=>{ g.submitted=true; persist(); pushMe(); upd1('grp'); };
+}
+/* ---- labeled sorts (graphs, then equations) ---- */
+function sortStep(key,n,title,cards,bins,{face='eq',prompt=''}={}){
+  const so=S1(key), done=!!so.done, order=shuffledIdx(cards.length,key).map(i=>cards[i]);
+  const cardH=c=>{ let inner;
+    if(done) inner=`<div class="eqc">${M(c.t)}</div>${miniGraph(c,true,key)}<div class="sl">${c.s.length?c.s.map(v=>'<i>x</i> = '+neg(v)).join(', '):'no solution'}</div>`;
+    else inner=face==='graph'?`<div class="glet">Graph ${LETTER[c.id]}</div>${miniGraph(c,false,key)}`:`<div class="eqc">${M(c.t)}</div>`;
+    return `<div class="scard ${face==='graph'&&!done?'gcard':''} ${sel===key+':'+c.id?'sel':''} ${done?'flip':''} ${so.last&&so.last[c.id]?'shake':''}" data-k="${key}" data-card="${c.id}" draggable="${done?'false':'true'}">${inner}</div>`; };
+  const pool=order.filter(c=>so.place[c.id]==null);
+  const h=`${prompt?`<p>${prompt}</p>`:''}
+    ${done?'':`<div class="pool" data-k="${key}" data-bin="pool">${pool.length?pool.map(cardH).join(''):'<span class="small">All cards are placed. Check your sort!</span>'}</div>`}
+    <div class="bins">${bins.map(b=>`<div class="bin" data-k="${key}" data-bin="${b.n}"><div class="bh">${b.t}</div>${order.filter(c=>so.place[c.id]===b.n).map(cardH).join('')}</div>`).join('')}</div>
+    ${done?'':`<div class="row" style="margin-top:10px"><button class="btn primary" data-chk="${key}" ${pool.length?'disabled':''}>Check my sort</button><span class="small">${so.checks?`Checks so far: ${so.checks}`:''}</span></div><div class="fb ${so.msg?'no':''}">${so.msg||''}</div>`}`;
+  return qcard(key,n,title,h,done);
+}
+function checkSort(key,cards,withHints){
+  const so=S1(key); so.checks++; so.last={}; let right=0; const wrong=[];
+  cards.forEach(c=>{ if(so.place[c.id]===c.s.length) right++; else { wrong.push(c.id); so.wrong[c.id]=(so.wrong[c.id]||0)+1; so.last[c.id]=1; delete so.place[c.id]; } });
+  if(!wrong.length){ so.done=true; so.msg=''; }
+  else so.msg=`${right} of ${cards.length} are right. The wrong card${wrong.length>1?'s went':' went'} back to the top.${withHints&&so.checks>=2?'<br><b>Hints:</b> '+wrong.map(id=>`${M(ALLC[id].t)}: ${HINT[id]}`).join('<br>'):withHints?' Solve each one in your head: get the squared part alone, or set each factor to 0.':' Count how many times the parabola meets the dashed line.'}`;
+  persist(); pushMe(); upd1(key);
+}
+function placeCard(key,id,bin){
+  if(key==='grp'){ const g=G(); if(bin==='pool') delete g.place[id]; else g.place[id]=bin; }
+  else { const so=S1(key); if(bin==='pool') delete so.place[id]; else so.place[id]=+bin; so.msg=''; }
+  sel=null; persist(); upd1();
+}
+function bindCards(P){
+  $$('.scard[data-k]',P).forEach(el=>{ const key=el.dataset.k;
+    if(el.classList.contains('flip')||(key==='grp'&&G().submitted)) return;
+    el.onclick=e=>{ e.stopPropagation(); const id=el.dataset.card, me=key+':'+id, bin=el.closest('[data-bin]');
+      if(sel&&sel!==me&&sel.split(':')[0]===key&&bin&&bin.dataset.bin!=='pool'){ placeCard(key,sel.split(':')[1],bin.dataset.bin); return; }
+      sel=sel===me?null:me; upd1(); };
+    el.ondragstart=e=>{ e.dataTransfer.setData('text/plain',key+':'+el.dataset.card); sel=key+':'+el.dataset.card; };
   });
-  $$('[data-bin]',P).forEach(b=>{
-    b.onclick=()=>{ if(selCard) place(selCard,b.dataset.bin); };
+  $$('[data-bin][data-k]',P).forEach(b=>{ const key=b.dataset.k;
+    b.onclick=()=>{ if(sel&&sel.split(':')[0]===key) placeCard(key,sel.split(':')[1],b.dataset.bin); };
     b.ondragover=e=>{ e.preventDefault(); b.classList.add('over'); };
     b.ondragleave=()=>b.classList.remove('over');
-    b.ondrop=e=>{ e.preventDefault(); const id=e.dataTransfer.getData('text/plain'); if(id) place(id,b.dataset.bin); };
+    b.ondrop=e=>{ e.preventDefault(); b.classList.remove('over'); const v=e.dataTransfer.getData('text/plain'); if(v&&v.split(':')[0]===key) placeCard(key,v.split(':')[1],b.dataset.bin); };
   });
-  const ck=$('#chk'); if(ck) ck.onclick=()=>{ const so=state.sort; so.checks++; so.last={}; let right=0; const wrongIds=[];
-    CARDS.forEach(c=>{ if(so.place[c.id]===c.s.length) right++; else { wrongIds.push(c.id); so.wrong[c.id]=(so.wrong[c.id]||0)+1; so.last[c.id]='no'; delete so.place[c.id]; } });
-    if(!wrongIds.length){ so.done=true; so.msg=''; }
-    else so.msg=`${right} of ${CARDS.length} are right. The ${wrongIds.length} wrong card${wrongIds.length>1?'s went':' went'} back to the top.${so.checks>=2?`<br><b>Hint${wrongIds.length>1?'s':''}:</b> ${wrongIds.map(id=>`${M(CARDS.find(c=>c.id===id).t)}: ${CARD_HINT[id]}`).join('<br>')}`:' Try solving each one in your head.'}`;
-    persist(); pushMe(); upd1('sort'); };
+  $$('[data-chk]',P).forEach(b=>b.onclick=()=>{ const k=b.dataset.chk; checkSort(k,k==='gs'?CARDS:PRED,k!=='gs'); });
+}
+function upd1(sc){
+  const P=$('#p1'); if(!P) return; let h='', n=1, prev=true;
+  h+=groupStep(n++); prev=!!G().submitted&&revealed();
+  if(prev){ h+=`<div class="fact">Mathematicians group these graphs by <b>how many times the parabola meets the line</b>: twice, once, or never. Each meeting point is a <b>solution</b> to an equation. Did any of your groups match this?</div>`;
+    h+=sortStep('gs',n++,'Sort by meeting points',CARDS,GBINS,{face:'graph',prompt:'Sort the graphs by how many times the parabola meets the dashed line.'}); prev=!!S1('gs').done;
+    if(prev) h+=`<div class="fb ok" style="margin:-4px 0 12px">✓ Sorted! Each graph now shows its <b>equation</b>. Graph ${LETTER.a} is ${M(CARDS[0].t)}: the parabola <i>y</i> = <i>x</i>² meets the line <i>y</i> = 49. Now let's see <b>why</b> each equation has 0, 1, or 2 solutions.</div>`; }
+  if(prev){ h+=cq('e0',n++,'No solutions: why?',`Look at the "never meet" equations: ${M(ALLC.h.t)}, ${M(ALLC.i.t)}, ${M(ALLC.j.t)}. Get the squared part <b>by itself</b>. What is it equal to?`,
+      [{id:'r',label:'A negative number'},{id:'z',label:'Zero'},{id:'p',label:'A positive number'}],'r',
+      {r:'✓ x² = −25, (x − 1)² = −4, x² = −9. No number squared is negative, so there\'s <b>no solution</b>. On the graph, the parabola never gets down to the line.',z:'Try it: x² + 25 = 0 → x² = −25. Is −25 zero?',p:'Try it: x² + 10 = 1 → subtract 10. What do you get?'}); prev=Q('e0')==='r'; }
+  if(prev){ h+=cq('e1',n++,'One solution: why?',`Look at the "meet once" equations: ${M(ALLC.f.t)} and ${M(ALLC.g.t)}. Why is there only <b>one</b> solution?`,
+      [{id:'r',label:'The squared part equals 0, and only 0 squared is 0'},{id:'a',label:'There is only one x in the equation'},{id:'b',label:'The numbers 4 and 1 are perfect squares'}],'r',
+      {r:'✓ (x − 4)² = 0 means x − 4 must be exactly 0, so x = 4. There\'s no "±0". On the graph, the vertex just touches the line.',a:'x² = 49 has only one x too, and it has 2 solutions. What is the squared part equal to here?',b:'Get the squared part alone. What is it equal to?'}); prev=Q('e1')==='r'; }
+  if(prev){ h+=cq('e2',n++,'Two solutions: why?',`Look at the "meet twice" equations, like ${M(ALLC.d.t)} and ${M(ALLC.e.t)}. Why are there <b>two</b> solutions?`,
+      [{id:'r',label:'A positive number has two square roots (±), and in factored form = 0 each factor gives its own solution'},{id:'a',label:'Because there are two x\'s in each equation'},{id:'b',label:'Because the dashed line is above the x-axis'}],'r',
+      {r:'✓ (x + 2)² = 16 → x + 2 = ±4 → 2 and −6. (x − 5)(x + 7) = 0 → x − 5 = 0 or x + 7 = 0 → 5 and −7.',a:'x² = 49 has one x and still has 2 solutions. What do you do to undo the square?',b:'x² − 9 = 0 uses the x-axis as its line and still has 2 solutions. Think about the equation instead.'}); prev=Q('e2')==='r'; }
+  if(prev){ h+=`<div class="fact"><b>Rule of thumb:</b> get the squared part alone. <b>Positive</b> → 2 solutions · <b>zero</b> → 1 solution · <b>negative</b> → no solutions. In factored form = 0, each <b>different</b> factor gives a solution.</div>`;
+    h+=sortStep('ps',n++,'Predict: no graphs this time!',PRED,BINS,{face:'eq',prompt:'Sort these new equations using only the equation. When you check, each card flips to show its graph.'}); prev=!!S1('ps').done;
+    if(prev) h+=`<div class="fb ok" style="margin:-4px 0 12px">✓ All predicted${S1('ps').checks>1?` (in ${S1('ps').checks} checks)`:' on the first check!'} The graphs agree with your reasoning.</div>`; }
+  if(prev){ unlock(2); h+=nextBtn(2,'Next: Make it zero →','to2'); }
+  P.innerHTML=h;
+  bindChoices(P,k=>upd1(k)); bindGroups(P); bindCards(P);
+  const n2=$('#to2'); if(n2) n2.onclick=()=>go(2);
+  ['gs','ps'].forEach(k=>{ if(state.sorts&&state.sorts[k]) delete state.sorts[k].last; });
+  if(sc) scrollCard(sc);
 }
 
 /* =====================================================================

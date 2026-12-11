@@ -214,7 +214,7 @@ function renderHeader(){
   $('#hide').onclick=()=>{hide=!hide;LS.set('zero:hide',hide);renderAll();};
   $('#end').onclick=async()=>{ if(!confirm('End this session? All student work in it will be deleted.')) return; await DB.remove(base()); LS.del('zero:teacher'); landing('Session ended.'); };
 }
-const STG=[{n:1,t:'How many solutions?',s:'Card sort'},{n:2,t:'Make it zero',s:'Zero product property'},{n:3,t:'When it isn\'t zero',s:'Priya, Diego & Mai'},{n:4,t:'Solve by graphing',s:'Han\'s strategy'}];
+const STG=[{n:1,t:'How many solutions?',s:'Graphs → equations'},{n:2,t:'Make it zero',s:'Zero product property'},{n:3,t:'When it isn\'t zero',s:'Priya, Diego & Mai'},{n:4,t:'Solve by graphing',s:'Han\'s strategy'}];
 function renderBody(){
   if(!CODE) return; const R=real(), here=n=>R.filter(s=>(s.stage||1)===n).length;
   $('#app').innerHTML=`<div class="phases">${STG.map(p=>`<div class="ph ${ST.stage===p.n?'cur':''}"><h3>Stage ${p.n}: ${p.t}</h3><small>${p.s}</small>
@@ -239,7 +239,7 @@ const pill=(l,n,R)=>`<span class="pill">${l}: <b>${n} / ${R.length}</b></span>`;
 const triesCell=(ok,n,flip)=>!ok&&!n?'<span class="dim">—</span>':`<span class="pc ${ok?'ok':'no'}">${ok?'✓':'…'}${n>1||(!ok&&n)?` <span class="tries">(${n} ${n===1?'try':'tries'})</span>`:''}${flip?' <span title="Flipped the signs of the zeros">🔁</span>':''}</span>`;
 
 const okN=(R,k,v)=>R.filter(s=>Qq(s,k)===v).length;
-const SO=s=>W(s).sort||{}, MM=(s,k)=>(((W(s).m||{})[k])||{}).tries||[];
+const MM=(s,k)=>(((W(s).m||{})[k])||{}).tries||[];
 const near=(a,b)=>Math.abs(a-b)<1e-6;
 const chCell=(s,k,good)=>{ const v=Qq(s,k); if(!v) return '<span class="dim">—</span>'; const n=Qq(s,k+'N')||1; return `<span class="pc ${v===good?'ok':'no'}">${v===good?'✓':'✗'}${n>1?` <span class="tries">(${n} picks)</span>`:''}</span>`; };
 const solCell=(s,k)=>{ const ok=Qq(s,k+'Ok'), t=Qq(s,k+'T')||0; if(!ok&&!t) return '<span class="dim">—</span>';
@@ -248,20 +248,35 @@ const MDEF={m1:{f:[x=>x-3,x=>x+11],sols:[3,-11]},m2:{f:[x=>x,x=>2*x+11],sols:[0,
 const mCell=(s,k)=>{ const t=MM(s,k); if(!t.length) return '<span class="dim">—</span>'; const d=MDEF[k]; const found=d.sols.filter(v=>t.some(x=>near(x,v))).length;
   return `<span class="pc ${found===d.sols.length?'ok':'no'}">${found===d.sols.length?'✓':found+'/2'} <span class="tries">(${t.length} tr${t.length>1?'ies':'y'})</span></span>`; };
 const CARDS=[['a','x² = 49',2],['b','x² − 9 = 0',2],['c','x(x − 7) = 0',2],['d','(x + 2)² = 16',2],['e','(x − 5)(x + 7) = 0',2],['f','(x − 4)² = 0',1],['g','5(x + 1)² = 0',1],['h','x² + 25 = 0',0],['i','(x − 1)² = −4',0],['j','x² + 10 = 1',0]];
+const PRED=[['p1','(x − 3)² = 25',2],['p2','x² + 4 = 0',0],['p3','(x + 6)(x − 1) = 0',2],['p4','3x² = 0',1],['p5','(x + 2)² + 9 = 0',0],['p6','(x − 7)(x − 7) = 0',1]];
+const LET=Object.fromEntries(CARDS.map((c,i)=>[c[0],'ABCDEFGHIJ'[i]])), NS=Object.fromEntries(CARDS.map(c=>[c[0],c[2]]));
+const GR=s=>W(s).grp||null, SRT=(s,k)=>((W(s).sorts||{})[k])||{};
+const byMeet=g=>{ if(!g||!g.submitted) return null; const gs=(g.groups||[]).map(x=>CARDS.filter(c=>(g.place||{})[c[0]]===x.id).map(c=>c[0])).filter(a=>a.length);
+  return gs.length===3&&gs.every(a=>a.every(id=>NS[id]===NS[a[0]])); };
+const missChart=(R,cards,key)=>{ const miss=cards.map(c=>({c,n:R.filter(s=>(SRT(s,key).wrong||{})[c[0]]).length})).sort((a,b)=>b.n-a.n), mx=Math.max(1,...miss.map(m=>m.n));
+  return `<div class="bars">${miss.map(m=>`<div class="row"><span>${m.c[1]} <span class="tries">(${m.c[2]===0?'none':m.c[2]===1?'1 sol.':'2 sol.'})</span></span><div class="bar"><i class="no" style="width:${m.n/mx*100}%"></i></div><b>${m.n}</b></div>`).join('')}</div>`; };
+const sortCell=(s,k,total)=>{ const so=SRT(s,k); if(so.done) return `<span class="pc ok">✓${so.checks>1?` <span class="tries">(${so.checks} checks)</span>`:''}</span>`; const pl=Object.keys(so.place||{}).length; return pl||so.checks?`<span class="pc no">${pl}/${total}${so.checks?` · ${so.checks} chk`:''}</span>`:'<span class="dim">—</span>'; };
 /* Stage 1 */
 function v1(){
   const R=real(); if(!R.length) return V(none());
-  const miss=CARDS.map(c=>({c,n:R.filter(s=>(SO(s).wrong||{})[c[0]]).length})).sort((a,b)=>b.n-a.n);
-  const mx=Math.max(1,...miss.map(m=>m.n));
-  V(`<div class="pills">${pill('Sort finished',R.filter(s=>SO(s).done).length,R)}${pill('First-check perfect',R.filter(s=>SO(s).done&&SO(s).checks===1).length,R)}${pill('Vertex touches',okN(R,'q1g','r'),R)}${pill('No negative squares',okN(R,'q2g','r'),R)}</div>
-  <div class="grid2 wl"><div class="card"><h2>Card sort progress</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th><th class="c">Placed</th><th class="c">Checks</th><th class="c">Status</th><th>Cards they missed</th></tr></thead><tbody>
-  ${R.map(s=>{const so=SO(s), placed=Object.keys(so.place||{}).length, w=so.wrong||{};
-    return `<tr><td>${nameOf(s)}</td><td class="c">${so.done?10:placed}/10</td><td class="c">${so.checks||0}</td><td class="c">${so.done?'<span class="pc ok">✓ done</span>':so.checks?'<span class="pc no">fixing</span>':'<span class="dim">sorting</span>'}</td>
-    <td>${CARDS.filter(c=>w[c[0]]).map(c=>`<span class="half">${c[1]}${w[c[0]]>1?' ×'+w[c[0]]:''}</span>`).join(' ')}</td></tr>`;}).join('')}</tbody></table></div></div>
-  <div class="stack"><div class="card"><h2>Most-missed cards</h2><div class="bars">${miss.map(m=>`<div class="row"><span>${m.c[1]} <span class="tries">(${m.c[2]===0?'none':m.c[2]===1?'1 sol.':'2 sol.'})</span></span><div class="bar"><i class="no" style="width:${m.n/mx*100}%"></i></div><b>${m.n}</b></div>`).join('')}</div>
-    <p class="note">Number of students who placed each card in the wrong group at least once.</p></div>
-  ${tally('1-solution graphs…',R,s=>Qq(s,'q1g'),[{id:'r',label:'vertex touches'},{id:'a',label:'crosses twice'},{id:'b',label:'never reaches'}],'r')}
-  ${tally('Why does x² + 25 = 0 have no solution?',R,s=>Qq(s,'q2g'),[{id:'r',label:'squares can\'t be negative'},{id:'a',label:'25 not a perfect square'},{id:'b',label:'no x term'}],'r')}</div></div>`);
+  const rev=!!(ST.s1&&ST.s1.revealed), sub=R.filter(s=>GR(s)&&GR(s).submitted);
+  V(`<div class="pills">${pill('Groups submitted',sub.length,R)}${pill('Grouped by meeting points',R.filter(s=>byMeet(GR(s))).length,R)}${pill('Graph sort',R.filter(s=>SRT(s,'gs').done).length,R)}${pill('Why: none / one / two',R.filter(s=>Qq(s,'e0')==='r'&&Qq(s,'e1')==='r'&&Qq(s,'e2')==='r').length,R)}${pill('Predictions',R.filter(s=>SRT(s,'ps').done).length,R)}</div>
+  <div class="card" style="margin-bottom:14px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    ${rev?`<span class="pc ok">✓ Official groups revealed</span><button class="btn" id="unrev">Hide again</button>`:`<button class="btn primary big" id="rev" ${sub.length?'':'disabled'}>Reveal: group by meeting points →</button>`}
+    <span class="note" style="margin:0">${rev?'Students now sort the graphs by how many times the parabola meets the line, then see the equations.':'Students wait after submitting their own groups. Discuss a few groupings first, then reveal.'}</span></div></div>
+  <div class="grid2 wl"><div class="card"><h2>Student groupings</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th><th>Their groups</th><th class="c">Graph sort</th><th class="c">Why 0/1/2</th><th class="c">Predict</th></tr></thead><tbody>
+  ${R.map(s=>{ const g=GR(s); let gh='<span class="dim">—</span>';
+    if(g&&g.groups){ const parts=g.groups.map(x=>({x,cs:CARDS.filter(c=>(g.place||{})[c[0]]===x.id)})).filter(p=>p.cs.length);
+      gh=parts.length?parts.map(p=>`<div class="wl"><b>${esc(p.x.name||'(unnamed)')}</b>: ${p.cs.map(c=>LET[c[0]]).join(', ')}</div>`).join('')+(g.submitted?'':'<span class="tries">(still working)</span>'):'<span class="tries">(starting)</span>';
+      if(byMeet(g)) gh+=' <span class="pc ok">by meeting points ✓</span>'; }
+    return `<tr><td>${nameOf(s)}</td><td>${gh}</td><td class="c">${sortCell(s,'gs',10)}</td><td class="c">${['e0','e1','e2'].map(k=>chCell(s,k,'r')).join(' ')}</td><td class="c">${sortCell(s,'ps',6)}</td></tr>`; }).join('')}</tbody></table></div>
+  <p class="note">Graph letters: ${CARDS.map(c=>`<b>${LET[c[0]]}</b> ${c[1]} (${c[2]})`).join(' · ')}</p></div>
+  <div class="stack"><div class="card"><h2>Predict round: most-missed</h2>${missChart(R,PRED,'ps')}<p class="note">Number of students who placed each card wrong at least once.</p></div>
+  ${tally('No solutions: squared part equals…',R,s=>Qq(s,'e0'),[{id:'r',label:'a negative number'},{id:'z',label:'zero'},{id:'p',label:'a positive number'}],'r')}
+  ${tally('One solution: why?',R,s=>Qq(s,'e1'),[{id:'r',label:'only 0 squared is 0'},{id:'a',label:'only one x'},{id:'b',label:'perfect squares'}],'r')}
+  ${tally('Two solutions: why?',R,s=>Qq(s,'e2'),[{id:'r',label:'± roots / each factor'},{id:'a',label:'two x\'s'},{id:'b',label:'line above x-axis'}],'r')}</div></div>`);
+  const r=$('#rev'); if(r) r.onclick=()=>DB.update(`${base()}/state/s1`,{revealed:true});
+  const u=$('#unrev'); if(u) u.onclick=()=>DB.update(`${base()}/state/s1`,{revealed:false});
 }
 /* Stage 2 */
 function v2(){
