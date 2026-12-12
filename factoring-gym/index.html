@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factoring Gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#4B9CD3; --blue-d:#2F7AB0; --navy:#13294B; --orange:#F56600; --orange-l:#FFE3CF;
+  --bg:#F4F8FC; --card:#fff; --ink:#1B2433; --muted:#5B6678; --line:#DCE5EF; --good:#1E9E5A; --bad:#D64545;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff}
+.hwrap{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--orange);display:grid;place-items:center;font-size:24px}
+.brand h1{margin:0;font-size:1.35rem}.brand p{margin:0;font-size:.85rem;color:#BFD8EE}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.reset{background:transparent;border:1px solid #4A6488;color:#DCE8F5;border-radius:10px;padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:none}
+.reset:hover{background:#1F3A63}
+nav#steps{max-width:1180px;margin:0 auto;padding:0 20px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:0;background:#1F3A63;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.step .num{width:30px;height:30px;border-radius:50%;background:#2E4E7D;display:grid;place-items:center;font-weight:700;flex:none;font-size:.9rem}
+.step b{font-size:.9rem;display:block}.step small{display:block;color:#A9C3DD;font-size:.72rem}
+.step.cur{background:var(--blue)} .step.cur .num{background:#fff;color:var(--blue-d)} .step.cur small{color:#EAF4FC}
+.step.done .num{background:var(--good)}
+.step.locked{opacity:.5;cursor:not-allowed}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:0 16px 24px}
+.intro{margin-bottom:16px}
+.tag{display:inline-block;background:var(--orange-l);color:#B44A00;font-weight:700;font-size:.75rem;padding:4px 10px;border-radius:99px;letter-spacing:.04em;text-transform:uppercase}
+.intro h2{margin:8px 0 6px;font-size:1.6rem;color:var(--navy)}
+.intro p{margin:0;max-width:860px;line-height:1.55;color:#33405A}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.split.nar{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+@media(max-width:860px){.split,.split.nar{grid-template-columns:1fr} nav#steps{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(19,41,75,.06),0 6px 24px rgba(19,41,75,.06);border:1px solid var(--line)}
+.sticky{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:860px){.sticky{position:static}}
+.panel{display:flex;flex-direction:column;gap:14px}
+.panel p{margin:0;line-height:1.5;font-size:.95rem}
+.ph{margin:0;color:var(--navy);font-size:1.1rem}
+.small{font-size:.86rem;color:var(--muted)}
+
+/* scene */
+.scene{width:100%;height:min(600px,70vh);display:block}
+.sky{fill:url(#skyg)}
+.bld{fill:#5B6B82}.bldTop{fill:#46556B}.win{fill:#BFD8EE;opacity:.75}
+.ground{fill:#7FB069}.groundLine{stroke:#4E7A3E;stroke-width:2}
+.rock{fill:#6B5B4B;stroke:#3E342A;stroke-width:2}
+.ghost{fill:#6B5B4B;opacity:.35}
+.snapLab{fill:var(--navy);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.ruler{stroke:#33405A;stroke-width:1.5}.rtk{fill:#33405A}
+.brk{fill:none;stroke-width:3}
+.brk.f{stroke:var(--orange)}.brk.h{stroke:var(--blue-d)}
+.brkLab{font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.thud{fill:#C9A877;opacity:.8}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.readout{font-weight:700;color:var(--navy);font-size:1.05rem;margin-left:auto}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+
+.btn{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px 16px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--blue)}
+.btn.big{padding:14px 18px;font-size:1rem;width:100%}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--blue-d)}
+.btn.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choice{flex:1;min-width:140px;font:inherit;font-weight:600;font-size:.92rem;border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:center}
+.choice:hover:not(:disabled){border-color:var(--blue)}
+.choice.ok{border-color:var(--good);background:#EAF8F0}.choice.no{border-color:var(--bad);background:#FDEEEE}
+.choice:disabled{cursor:default}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.95rem}
+.tbl th{background:#EEF5FB;color:var(--navy);font-weight:600;padding:7px 8px;text-align:center;border:1px solid var(--line)}
+.tbl td{padding:6px 8px;text-align:center;border:1px solid var(--line)}
+.tbl td.hl{color:var(--orange);font-weight:700}
+.tbl td.bl{color:var(--blue-d);font-weight:700}
+.tbl tr.new td{animation:flash 1s}
+@keyframes flash{from{background:#FFF1E6}to{background:transparent}}
+.tbl input{width:100%;max-width:90px;font:inherit;padding:5px;border:2px solid var(--line);border-radius:8px;text-align:center}
+.tbl .dim{color:#B5BFCC}
+
+.qstep{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.qstep.fresh{animation:pop .35s}
+.qstep.doneStep{background:#F7FBF8;border-color:#CDE9D7}
+.qstep h4 .eq{text-transform:none;letter-spacing:0;font-size:1.1rem;color:var(--navy)}
+.qstep h4{margin:0 0 6px;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;justify-content:space-between}
+.qstep h4 .ck{color:var(--good)}
+.qstep p{margin:4px 0}
+@keyframes pop{0%{transform:scale(.95);opacity:0}100%{transform:none;opacity:1}}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.num{width:100px;font:inherit;font-size:1.05rem;padding:7px 9px;border:2px solid var(--line);border-radius:10px;text-align:center}
+input.ok{border-color:var(--good)!important;background:#EAF8F0} input.no{border-color:var(--bad)!important;background:#FDEEEE}
+.fb{font-size:.88rem;font-weight:600;line-height:1.45;margin-top:6px}.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}.fb.tip{color:#7A3A0B}
+.exrow{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+.exrow .lhs{font-family:"Cambria Math",Cambria,serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
+.ex{flex:1;min-width:150px;font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:1.2rem;padding:8px 10px;border:2px solid var(--line);border-radius:10px}
+.ex:focus,.num:focus{outline:none;border-color:var(--blue)}
+.keys{display:flex;gap:6px;flex-wrap:wrap}
+.key{font:inherit;font-family:"Cambria Math",Cambria,serif;font-size:1.05rem;min-width:40px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:#F8FBFE;cursor:pointer;color:var(--navy)}
+.preview{font-size:.85rem;color:var(--muted);min-height:1.2em}
+.reveal{background:#FFF4EC;border-left:4px solid var(--orange);padding:10px 12px;border-radius:8px;font-size:.93rem;line-height:1.5}
+.fact{background:#EEF5FB;border-left:4px solid var(--blue);padding:10px 12px;border-radius:8px;font-size:.9rem;line-height:1.5}
+.eq{font-family:"Cambria Math",Cambria,"Times New Roman",serif}
+.celebrate{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;border-radius:14px;padding:16px;animation:pop .4s;line-height:1.5}
+.celebrate b{color:#FFD2B0}
+.waitbox{background:#EEF5FB;border:1px dashed #A9CBE8;border-radius:12px;padding:12px;text-align:center;color:var(--navy);font-weight:600;font-size:.92rem}
+
+/* graph */
+svg.graph{width:100%;height:auto;display:block}
+.gl{stroke:#EDF1F6;stroke-width:1}.axis{stroke:#5B6678;stroke-width:1.5}
+.tk{font-size:12px;fill:var(--muted)}.axt{font-size:13px;font-weight:600;fill:var(--navy)}
+.cv{fill:none;stroke-width:3.5;stroke-linecap:round}
+.cv.o{stroke:var(--orange)}.cv.b{stroke:var(--blue-d)}.cv.g{stroke:#8E5BC7}.cv.r{stroke:var(--bad);stroke-dasharray:8 6}
+.pt{stroke:#fff;stroke-width:2}.pt.o{fill:var(--orange)}.pt.b{fill:var(--blue-d)}.pt.g{fill:#8E5BC7}.pt.x{fill:var(--bad)}
+.refl{stroke:#7FB069;stroke-width:2;stroke-dasharray:6 5}.reft{font-size:12px;fill:#4E7A3E;font-weight:700}
+.glab{font-size:13px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.gnote{font-size:.85rem;color:var(--muted);margin-top:8px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.lg{display:inline-flex;align-items:center;gap:6px}.lg i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.slider{width:100%;accent-color:var(--orange)}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.race>div{border-radius:12px;padding:10px 12px;font-size:.9rem}
+.race .q{background:#FFF1E6}.race .e{background:#F3ECFB}
+.race b{display:block;font-size:1.3rem;color:var(--navy)}
+.lead{font-size:.75rem;font-weight:700;color:var(--good);text-transform:uppercase;letter-spacing:.04em}
+.who{background:#1F3A63;border-radius:10px;padding:7px 12px;font-size:.85rem;color:#DCE8F5}.who b{color:#fff}
+.join{max-width:460px;margin:24px auto;display:flex;flex-direction:column;gap:14px}
+.join h2{margin:0;color:var(--navy);font-size:1.5rem}
+.join label{font-weight:600;font-size:.9rem;color:var(--navy);display:block;margin-bottom:6px}
+.txt{width:100%;font:inherit;font-size:1.1rem;padding:12px 14px;border:2px solid var(--line);border-radius:12px}
+.txt:focus{outline:none;border-color:var(--blue)}
+.code-in{text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:1.6rem;text-align:center}
+.err{color:var(--bad);font-weight:600;font-size:.9rem;min-height:1.2em;margin:0}
+.linkbtn{background:none;border:0;color:var(--blue-d);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.muted{color:var(--muted);font-size:.9rem;text-align:center;margin:0}
+.banner{background:#FFF4EC;border:1px solid #FFD2B0;border-radius:12px;padding:10px 12px;font-size:.88rem;color:#7A3A0B}
+.freeze{position:fixed;inset:0;background:rgba(19,41,75,.94);color:#fff;display:grid;place-items:center;text-align:center;z-index:50;padding:20px}
+.freeze div{font-size:2.2rem;font-weight:800}.freeze small{display:block;font-size:1rem;font-weight:400;color:#BFD8EE;margin-top:8px}
+.desmos{background:#fff;color:var(--navy);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.desmos:hover{background:#EAF3FB}
+.t2{margin-top:10px;overflow-x:auto}.t2 .tbl{font-size:.9rem}.t2 .tbl td,.t2 .tbl th{padding:5px 6px;white-space:nowrap}
+.t2 .tbl th{text-align:left;font-size:.8rem}.t2 td.past{color:var(--bad)!important;background:#FDEEEE}.t2 td.tall{background:#EEF5FB}
+.t2 .tnote{font-size:.78rem;color:var(--muted);margin-top:4px}
+footer a{color:var(--muted)}
+.wb{background:#FFF8E6;border:2px dashed #E8B84A;border-radius:12px;padding:8px 12px;font-size:.92rem;line-height:1.45;color:#5C4300;margin:6px 0 8px}
+/* Floating Desmos window */
+#calc{position:fixed;right:20px;bottom:20px;width:min(560px,calc(100vw - 32px));height:min(600px,calc(100vh - 110px));min-width:300px;min-height:300px;background:#fff;border:2px solid var(--navy);border-radius:14px;box-shadow:0 18px 50px rgba(15,40,60,.28);z-index:60;display:none;flex-direction:column;overflow:hidden;resize:both}
+#calc.open{display:flex}
+#calc .cbar{background:var(--navy);color:#fff;padding:6px 8px 6px 14px;display:flex;align-items:center;gap:6px;cursor:move;user-select:none;touch-action:none}
+#calc .cbar b{flex:1;font-size:.95rem}
+#calc .cbar a,#calc .cbar button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:7px;padding:3px 9px;font-size:.85rem;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+#calc .cbar button.close{font-size:1.1rem;line-height:1;padding:2px 9px}
+#calc iframe{flex:1;border:0;width:100%;display:block}
+#calc.dragging iframe{pointer-events:none}
+#calc .grip{position:absolute;right:2px;bottom:0;font-size:12px;color:#8FA6B8;pointer-events:none}
+@media (max-width:560px){#calc{left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;height:62vh!important;resize:none}}
+[hidden]{display:none!important}
+.bigeq{font-family:"Cambria Math",Cambria,serif;font-size:1.8rem;font-weight:700;color:var(--navy);text-align:center;background:#F4F8FC;border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:8px 0 6px}
+.exbox{background:#EEF6FD;border:1px solid #BFDDF4;border-radius:10px;padding:8px 12px;font-size:.92rem;margin:6px 0 4px;line-height:1.5}
+.exbox .howeq{font-size:1.15rem}
+/* frame shop */
+.scene2{width:100%;height:auto;display:block;max-height:52vh}
+.pic{stroke:#13294B;stroke-width:.04}
+.wood{fill:#C08A55;stroke:#7A4E24;stroke-width:.035}
+.wood.short{fill:#E58B8B;stroke:#B03A3A}
+.pcC{fill:#F7A35C;stroke:#B44A00;stroke-width:.035}.pcT{fill:#8EC1E6;stroke:#2F7AB0;stroke-width:.035}.pcS{fill:#9ED6B0;stroke:#1E9E5A;stroke-width:.035}
+.pcl{font-size:.42px;font-weight:700;fill:#13294B;text-anchor:middle;dominant-baseline:middle;font-family:"Cambria Math",Cambria,serif}
+.dl{font-size:.46px;font-weight:700;fill:#13294B;text-anchor:middle;font-family:Lexend,system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:.12px}
+.dl.x{fill:#B44A00;font-family:"Cambria Math",Cambria,serif;font-style:italic}
+.dline{stroke:#13294B;stroke-width:.03}
+.matbox{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;margin-top:12px;background:#F7FAFD;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.matbox svg{width:150px;height:auto;display:block}
+.sheet{fill:#fff;stroke:#13294B;stroke-width:.04}
+.need{fill:#C08A55}.left{fill:url(#hatch)}.miss{fill:#FDEEEE;stroke:#D64545;stroke-width:.05;stroke-dasharray:.15 .1}
+.mlab{font-size:.34px;font-weight:700;text-anchor:middle;font-family:Lexend,system-ui,sans-serif}
+.verdict{font-weight:700;font-size:1rem;line-height:1.4;color:var(--navy)}
+.verdict.short{color:var(--bad)}.verdict.left{color:#7A5600}.verdict.perf{color:var(--good)}
+.vsmall{font-size:.82rem;color:var(--muted);margin-top:4px}
+.thick{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:12px}
+.thick b{color:var(--navy)}
+.thick input[type=range]{width:100%;accent-color:var(--orange);height:28px}
+.trytbl td.v{text-align:left}
+.dotplot{width:100%;height:auto;display:block}
+.zoomt td{font-variant-numeric:tabular-nums}
+.zoomt td.lo{color:#7A5600}.zoomt td.hi{color:var(--bad)}
+.eqline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.eqline .ex{min-width:180px}
+.eqline .rhs{font-family:"Cambria Math",Cambria,serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
+.pclegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:.85rem;margin-top:6px}
+.pclegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.chip{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px 8px 10px}
+.chip svg{width:56px;height:auto;display:block}
+.chip small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.chip b{font-size:1.05rem;color:var(--navy)}
+.chip.mat{border-color:var(--orange);background:#FFF4EC}
+.chip.mat .ar{display:inline-block;margin-left:6px;background:var(--orange);color:#fff;border-radius:999px;padding:2px 10px;font-size:1rem}
+.big38{font-size:1.15rem;font-weight:700;color:var(--navy)}
+.calcTip{position:fixed;z-index:70;background:#13294B;color:#fff;font:600 .85rem Lexend,system-ui,sans-serif;padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(19,41,75,.25)}
+.calcTip b{color:#FFD2B0;font-size:.95rem}
+.calcTip small{opacity:.75;font-weight:400;margin-left:6px}
+.calcTip::before{content:"";position:absolute;top:-5px;left:14px;border:5px solid transparent;border-top:0;border-bottom-color:#13294B}
+/* make it zero */
+.math{font-family:"Cambria Math",Cambria,serif;font-weight:700;color:var(--navy);white-space:nowrap}
+.math sup,.eqc sup{font-size:.7em}
+.or{font-weight:600;color:var(--muted);font-size:.85em;margin:0 4px}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:70px;padding:12px;border:2px dashed var(--line);border-radius:14px;background:#FBFCFE;align-items:flex-start}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.bin{border:2px solid var(--line);border-radius:14px;padding:10px;min-height:170px;background:#F7FAFD;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:.15s}
+.bin.over{border-color:var(--orange);background:#FFF4EC}
+.bh{font-weight:800;color:var(--navy);text-align:center;font-size:.95rem;text-transform:uppercase;letter-spacing:.04em}
+.scard{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:grab;box-shadow:0 2px 0 var(--line);user-select:none;transition:transform .12s,border-color .12s}
+.scard:hover{border-color:var(--blue)}
+.scard.sel{border-color:var(--orange);box-shadow:0 0 0 3px #FFD9BF;transform:translateY(-2px)}
+.scard.flip{cursor:default}
+.scard .eqc{font-family:"Cambria Math",Cambria,serif;font-weight:700;font-size:1.15rem;color:var(--navy);text-align:center;white-space:nowrap}
+.scard .mini{width:100%;height:auto;display:block;margin-top:6px;background:#FBFCFE;border-radius:8px}
+.scard .sl{text-align:center;font-size:.85rem;font-weight:700;color:var(--good);margin-top:4px}
+.shake{animation:shk .45s}
+@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.fmach{display:flex;align-items:stretch;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.ftile{display:flex;flex-direction:column;align-items:center;gap:4px;background:#F7FAFD;border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-width:120px}
+.ftile small{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ftile .math{font-size:1.15rem}
+.ftile b{font-size:1.6rem;color:var(--navy);font-variant-numeric:tabular-nums}
+.ftile b .z{color:var(--good)}.ftile b .q{color:#B5BFCC}
+.ftile.prod{border-color:var(--blue)}.ftile.prod.hit{border-color:var(--good);background:#EFFAF3}
+.fop{align-self:center;font-size:1.6rem;font-weight:800;color:var(--muted)}
+.found{margin-top:8px;font-weight:600}
+.chipz{display:inline-block;min-width:44px;text-align:center;padding:3px 10px;border-radius:999px;border:2px dashed var(--line);color:var(--muted);font-weight:700}
+.chipz.ok{border:2px solid var(--good);background:#EFFAF3;color:var(--good)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.sbt{font:inherit;font-weight:700;font-size:.85rem;border:0;background:#fff;color:var(--navy);padding:6px 12px;cursor:pointer}
+.sbt.on{background:var(--navy);color:#fff}
+.kread{text-align:center;margin-top:8px}
+.kread .math{font-size:1.2rem}
+.kn{font-size:1.3rem;font-weight:800;color:var(--good);margin:4px 0}.kn.none{color:var(--bad)}
+@media(max-width:720px){.bins{grid-template-columns:1fr}}
+/* reverse box */
+.rwrap{display:flex;justify-content:center;margin:10px 0}
+.rbox{border-collapse:separate;border-spacing:6px}
+.rbox .corner{width:70px}
+.rbox .gs{min-width:84px;height:40px;font-family:"Cambria Math",Cambria,serif;font-size:1.15rem;font-weight:700;color:var(--orange);text-align:center;vertical-align:middle}
+.rbox .gs.q{border-bottom:2px dashed var(--line)}
+.rbox .gs.fill{color:#B44A00}
+.rbox .bc{width:118px;height:78px;border:2px solid var(--navy);border-radius:10px;text-align:center;vertical-align:middle;font-family:"Cambria Math",Cambria,serif;font-size:1.3rem;font-weight:700;color:var(--navy);background:#fff}
+.rbox .bc.q{color:#C5CEDA;background:#F7FAFD}
+.rbox .bc.fill.TL,.rbox .bc.fill.BR{background:#EEF4FA}
+.rbox .bc.fill.TR,.rbox .bc.fill.BL{background:#FFF4EC}
+.rbox.sm .bc{width:96px;height:60px;font-size:1.1rem}
+.rin{font:inherit;font-family:"Cambria Math",Cambria,serif;font-size:1.05rem;font-weight:700;text-align:center;border:2px solid var(--line);border-radius:8px;padding:6px 4px;color:var(--navy);background:#fff}
+.rin:focus{outline:none;border-color:var(--blue)}
+.rin.no{border-color:var(--bad);background:#FDEEEE}.rin.ok{border-color:var(--good);background:#EFFAF3}
+.rlog{background:#F7FAFD;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.92rem;color:#2C3A4E;margin:6px 0;display:flex;flex-direction:column;gap:3px}
+.rstep{background:#FFF9F4;border:1px solid #FFD9BF;border-radius:12px;padding:10px 12px;margin-top:6px;line-height:1.5}
+.rstep .row,.qstep .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.helper{margin-top:6px;font-size:.92rem}.helper summary{cursor:pointer;font-weight:700;color:var(--blue-d)}
+.tbl.mini{max-width:340px;margin-top:6px}.tbl.mini td,.tbl.mini th{padding:4px 8px;font-size:.9rem}
+.btn.sm{padding:6px 12px;font-size:.9rem}
+.xpuz{display:flex;gap:14px;justify-content:center;margin:8px 0}
+.xd{display:flex;flex-direction:column;align-items:center;justify-content:center;width:96px;height:72px;border:2px solid var(--navy);border-radius:12px;background:#fff}
+.xd .xt{font-size:1.6rem;font-weight:800;color:var(--navy)}.xd .xl{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.xd:first-child{background:#EEF4FA}.xd:last-child{background:#FFF4EC}
+.fplist{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.how{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem}
+
+/* gym */
+.gymtop{max-width:900px;margin:18px auto 0;padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.lvrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.lvb{font:inherit;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left;color:var(--navy)}
+.lvb small{display:block;color:var(--muted);font-size:.75rem}
+.lvb.on{border-color:var(--orange);background:#FFF4EC}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tog{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--orange)}
+.stats{display:flex;gap:10px}
+.st{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 14px;text-align:center;min-width:74px}
+.st b{display:block;font-size:1.3rem;color:var(--navy)}.st small{font-size:.72rem;color:var(--muted);font-weight:700}
+@media(max-width:720px){.lvrow{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand"><div class="logo">🏋️</div><div><h1>Factoring Gym</h1><p>Unlimited reverse box practice</p></div></div>
+    <div class="hbtns"><a class="reset" href="../">← All Unit 8 activities</a></div>
+  </div>
+</header>
+<div class="gymtop">
+  <div class="lvrow" id="lv"></div>
+  <div class="bar2"><label class="tog"><input type="checkbox" id="helpT"> 🛠 Step-by-step box</label><div class="stats" id="stats"></div></div>
+</div>
+<main id="stage"><section><div class="card panel" id="prob" style="max-width:900px;margin:0 auto"></div></section></main>
+<footer>Honors Math 1 · Unit 8 · Factoring ax² + bx + c · Turn off the step-by-step box when you're ready to factor on your own. Clean solves (no misses) build your streak.</footer>
+<script>
+(function(){
+const KEY='factorGym.v1';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let state=LS.get(KEY)||{}; state={level:'1',help:true,streak:0,best:0,solved:0,byLevel:{},bx:{},cur:null,n:0,...state};
+const save=()=>LS.set(KEY,state);
+const RB_STATE=()=>state.bx, RB_SAVE=save, RB_PUSH=()=>{};
+const qcard=(key,n,title,body,ok)=>`<div class="qstep ${ok?'doneStep':''}" id="card_${key}"><h4><span>${title}</span>${ok?'<span class="ck">✓ Done</span>':''}</h4>${body}</div>`;
+/* =====================================================================
+   REVERSE BOX COMPONENT (shared by the Builder and the Gym)
+   needs: $, $$, esc, Q-free; uses RB_STATE() accessor, RB_SAVE(), RB_PUSH()
+   ===================================================================== */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const sgn=v=>v<0?-1:1;
+function normE(src,v){ let s=String(src==null?'':src).replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/[×·•∙*]/g,'*').replace(/²/g,'^2').toLowerCase();
+  if(v&&v!=='x') s=s.split(v).join('x'); s=s.replace(/x2(?![0-9.])/g,'x^2'); return s; }
+function parseE(src,v){
+  const s=normE(src,v); if(!s) throw 0; const toks=[]; let i=0;
+  while(i<s.length){ const c=s[i];
+    if(/[0-9.]/.test(c)){ let j=i; while(j<s.length&&/[0-9.]/.test(s[j])) j++; const n=parseFloat(s.slice(i,j)); if(isNaN(n)) throw 0; toks.push({t:'n',v:n}); i=j; continue; }
+    if(c==='x'){ toks.push({t:'v'}); i++; continue; }
+    if('+-*/^()'.includes(c)){ toks.push({t:c}); i++; continue; } throw 0; }
+  const out=[]; toks.forEach((b,k)=>{ const a=toks[k-1]; if(a&&(a.t==='n'||a.t==='v'||a.t===')')&&(b.t==='n'||b.t==='v'||b.t==='(')) out.push({t:'*'}); out.push(b); });
+  let p=0; const pk=()=>out[p], eat=t=>{ if(out[p]&&out[p].t===t){p++;return true;} return false; };
+  function ex(){ let f=tm(); while(pk()&&(pk().t==='+'||pk().t==='-')){ const o=out[p++].t,g=tm(),F=f; f=o==='+'?(x=>F(x)+g(x)):(x=>F(x)-g(x)); } return f; }
+  function tm(){ let f=un(); while(pk()&&(pk().t==='*'||pk().t==='/')){ const o=out[p++].t,g=un(),F=f; f=o==='*'?(x=>F(x)*g(x)):(x=>F(x)/g(x)); } return f; }
+  function un(){ if(eat('-')){ const g=un(); return x=>-g(x); } if(eat('+')) return un(); return pw(); }
+  function pw(){ const b=at(); if(eat('^')){ const e=un(); return x=>Math.pow(b(x),e(x)); } return b; }
+  function at(){ const t=out[p++]; if(!t) throw 0; if(t.t==='n') return ()=>t.v; if(t.t==='v') return x=>x; if(t.t==='('){ const f=ex(); if(!eat(')')) throw 0; return f; } throw 0; }
+  const f=ex(); if(p!==out.length) throw 0; return f;
+}
+const tryE=(t,v)=>{ try{ return parseE(t,v); }catch(e){ return null; } };
+const PTS=[0.5,2,-3,7,-1.25,1.5];
+const eqF=(f,g)=>!!f&&PTS.every(x=>{ const a=f(x),b=g(x); return isFinite(a)&&Math.abs(a-b)<1e-6*(1+Math.abs(b)); });
+const mono=(c,e)=>x=>c*Math.pow(x,e);
+const numOf=t=>{ const f=tryE(t,'x'); if(!f) return NaN; const a=f(2),b=f(3); return Math.abs(a-b)<1e-9?a:NaN; };
+/* display */
+const sup2='<sup>2</sup>';
+function mH(c,e,v,lead){ // monomial html; lead=true → no leading +
+  const s=c<0?'−':(lead?'':'+'), a=Math.abs(c);
+  const body=e===0?String(a):(a===1?'':a)+`<i>${v}</i>`+(e===2?sup2:'');
+  return lead?(c<0?'−':'')+body:` ${s} ${body}`;
+}
+function polyH(a,b,c,v){ return mH(a,2,v,true)+(b?mH(b,1,v,false):'')+(c?mH(c,0,v,false):''); }
+const binH=(A,B,v)=>`(${mH(A.c,A.e,v,true)}${mH(B.c,B.e,v,false)})`;
+const kH=k=>k===1?'':k===-1?'−':String(k).replace('-','−');
+/* problem setup */
+function rbSetup(d){
+  const k=d.k||1, A=d.a/k, B=d.b/k, C=d.c/k, AC=A*C;
+  let pq=null; for(let p=-Math.abs(AC)-1;p<=Math.abs(AC)+1&&!pq;p++){ if(p===0) continue; if(AC%p===0&&p+AC/p===B) pq=[p,AC/p]; }
+  return {...d,k,v:d.v||'x',A,B,C,AC,pq};
+}
+function rbGcfs(P,tr,bl){ // expected GCFs given arrangement (coefs of TR, BL)
+  const TL={c:P.A,e:2},TR={c:tr,e:1},BL={c:bl,e:1},BR={c:P.C,e:0};
+  const g=(X,Y)=>({c:sgn(X.c)*gcd(X.c,Y.c),e:Math.min(X.e,Y.e)});
+  return {r1:g(TL,TR),r2:g(BL,BR),c1:g(TL,BL),c2:g(TR,BR),TL,TR,BL,BR};
+}
+const RB_STEPS=['gcf','ac','pair','box','g','ff','sol','done'];
+function rbS(id,P){ const all=RB_STATE(); let s=all[id]; if(!s||!s.st){ s=all[id]={st:P.askK?'gcf':'ac',miss:0,tags:{},v:{}}; } s.tags=s.tags||{}; s.v=s.v||{}; return s; }
+function rbTag(s,t){ s.tags[t]=(s.tags[t]||0)+1; s.miss=(s.miss||0)+1; }
+const rbIn=(id,key,val,w=74,ph='',num=false)=>`<input class="rin" id="rb_${id}_${key}" ${num?'inputmode="decimal"':''} autocomplete="off" autocapitalize="off" spellcheck="false" style="width:${w}px" placeholder="${ph}" value="${esc(val==null?'':val)}">`;
+function rbBox(id,P,s){
+  const v=P.v, st=s.st, g=s.v.tr!=null?rbGcfs(P,s.v.tr,s.v.bl):null, filled=RB_STEPS.indexOf(st)>RB_STEPS.indexOf('box'), gfill=RB_STEPS.indexOf(st)>RB_STEPS.indexOf('g');
+  const cell=(key,M,label)=>{ if(st==='box') return `<td class="bc in">${rbIn(id,key,s.v['in_'+key],84,label)}</td>`; if(filled) return `<td class="bc fill ${key}">${mH(M.c,M.e,v,true)}</td>`; return `<td class="bc q">?</td>`; };
+  const gs=(key,M)=>{ if(st==='g') return `<th class="gs in">${rbIn(id,key,s.v['in_'+key],70,'GCF')}</th>`; if(gfill) return `<th class="gs fill">${mH(M.c,M.e,v,true)}</th>`; return `<th class="gs q"></th>`; };
+  const TL=g?g.TL:{c:P.A,e:2},BR=g?g.BR:{c:P.C,e:0},TR=g?g.TR:{c:0,e:1},BL=g?g.BL:{c:0,e:1};
+  return `<table class="rbox"><tr><th class="corner"></th>${gs('c1',g&&g.c1)}${gs('c2',g&&g.c2)}</tr>
+    <tr>${gs('r1',g&&g.r1)}${cell('TL',TL,'first')}${cell('TR',TR,'x-term')}</tr>
+    <tr>${gs('r2',g&&g.r2)}${cell('BL',BL,'x-term')}${cell('BR',BR,'last')}</tr></table>`;
+}
+function rbHelper(id,AC,s){ // "try a factor" table
+  const rows=(s.v.tries||[]).slice(-8);
+  return `<details class="helper" ${rows.length?'open':''}><summary>🔎 Factor finder (try a number)</summary>
+    <div class="row">${rbIn(id,'try','',70,'#',true)} <button class="btn sm" data-rbtry="${id}">Try</button><span class="small">The partner multiplies with it to make ${String(AC).replace('-','−')}.</span></div>
+    ${rows.length?`<table class="tbl mini"><tr><th>factor</th><th>partner</th><th>sum</th></tr>${rows.map(f=>{const q=AC/f;return `<tr><td>${String(f).replace('-','−')}</td><td>${Number.isInteger(q)?String(q).replace('-','−'):'<span class="dim">not a factor</span>'}</td><td>${Number.isInteger(q)?String(f+q).replace('-','−'):''}</td></tr>`;}).join('')}</table>`:''}</details>`;
+}
+/* main render. opts: {title, n, free, solve, intro} */
+function rbox(id,d,o={}){
+  const P=rbSetup(d), s=rbS(id,P), v=P.v, done=s.st==='done';
+  let h=`${o.intro?`<p>${o.intro}</p>`:''}<div class="bigeq"><span class="math">${polyH(P.a,P.b,P.c,v)}${o.solve?' = 0':''}</span></div>`;
+  const free=o.free&&!s.guided&&!done&&s.st!=='sol';
+  if(free){
+    h+=`<div class="row" style="margin-top:6px"><b>Factored form:</b> ${rbIn(id,'ffree',s.v.ffree,240,'e.g. (2'+v+' + 3)('+v+' − 1)')} <button class="btn primary" data-rbfree="${id}">Check</button></div>
+      <div class="fb" id="rbfb_${id}"></div><button class="linkbtn" data-rbguide="${id}">🛠 Help me with the box, step by step</button>`;
+    return qcard(id,o.n,o.title,h,false);
+  }
+  // completed-step log
+  const log=[];
+  if(P.askK&&RB_STEPS.indexOf(s.st)>0) log.push(`GCF of all terms: <b>${String(P.k).replace('-','−')}</b>${P.k!==1?` → ${kH(P.k)}(${polyH(P.A,P.B,P.C,v)})`:' (none)'}`);
+  if(RB_STEPS.indexOf(s.st)>1) log.push(`<i>a</i> · <i>c</i> = ${P.A} · ${String(P.C).replace('-','−')} = <b>${String(P.AC).replace('-','−')}</b>`);
+  if(RB_STEPS.indexOf(s.st)>2) log.push(`<b>${String(P.pq[0]).replace('-','−')}</b> and <b>${String(P.pq[1]).replace('-','−')}</b>: multiply to ${String(P.AC).replace('-','−')}, add to ${String(P.B).replace('-','−')}`);
+  if(log.length) h+=`<div class="rlog">${log.map(l=>`<div>✓ ${l}</div>`).join('')}</div>`;
+  if(RB_STEPS.indexOf(s.st)>=RB_STEPS.indexOf('ac')||!P.askK) h+=`<div class="rwrap">${rbBox(id,P,s)}</div>`;
+  // current step
+  const fb=`<div class="fb" id="rbfb_${id}"></div>`;
+  if(s.st==='gcf') h+=`<div class="rstep"><b>Step 0.</b> Do all three terms share a common factor (GCF)? Type it, or 1 if there isn't one.<div class="row">${rbIn(id,'k',s.v.in_k,70,'GCF',true)} <button class="btn primary" data-rbgo="${id}">Check</button></div>${fb}</div>`;
+  else if(s.st==='ac') h+=`<div class="rstep"><b>Step 1.</b> Multiply <i>a</i> · <i>c</i>${P.k!==1?` (use ${polyH(P.A,P.B,P.C,v)})`:''}.<div class="row"><i>a</i> · <i>c</i> = ${rbIn(id,'ac',s.v.in_ac,80,'',true)} <button class="btn primary" data-rbgo="${id}">Check</button></div>${fb}</div>`;
+  else if(s.st==='pair') h+=`<div class="rstep"><b>Step 2.</b> Find two numbers that <b>multiply</b> to ${String(P.AC).replace('-','−')} and <b>add</b> to ${String(P.B).replace('-','−')}.
+      <div class="row">${rbIn(id,'p',s.v.in_p,70,'',true)} and ${rbIn(id,'q',s.v.in_q,70,'',true)} <button class="btn primary" data-rbgo="${id}">Check</button></div>${rbHelper(id,P.AC,s)}${fb}</div>`;
+  else if(s.st==='box') h+=`<div class="rstep"><b>Step 3.</b> Fill the box: first term <b>top-left</b>, last term <b>bottom-right</b>, and your two ${v}-terms (${String(P.pq[0]).replace('-','−')}${v} and ${String(P.pq[1]).replace('-','−')}${v}) in the other two boxes (either order). <span class="small">Type ${v}² as ${v}^2 or ${v}2.</span>
+      <div class="row"><button class="btn primary" data-rbgo="${id}">Check the box</button></div>${fb}</div>`;
+  else if(s.st==='g') h+=`<div class="rstep"><b>Step 4.</b> Find the <b>GCF</b> of each row (left side) and each column (top). <span class="small">If the first term in a row or column is negative, the GCF is negative too.</span>
+      <div class="row"><button class="btn primary" data-rbgo="${id}">Check the GCFs</button></div>${fb}</div>`;
+  else if(s.st==='ff'){ const g=rbGcfs(P,s.v.tr,s.v.bl);
+    h+=`<div class="rstep"><b>Step 5.</b> The column GCFs make one binomial and the row GCFs make the other${P.k!==1?`, and don't forget the ${String(P.k).replace('-','−')} you factored out first`:''}. Write the factored form.
+      <div class="row">${rbIn(id,'ff',s.v.in_ff,260,'(___)(___)')} <button class="btn primary" data-rbgo="${id}">Check</button></div>${fb}</div>`; }
+  else if(s.st==='sol') h+=`<div class="rstep"><b>Step 6.</b> Use the zero product property: set each factor equal to 0.<div class="row"><i>${v}</i> = ${rbIn(id,'s0',s.v.in_s0,80,'',true)} or <i>${v}</i> = ${rbIn(id,'s1',s.v.in_s1,80,'',true)} <button class="btn primary" data-rbgo="${id}">Check</button></div>${fb}</div>`;
+  if(RB_STEPS.indexOf(s.st)>RB_STEPS.indexOf('ff')){ const g=rbGcfs(P,s.v.tr,s.v.bl);
+    h+=`<div class="fb ok">✓ ${polyH(P.a,P.b,P.c,v)} = <b>${kH(P.k)}${binH(g.r1,g.r2,v)}${binH(g.c1,g.c2,v)}</b>${s.free1?' on the first try!':''}</div>`; }
+  if(done&&o.solve){ const z=rbZeros(P,s); h+=`<div class="fb ok">✓ Solutions: <i>${v}</i> = ${z.map(x=>fmtN(x)).join(' and <i>'+v+'</i> = ')}</div>`; }
+  return qcard(id,o.n,o.title,h,done);
+}
+const fmtN=x=>{ const r=Math.round(x*10000)/10000; return String(r).replace('-','−'); };
+function rbZeros(P,s){ const g=rbGcfs(P,s.v.tr,s.v.bl); return [-g.r2.c/g.r1.c,-g.c2.c/g.c1.c].filter((z,i,a)=>a.findIndex(y=>Math.abs(y-z)<1e-9)===i); }
+function rbFb(id,msg){ const e=$('#rbfb_'+id); if(e){ e.className='fb no'; e.innerHTML=msg; } }
+/* defs: {id: {d, o}} ; rerender(id) */
+function bindRbox(root,defs,rerender){
+  const val=(id,k)=>{ const e=$(`#rb_${id}_${k}`); return e?e.value.trim():''; };
+  $$('.rin',root).forEach(el=>{ const m=el.id.match(/^rb_(.+)_([^_]+)$/); if(!m) return; const [_,id,k]=m;
+    el.addEventListener('input',()=>{ const s=RB_STATE()[id]; if(s){ s.v['in_'+k]=el.value; RB_SAVE(); } el.classList.remove('no'); });
+    el.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const b=k==='try'?$(`[data-rbtry="${id}"]`):k==='ffree'?$(`[data-rbfree="${id}"]`):$(`[data-rbgo="${id}"]`); if(b) setTimeout(()=>b.click(),0); }); });
+  $$('[data-rbguide]',root).forEach(b=>b.onclick=()=>{ const id=b.dataset.rbguide, P=rbSetup(defs[id].d), s=rbS(id,P); s.guided=true; RB_SAVE(); rerender(id,true); });
+  $$('[data-rbtry]',root).forEach(b=>b.onclick=()=>{ const id=b.dataset.rbtry, P=rbSetup(defs[id].d), s=rbS(id,P), f=Math.round(numOf(val(id,'try')));
+    if(!isFinite(f)||f===0) return rbFb(id,'Type a whole number to try.'); s.v.tries=(s.v.tries||[]).concat([f]).slice(-12); RB_SAVE(); rerender(id,true); const e=$(`#rb_${id}_try`); if(e) e.focus(); });
+  $$('[data-rbfree]',root).forEach(b=>b.onclick=()=>{ const id=b.dataset.rbfree, P=rbSetup(defs[id].d), s=rbS(id,P), t=val(id,'ffree'), f=tryE(t,P.v);
+    s.v.ffree=t; s.ftries=(s.ftries||0)+1;
+    const orig=x=>P.a*x*x+P.b*x+P.c;
+    if(!f) { RB_SAVE(); return rbFb(id,'I can\'t read that. Check your parentheses.'); }
+    if(eqF(f,orig)&&/\(/.test(t)&&rbFactoredOK(t,P)){ // fill state as solved
+      const g0=P.pq; s.v.tr=g0[0]; s.v.bl=g0[1]; s.st=defs[id].o.solve?'sol':'done'; s.free1=s.ftries===1; RB_SAVE(); RB_PUSH(); rerender(id); return; }
+    rbTag(s,'ff'); RB_SAVE(); RB_PUSH();
+    if(eqF(f,orig)) return rbFb(id,'That\'s equivalent, but not fully factored yet. Write it as a product of binomials'+(P.k!==1?' (with the GCF out front)':'')+'.');
+    if(P.k!==1&&eqF(f,x=>orig(x)/P.k)) { rbTag(s,'gcf1'); return rbFb(id,'Close! You left out the GCF of all three terms.'); }
+    rbFb(id,'Not quite. Multiply your binomials back out to check, or use the box.'); });
+  $$('[data-rbgo]',root).forEach(b=>b.onclick=()=>{ const id=b.dataset.rbgo, D=defs[id], P=rbSetup(D.d), s=rbS(id,P), v=P.v;
+    const next=st=>{ s.st=st; RB_SAVE(); RB_PUSH(); rerender(id,true); const f=$(`#rbfb_${id}`); if(f&&st==='done') {} };
+    const n=k=>numOf(val(id,k));
+    if(s.st==='gcf'){ const k=n('k'); if(!isFinite(k)) return rbFb(id,'Type a number (1 if there is no common factor).');
+      if(k===P.k) return next('ac');
+      if(k===-P.k){ rbTag(s,'sign'); RB_SAVE(); RB_PUSH(); return rbFb(id,P.k<0?'The first term is negative, so the GCF is negative too.':'The first term is positive, so the GCF stays positive.'); }
+      if(Math.abs(k)===1){ rbTag(s,'gcf1'); RB_SAVE(); RB_PUSH(); return rbFb(id,`All three terms can be divided by the same number. Look at ${Math.abs(P.a)}, ${Math.abs(P.b)}, and ${Math.abs(P.c)}.${P.a<0?' And the first term is negative!':''}`); }
+      rbTag(s,'gcfx'); RB_SAVE(); RB_PUSH(); return rbFb(id,'Check: does that number divide all three coefficients? Is it the <b>greatest</b> one that does?'); }
+    if(s.st==='ac'){ const a=n('ac'); if(!isFinite(a)) return rbFb(id,'Type the product.');
+      if(a===P.AC) return next('pair');
+      if(a===P.C&&P.A!==1){ rbTag(s,'c'); RB_SAVE(); RB_PUSH(); return rbFb(id,`That's just <i>c</i>. Multiply <i>a</i> and <i>c</i>: ${P.A} · ${String(P.C).replace('-','−')}.`); }
+      if(a===-P.AC){ rbTag(s,'sign'); RB_SAVE(); RB_PUSH(); return rbFb(id,'Check the sign. A positive times a negative is negative.'); }
+      rbTag(s,'arith'); RB_SAVE(); RB_PUSH(); return rbFb(id,`Multiply the coefficient of ${v}² by the constant: ${P.A} · ${String(P.C).replace('-','−')}.`); }
+    if(s.st==='pair'){ const p=n('p'),q=n('q'); if(!isFinite(p)||!isFinite(q)) return rbFb(id,'Type both numbers.');
+      if(p*q===P.AC&&p+q===P.B) return next('box');
+      if(p*q===P.AC&&p+q===-P.B){ rbTag(s,'sign'); RB_SAVE(); RB_PUSH(); return rbFb(id,`They multiply to ${String(P.AC).replace('-','−')}, but add to ${String(p+q).replace('-','−')}. Switch the signs!`); }
+      if(p*q===P.AC){ rbTag(s,'sum'); RB_SAVE(); RB_PUSH(); return rbFb(id,`Those multiply to ${String(P.AC).replace('-','−')} ✓ but add to ${String(p+q).replace('-','−')}, not ${String(P.B).replace('-','−')}. Try another factor pair.`); }
+      if(p*q===P.C&&P.A!==1){ rbTag(s,'c'); RB_SAVE(); RB_PUSH(); return rbFb(id,`Those multiply to <i>c</i> = ${String(P.C).replace('-','−')}. We need them to multiply to <i>a</i> · <i>c</i> = ${String(P.AC).replace('-','−')}.`); }
+      if(p+q===P.B){ rbTag(s,'prod'); RB_SAVE(); RB_PUSH(); return rbFb(id,`Those add to ${String(P.B).replace('-','−')} ✓ but multiply to ${String(p*q).replace('-','−')}, not ${String(P.AC).replace('-','−')}.`); }
+      rbTag(s,'pair'); RB_SAVE(); RB_PUSH(); return rbFb(id,`They need to multiply to ${String(P.AC).replace('-','−')} <b>and</b> add to ${String(P.B).replace('-','−')}. Use the factor finder below.`); }
+    if(s.st==='box'){ const F={}; ['TL','TR','BL','BR'].forEach(k=>F[k]=tryE(val(id,k),v)); const bad=[];
+      if(!eqF(F.TL,mono(P.A,2))) bad.push('TL'); if(!eqF(F.BR,mono(P.C,0))) bad.push('BR');
+      const [p,q]=P.pq; let tr=null,bl=null;
+      if(eqF(F.TR,mono(p,1))&&eqF(F.BL,mono(q,1))){tr=p;bl=q;} else if(eqF(F.TR,mono(q,1))&&eqF(F.BL,mono(p,1))){tr=q;bl=p;} else { if(!(eqF(F.TR,mono(p,1))||eqF(F.TR,mono(q,1)))) bad.push('TR'); if(!(eqF(F.BL,mono(p,1))||eqF(F.BL,mono(q,1)))) bad.push('BL'); if(!bad.includes('TR')&&!bad.includes('BL')) bad.push('TR','BL'); }
+      if(!bad.length&&tr!=null){ s.v.tr=tr; s.v.bl=bl; return next('g'); }
+      bad.forEach(k=>{ const e=$(`#rb_${id}_${k}`); if(e) e.classList.add('no'); });
+      rbTag(s,'cell'); RB_SAVE(); RB_PUSH();
+      const nm={TL:'top-left',TR:'top-right',BL:'bottom-left',BR:'bottom-right'};
+      return rbFb(id,`Check the ${bad.map(k=>nm[k]).join(', ')} box${bad.length>1?'es':''}. Top-left: <b>${mH(P.A,2,v,true)}</b> · bottom-right: <b>${mH(P.C,0,v,true)}</b> · the other two: <b>${mH(p,1,v,true)}</b> and <b>${mH(q,1,v,true)}</b>${(F.TR&&F.BL&&eqF(F.TR,mono(p,1))&&eqF(F.BL,mono(p,1)))?' (one each!)':''}.`); }
+    if(s.st==='g'){ const G=rbGcfs(P,s.v.tr,s.v.bl), names={r1:'top row',r2:'bottom row',c1:'left column',c2:'right column'}; const msgs=[]; let ok=true;
+      for(const k of ['c1','c2','r1','r2']){ const f=tryE(val(id,k),v), M=G[k], e=$(`#rb_${id}_${k}`);
+        if(eqF(f,mono(M.c,M.e))){ if(e){ e.classList.remove('no'); e.classList.add('ok'); } continue; } ok=false; if(e) e.classList.add('no');
+        if(f&&eqF(f,mono(-M.c,M.e))){ rbTag(s,'sign'); msgs.push(`${names[k]}: ${M.c<0?'the first term is negative, so the GCF is negative too':'the first term is positive, so the GCF is positive'}.`); }
+        else if(f){ const c1=f(1), c2=f(2); const e2=Math.round(Math.log2(Math.abs(c2/c1))); if(isFinite(c1)&&c1!==0&&Math.abs(M.c)%Math.abs(Math.round(c1))===0&&e2<=M.e&&!(Math.abs(Math.round(c1))===Math.abs(M.c)&&e2===M.e)){ rbTag(s,'small'); msgs.push(`${names[k]}: that's a common factor, but not the <b>greatest</b> one. Can you take out more?`); } else { rbTag(s,'gcfo'); msgs.push(`${names[k]}: what's the biggest thing both terms share (number <b>and</b> ${v})?`); } }
+        else { msgs.push(`${names[k]}: fill in the GCF.`); } }
+      if(ok) return next('ff');
+      RB_SAVE(); RB_PUSH(); return rbFb(id,msgs.join('<br>')); }
+    if(s.st==='ff'){ const t=val(id,'ff'), f=tryE(t,v), orig=x=>P.a*x*x+P.b*x+P.c;
+      if(f&&eqF(f,orig)&&/\(/.test(t)&&rbFactoredOK(t,P)) return next(D.o.solve?'sol':'done');
+      rbTag(s,'ff'); RB_SAVE(); RB_PUSH();
+      if(f&&P.k!==1&&eqF(f,x=>orig(x)/P.k)){ rbTag(s,'gcf1'); return rbFb(id,`Almost! Put the GCF (${String(P.k).replace('-','−')}) in front.`); }
+      return rbFb(id,'Use the GCFs: (top-left GCF + bottom-left GCF) times (left-column GCF + right-column GCF). Check by multiplying back out.'); }
+    if(s.st==='sol'){ const z=rbZeros(P,s), a=n('s0'), b=n('s1'), got=[a,b].filter(isFinite);
+      const okk=z.every(w=>got.some(g=>Math.abs(g-w)<1e-4))&&got.every(g=>z.some(w=>Math.abs(g-w)<1e-4));
+      if(okk) return next('done');
+      rbTag(s,'zero'); RB_SAVE(); RB_PUSH();
+      if(got.length&&z.every(w=>got.some(g=>Math.abs(g+w)<1e-4))) return rbFb(id,'Check your signs: what makes each factor <b>equal 0</b>?');
+      return rbFb(id,'Set each binomial equal to 0 and solve. Fractions are OK (like 6/5).'); }
+  });
+}
+function rbFactoredOK(t,P){ // must contain two binomial factors (not just k(standard form))
+  const s=normE(t,P.v); return (s.match(/\(/g)||[]).length>=2||/\)\^2/.test(s);
+}
+
+const LEVELS=[{id:'1',t:'Level 1',s:'a = 1'},{id:'2',t:'Level 2',s:'a > 1, all positive'},{id:'3',t:'Level 3',s:'negatives'},{id:'4',t:'Level 4',s:'GCF first'},{id:'mix',t:'Mixed',s:'everything'}];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function gen(level){
+  if(level==='mix') level=pick(['1','2','3','3','4']);
+  for(let tries=0;tries<500;tries++){
+    let p=1,q=1,m,n;
+    if(level==='1'){ m=ri(-9,9); n=ri(-9,9); if(!m||!n) continue; }
+    else { p=ri(1,5); q=ri(1,5); if(p*q===1) continue;
+      if(level==='2'){ m=ri(1,9); n=ri(1,9); } else { m=ri(-9,9); n=ri(-9,9); if(!m||!n) continue; if(level==='3'&&m>0&&n>0) continue; }
+      if(gcd(p,m)!==1||gcd(q,n)!==1) continue; }
+    const A=p*q, B=p*n+q*m, C=m*n; if(B===0||Math.abs(B)>40||Math.abs(A*C)>200) continue;
+    let k=1; if(level==='4') k=pick([2,3,4,5,-1,-1,-2,-3]);
+    return {a:A*k,b:B*k,c:C*k,k,askK:level==='4'||state.level==='mix',lvl:level};
+  }
+  return {a:2,b:7,c:3,k:1,lvl:level};
+}
+function newProblem(){ state.n++; const id='g'+state.n; state.bx={}; state.cur={id,d:gen(state.level),counted:false}; save(); render(); }
+function render(){
+  if(!state.cur||state.cur.d.lvl===undefined) return newProblem();
+  const {id,d}=state.cur, s=state.bx[id];
+  const done=s&&s.st==='done';
+  if(done&&!state.cur.counted){ state.cur.counted=true; const clean=(s.miss||0)===0&&!s.guidedFromFree; state.solved++; state.byLevel[state.level]=(state.byLevel[state.level]||0)+1;
+    state.streak=clean?state.streak+1:0; state.best=Math.max(state.best,state.streak); state.lastClean=clean; save(); }
+  $('#lv').innerHTML=LEVELS.map(l=>`<button class="lvb ${state.level===l.id?'on':''}" data-lv="${l.id}"><b>${l.t}</b><small>${l.s}</small></button>`).join('');
+  $('#stats').innerHTML=`<div class="st"><b>${state.streak}</b><small>🔥 streak</small></div><div class="st"><b>${state.best}</b><small>best streak</small></div><div class="st"><b>${state.solved}</b><small>solved</small></div>`;
+  $('#helpT').checked=!!state.help;
+  const defs={[id]:{d,o:{title:`Problem ${state.n}`,free:!state.help}}};
+  let h=rbox(id,d,{n:'',title:`Problem #${state.n} · ${LEVELS.find(l=>l.id===state.level).t}`,free:!state.help});
+  if(done) h+=`<div class="celebrate">${state.lastClean?`🔥 Clean solve! Streak: <b>${state.streak}</b>`:'✓ Solved! Next time, try for a clean solve (no misses) to build a streak.'}</div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary big" id="next">Next problem →</button></div>`;
+  else h+=`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="linkbtn" id="skip">Skip this one (resets streak)</button></div>`;
+  $('#prob').innerHTML=h;
+  bindRbox($('#prob'),defs,()=>{ const st=state.bx[id]; if(st&&st.guided&&!state.help) st.guidedFromFree=true; save(); render(); });
+  const nx=$('#next'); if(nx){ nx.onclick=newProblem; nx.focus(); }
+  const sk=$('#skip'); if(sk) sk.onclick=()=>{ state.streak=0; save(); newProblem(); };
+  $$('[data-lv]').forEach(b=>b.onclick=()=>{ if(state.level===b.dataset.lv) return; state.level=b.dataset.lv; save(); newProblem(); });
+  const first=$('#prob .rin'); if(first&&!done&&document.activeElement===document.body) first.focus();
+}
+$('#helpT').onchange=()=>{ state.help=$('#helpT').checked; save(); render(); };
+render();
+})();
+</script>
+</body>
+</html>
