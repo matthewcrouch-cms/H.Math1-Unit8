@@ -201,6 +201,9 @@ footer a{color:var(--muted)}
 .chip.mat{border-color:var(--orange);background:#FFF4EC}
 .chip.mat .ar{display:inline-block;margin-left:6px;background:var(--orange);color:#fff;border-radius:999px;padding:2px 10px;font-size:1rem}
 .big38{font-size:1.15rem;font-weight:700;color:var(--navy)}
+#teachbar{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;align-items:center;gap:10px;background:#13294B;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;font:600 .85rem Lexend,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#teachbar button{font:inherit;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;background:#fff;color:#13294B}
+#teachbar button.on{background:#F56600;color:#fff}
 </style>
 </head>
 <body>
@@ -291,6 +294,16 @@ function merge(d){ const b=defaults(); if(!d||!d.q) return b;
   return {...b,...d,q:d.q||{},e:d.e||{},s1:{...b.s1,...(d.s1||{}),tries:(d.s1&&d.s1.tries)||[]},s3:{...b.s3,...(d.s3||{}),rows:(d.s3&&d.s3.rows)||[]}}; }
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
 const params=new URLSearchParams(location.search), teacherAll=params.has('teacher');
+
+/* ---- teacher view: show all questions (only in the dashboard's Student view or ?teacher) ---- */
+const TEACHVIEW=(()=>{ try{ const p=new URLSearchParams(location.search); return p.has('demo')||p.has('teacher'); }catch(e){ return false; } })();
+let SHOWALL=TEACHVIEW&&(()=>{ try{ return localStorage.getItem('teach:showall')!=='0'; }catch(e){ return true; } })();
+const SA=()=>SHOWALL;
+function teachBar(rerender){ if(!TEACHVIEW||document.getElementById('teachbar')) return; const d=document.createElement('div'); d.id='teachbar'; document.body.appendChild(d);
+  const draw=()=>{ d.innerHTML=`<span>🧑‍🏫 Teacher view</span><button id="tbSA" class="${SHOWALL?'on':''}" title="Open every question so you can skip ahead. Students never see this.">${SHOWALL?'✓ Showing all questions':'Show all questions'}</button>`;
+    d.querySelector('#tbSA').onclick=()=>{ SHOWALL=!SHOWALL; try{ localStorage.setItem('teach:showall',SHOWALL?'1':'0'); }catch(e){} draw(); try{ rerender(); }catch(e){} }; };
+  draw(); }
+setTimeout(()=>teachBar(()=>render()),0);
 let state=defaults();
 let LIVE=null, CLS={stage:1,freeze:false,s1:null}, unsubs=[], firstState=true, heartbeat=null, syncT=null;
 const base=()=>`sessions/${LIVE.code}`;
@@ -597,10 +610,10 @@ function upd1(scrollId){
   h+=WB('p. 143','Keep a table of each thickness you try and what happened. How will you decide what to try next?');
   h+=qcard('tries',1,'Your cuts',n?`<div style="max-height:260px;overflow:auto"><table class="tbl trytbl"><tr><th>#</th><th>Thickness (in)</th><th>What happened</th></tr>${s.tries.map((t,i)=>`<tr${i===n-1?' class="new"':''}><td>${i+1}</td><td><b>${fmt(t.x,4)}</b></td><td class="v">${verdict(t.x).icon} ${vshort(t.x)}</td></tr>`).join('')}</table></div>`
     :'<p class="small">Pick a thickness with the slider (or type one), look at your sheet, then press <b>✂️ Cut it!</b> to log the try.</p>',n>=3);
-  let prev=n>=2;
+  let prev=SA()||n>=2;
   if(prev){ h+=cq('q1thick',2,'Too thick?','When the frame is too thick, what happens to the framing material?',
     [{id:'short',label:'You run out (gaps in the frame)'},{id:'left',label:'You have some left over'},{id:'same',label:'Nothing changes'}],'short',
-    {short:'✓ A thicker frame needs more material. Too thick → not enough. Too thin → leftovers.',left:'Look at the sheet as you slide the thickness up. Does the frame need more or less?',same:'Slide the thickness and watch the sheet. Something changes!'}); prev=Q('q1thick')==='short'&&n>=3; }
+    {short:'✓ A thicker frame needs more material. Too thick → not enough. Too thin → leftovers.',left:'Look at the sheet as you slide the thickness up. Does the frame need more or less?',same:'Slide the thickness and watch the sheet. Something changes!'}); prev=SA()||Q('q1thick')==='short'&&n>=3; }
   if(n>=2&&Q('q1thick')==='short'&&n<3) h+=`<div class="waitbox">Log at least 3 cuts, then submit your best thickness.</div>`;
   if(prev){
     const g=s.guess, locked=g!=null;
@@ -661,22 +674,22 @@ function upd2(scrollId){
   h+=WB('p. 144','Label the diagram with everything you know. Write each equation in your workbook and be ready to explain what each part means.');
   h+=`<p class="ph">Method 1: One big rectangle</p>`;
   h+=nq('tot',n++,'Total area','The picture and <b>all</b> the framing material together cover how many square inches?','✓ 7 · 4 + 4 · 2.5 = 28 + 10 = <b>38 in²</b>. That\'s the area of the framed picture.',{unit:'in²'});
-  prev=Q('totOk');
-  if(prev){ h+=exCard('dims',n++,'Outer length and width','The frame adds thickness x to the picture. Write expressions for the outside of the framed picture.',EX2.dims,'✓ The frame is on both ends, so each side gets <b>2x</b> added: 7 + 2x and 4 + 2x.'); prev=E('len').ok&&E('wid').ok; }
-  if(prev){ h+=exCard('eq1',n++,'Equation #1','The framed picture is a rectangle with area 38 in². Write an equation.',EX2.eq1,'✓ <b class="eq">(7 + 2x)(4 + 2x) = 38</b> &nbsp;Length × width of the framed picture = 38 in².'); prev=E('eq1').ok; }
+  prev=SA()||Q('totOk');
+  if(prev){ h+=exCard('dims',n++,'Outer length and width','The frame adds thickness x to the picture. Write expressions for the outside of the framed picture.',EX2.dims,'✓ The frame is on both ends, so each side gets <b>2x</b> added: 7 + 2x and 4 + 2x.'); prev=SA()||E('len').ok&&E('wid').ok; }
+  if(prev){ h+=exCard('eq1',n++,'Equation #1','The framed picture is a rectangle with area 38 in². Write an equation.',EX2.eq1,'✓ <b class="eq">(7 + 2x)(4 + 2x) = 38</b> &nbsp;Length × width of the framed picture = 38 in².'); prev=SA()||E('eq1').ok; }
   if(prev){ h+=`<p class="ph" style="margin-top:6px">Method 2: Cut the frame into pieces</p>`;
-    h+=exCard('pcs',n++,'Area of each piece','Look at the colored diagram. Write the area of each kind of piece.',EX2.pcs,'✓ Corner: x², top/bottom strip: 7x, side strip: 4x.'); prev=E('cor').ok&&E('top').ok&&E('sid').ok; }
-  if(prev){ h+=exCard('fr',n++,'Total frame area','Add up <b>all 8 pieces</b> of the frame. Combine like terms.',EX2.fr,'✓ 4x² + 2(7x) + 2(4x) = <b class="eq">4x² + 22x</b>.'); prev=E('fr').ok; }
+    h+=exCard('pcs',n++,'Area of each piece','Look at the colored diagram. Write the area of each kind of piece.',EX2.pcs,'✓ Corner: x², top/bottom strip: 7x, side strip: 4x.'); prev=SA()||E('cor').ok&&E('top').ok&&E('sid').ok; }
+  if(prev){ h+=exCard('fr',n++,'Total frame area','Add up <b>all 8 pieces</b> of the frame. Combine like terms.',EX2.fr,'✓ 4x² + 2(7x) + 2(4x) = <b class="eq">4x² + 22x</b>.'); prev=SA()||E('fr').ok; }
   if(prev){ h+=cq('q2eq',n++,'Equation #2','The frame uses all 10 in² of material, and the picture is 28 in². Which equation describes the problem?',
     [{id:'a',label:'<span class="eq">4x² + 22x = 10</span>'},{id:'b',label:'<span class="eq">4x² + 22x + 28 = 38</span>'},{id:'both',label:'Both of these'}],'both',
-    {both:'✓ Frame = 10 works, and so does frame + picture = 38. Subtract 28 from both sides of one to get the other.',a:'That one works! Is it the only one? What about adding the picture\'s 28 in²?',b:'That one works! Is it the only one? What does the frame alone add up to?'}); prev=Q('q2eq')==='both'; }
+    {both:'✓ Frame = 10 works, and so does frame + picture = 38. Subtract 28 from both sides of one to get the other.',a:'That one works! Is it the only one? What about adding the picture\'s 28 in²?',b:'That one works! Is it the only one? What does the frame alone add up to?'}); prev=SA()||Q('q2eq')==='both'; }
   if(prev){ h+=cq('q2same',n++,'Same equation?','Are <b class="eq">(7 + 2x)(4 + 2x) = 38</b> and <b class="eq">4x² + 22x + 28 = 38</b> really the same equation?',
     [{id:'yes',label:'Yes: multiply out (7 + 2x)(4 + 2x) and you get 4x² + 22x + 28'},{id:'no',label:'No: one is factored, so they have different solutions'},{id:'no38',label:'No: they describe different frames'}],'yes',
-    {yes:'✓ Use a box (like Unit 7): 7·4 = 28, 7·2x + 2x·4 = 22x, 2x·2x = 4x². Same expression, same solutions.',no:'Try the box method on (7 + 2x)(4 + 2x). What do you get?',no38:'Both describe the same frame. Try multiplying out (7 + 2x)(4 + 2x).'}); prev=Q('q2same')==='yes'; }
+    {yes:'✓ Use a box (like Unit 7): 7·4 = 28, 7·2x + 2x·4 = 22x, 2x·2x = 4x². Same expression, same solutions.',no:'Try the box method on (7 + 2x)(4 + 2x). What do you get?',no38:'Both describe the same frame. Try multiplying out (7 + 2x)(4 + 2x).'}); prev=SA()||Q('q2same')==='yes'; }
   if(prev){ h+=cq('han',n++,'Are you ready for more? Han\'s idea',
     'Han says, "The perimeter of the picture is 22 inches. If I cut the framing material into 9 pieces, each one 2.5 in by 4/9 in, I\'ll have more than enough to go around the picture, because those pieces would make 22.5 inches of frame." Do you agree?',
     [{id:'corners',label:'Disagree: his pieces don\'t fill the 4 corners'},{id:'agree',label:'Agree: 22.5 in is more than 22 in'},{id:'nine',label:'Disagree: 9 pieces is too many to cut'}],'corners',
-    {corners:'✓ The outside edge of a frame is longer than the picture\'s perimeter. With x = 4/9, the frame needs 4(4/9)² + 22(4/9) ≈ 10.57 in². That\'s more than 10!',agree:'Look at the colored diagram. Do strips along the 22-inch perimeter cover the orange corners?',nine:'Cutting 9 pieces is possible. What part of the frame do Han\'s strips miss?'}); prev=Q('han')==='corners'; }
+    {corners:'✓ The outside edge of a frame is longer than the picture\'s perimeter. With x = 4/9, the frame needs 4(4/9)² + 22(4/9) ≈ 10.57 in². That\'s more than 10!',agree:'Look at the colored diagram. Do strips along the 22-inch perimeter cover the orange corners?',nine:'Cutting 9 pieces is possible. What part of the frame do Han\'s strips miss?'}); prev=SA()||Q('han')==='corners'; }
   if(prev){ unlock(3); h+=`<div class="reveal">📓 In your workbook, write both equations and label what each part means (length, width, corners, strips, 38, 10).</div>`+nextBtn(3,'Next: Is there a nice answer? →','to3'); }
   P.innerHTML=h; drawS2();
   bindNums(P,NQ2,k=>upd2(k)); bindEx(P,EX2,k=>upd2(k)); bindChoices(P,k=>upd2(k));
@@ -731,14 +744,14 @@ function upd3(scrollId){
   h+=cq('q3mean',n++,'What would a solution mean?','What would a solution to <b class="eq">(7 + 2x)(4 + 2x) = 38</b> tell us?',
     [{id:'thick',label:'The frame thickness that uses exactly all 10 in² of material'},{id:'area',label:'The area of the framed picture'},{id:'mat',label:'How much framing material we have'}],'thick',
     {thick:'✓ x is the thickness. A solution is the thickness that makes the framed picture exactly 38 in², so no material is wasted.',area:'We already know that\'s 38. What does x stand for?',mat:'We already know that\'s 10 in². What does x stand for?'});
-  prev=Q('q3mean')==='thick';
+  prev=SA()||Q('q3mean')==='thick';
   if(prev){ const cg=classGuesses(); const showClass=LIVE&&CLS.s1&&CLS.s1.revealed;
     h+=qcard('cls',n++,LIVE?'The class\'s best guesses':'Your best guess',
       `${LIVE?(showClass?`<p>Each dot is one student's best guess from the frame shop${hasG?' (yours is <b style="color:var(--orange)">orange</b>)':''}.</p>`:'<p class="small">Your teacher hasn\'t shared the class\'s guesses yet. Here\'s yours.</p>'):''}
        ${dotPlot(showClass?cg.filter((v,i)=>!(hasG&&i===cg.indexOf(state.s1.guess))):[],hasG?state.s1.guess:null,!!Q('g3Ok'))}`,true);
     h+=nq('g3',n++,'Test your guess',`${hasG?`Your guess was <b>x = ${fmt(g,4)}</b>.`:'You didn\'t submit a guess, so use <b>x = 0.4</b>.'} Plug it into <b class="eq">(7 + 2x)(4 + 2x)</b>. What area do you get?`,
       `✓ (7 + 2 · ${fmt(g,4)})(4 + 2 · ${fmt(g,4)}) ≈ <b>${fmt(tot(g),4)} in²</b>. ${close(tot(g),38,0.05)?'Wow, that\'s really close to 38!':tot(g)<38?'That\'s less than 38, so the frame was a bit <b>too thin</b> (leftover material).':'That\'s more than 38, so the frame was a bit <b>too thick</b> (not enough material).'}`,{w:130,unit:'in²'});
-    prev=Q('g3Ok'); }
+    prev=SA()||Q('g3Ok'); }
   if(prev){ const rows=s.rows, best=rows.length?rows.reduce((a,b)=>Math.abs(tot(b)-38)<Math.abs(tot(a)-38)?b:a):null, hit=best!=null&&Math.abs(tot(best)-38)<0.01;
     if(hit&&!Q('hunt')) Q('hunt',true);
     h+=qcard('hunt',n++,'Guess and check with the equation',
@@ -747,13 +760,13 @@ function upd3(scrollId){
        ${rows.length?`<div style="max-height:260px;overflow:auto;margin-top:8px"><table class="tbl"><tr><th>x</th><th>7 + 2x</th><th>4 + 2x</th><th>(7 + 2x)(4 + 2x)</th><th>vs. 38</th></tr>
        ${rows.map((x,i)=>{const a=tot(x),d=a-38;return `<tr${i===rows.length-1?' class="new"':''}><td><b>${fmt(x,6)}</b></td><td>${fmt(7+2*x,6)}</td><td>${fmt(4+2*x,6)}</td><td class="${Math.abs(d)<0.01?'bl':'hl'}">${fmt(a,6)}</td><td>${Math.abs(d)<1e-9?'= 38':d<0?'too small':'too big'}</td></tr>`;}).join('')}</table></div>`:''}
        <div class="fb ${hit?'ok':''}" id="fb_hunt">${hit?`✓ x = ${fmt(best,6)} gives ${fmt(tot(best),6)}. Close! But did anyone get <b>exactly</b> 38?`:''}</div>`,Q('hunt'));
-    prev=Q('hunt'); }
+    prev=SA()||Q('hunt'); }
   if(prev){ h+=qcard('graph',n++,'What the graph shows',`<p>Here is <b class="eq">y = (7 + 2x)(4 + 2x)</b> with the line <b class="eq">y = 38</b>. The solutions are where they cross.</p><div id="g3"></div>
       <div class="gnote"><span class="lg"><i style="background:var(--orange)"></i>y = (7 + 2x)(4 + 2x)</span><span class="lg"><i style="background:var(--blue-d)"></i>y = 38</span></div>`,true);
     h+=cq('q3neg',n++,'Two solutions?','The graphs cross <b>twice</b>: near x = 0.42 and near x = −5.92. Which one answers the frame question?',
       [{id:'pos',label:'Only x ≈ 0.42: a frame can\'t be negative inches thick'},{id:'both',label:'Both: an equation can have two answers'},{id:'neg',label:'Only x ≈ −5.92'}],'pos',
       {pos:'✓ Both numbers make the equation true, but only the positive one makes sense for a real frame.',both:'Both make the equation true. Do both make sense as a <b>thickness</b>?',neg:'What would a thickness of −5.92 inches look like?'});
-    prev=Q('q3neg')==='pos'; }
+    prev=SA()||Q('q3neg')==='pos'; }
   if(prev){ const z=s.zoom||0, done=z>=ZOOM.length;
     let rows='';
     for(let i=0;i<z;i++){ const d=ZOOM[i], p=Math.pow(10,d), lo=Math.floor(XS*p)/p, hi=lo+1/p;
@@ -763,7 +776,7 @@ function upd3(scrollId){
        ${z?`<div style="overflow:auto"><table class="tbl zoomt"><tr><th>Decimal places</th><th>x</th><th>area (too small)</th><th>x</th><th>area (too big)</th></tr>${rows}</table></div>`:''}
        ${done?`<div class="celebrate">🔍 The digits <b>never stop</b> and never repeat: <b>x = 0.42214438…</b><br>No ruler or pair of scissors could ever cut that exactly. That's why trial and error can only get <i>close</i>. In Unit 8 you'll learn <b>algebra</b> that finds answers like this exactly.</div>`
         :`<button class="btn orange" id="zBtn">🔍 ${z?'Zoom in again':'Zoom in'}</button>`}`,done);
-    prev=done; }
+    prev=SA()||done; }
   if(prev){ unlock(4); h+=nextBtn(4,'Next: Debrief →','to4'); }
   P.innerHTML=h;
   bindChoices(P,k=>upd3(k)); bindNums(P,NQ3,k=>upd3(k));
@@ -795,16 +808,16 @@ function upd4(scrollId){
   h+=cq('d1',n++,'Between two rectangles','If one rectangle is drawn inside another, how can you find the area <b>inside the big one but outside the small one</b> (like the frame or a pool walkway)?',
     [{id:'sub',label:'Big rectangle\'s area − small rectangle\'s area'},{id:'per',label:'Big perimeter − small perimeter'},{id:'add',label:'Add the two areas'}],'sub',
     {sub:'✓ For the frame: (7 + 2x)(4 + 2x) − 28 = 4x² + 22x.',per:'Perimeter measures length around. We want the space covered: area.',add:'Adding counts the small rectangle twice. We want only the region between them.'});
-  prev=Q('d1')==='sub';
+  prev=SA()||Q('d1')==='sub';
   if(prev){ h+=cq('d2',n++,'A different equation','Same 7 in × 4 in picture, but a different amount of framing material. What would a solution to <b class="eq">(2x + 7)(2x + 4) = 50</b> mean?',
     [{id:'f50',label:'The frame thickness that makes the framed picture 50 in² in all'},{id:'m50',label:'The thickness if we had 50 in² of framing material'},{id:'p50',label:'The picture is 50 in²'}],'f50',
-    {f50:'✓ (2x + 7)(2x + 4) is the outer length × outer width, so 50 is the area of the <b>whole</b> framed picture.',m50:'Careful: (2x + 7)(2x + 4) is the whole framed picture, not just the frame.',p50:'The picture is still 7 by 4. What does (2x + 7)(2x + 4) measure?'}); prev=Q('d2')==='f50'; }
+    {f50:'✓ (2x + 7)(2x + 4) is the outer length × outer width, so 50 is the area of the <b>whole</b> framed picture.',m50:'Careful: (2x + 7)(2x + 4) is the whole framed picture, not just the frame.',p50:'The picture is still 7 by 4. What does (2x + 7)(2x + 4) measure?'}); prev=SA()||Q('d2')==='f50'; }
   if(prev){ h+=nq('d2b',n++,'How much material?',`Look back at #2: in <b class="eq">(2x + 7)(2x + 4) = 50</b>, the 50 in² is the <b>whole framed picture</b>, picture included.
       <div class="fact" style="margin:10px 0 0">framed picture (<b>50 in²</b>) &nbsp;=&nbsp; picture (<b>7 in × 4 in</b>) &nbsp;+&nbsp; framing material (<b>?</b>)</div>
-      <p style="margin-top:10px">How much framing material would that frame use?</p>`,'✓ 50 − 7 · 4 = 50 − 28 = <b>22 in²</b> of framing material. (In our problem it was 38 − 28 = 10 in².)',{unit:'in²'}); prev=Q('d2bOk'); }
+      <p style="margin-top:10px">How much framing material would that frame use?</p>`,'✓ 50 − 7 · 4 = 50 − 28 = <b>22 in²</b> of framing material. (In our problem it was 38 − 28 = 10 in².)',{unit:'in²'}); prev=SA()||Q('d2bOk'); }
   if(prev){ h+=cq('d3',n++,'Why "quadratic"?','Why are equations like these called <b>quadratic</b> equations?',
     [{id:'sq',label:'Multiplying it out gives an x² term'},{id:'four',label:'Frames have four sides'},{id:'two',label:'There are two parentheses'}],'sq',
-    {sq:'✓ (2x)(2x) = 4x². An equation with a quadratic expression (highest power x²) is a quadratic equation.',four:'"Quad" does mean four… but that\'s not why! Multiply out (2x + 7)(2x + 4). What is the highest power of x?',two:'4x² + 22x + 28 = 38 has no parentheses and it\'s still quadratic. What do both equations have?'}); prev=Q('d3')==='sq'; }
+    {sq:'✓ (2x)(2x) = 4x². An equation with a quadratic expression (highest power x²) is a quadratic equation.',four:'"Quad" does mean four… but that\'s not why! Multiply out (2x + 7)(2x + 4). What is the highest power of x?',two:'4x² + 22x + 28 = 38 has no parentheses and it\'s still quadratic. What do both equations have?'}); prev=SA()||Q('d3')==='sq'; }
   if(prev) h+=`<div class="celebrate">🎉 <b>Lesson 1 complete!</b> You wrote quadratic equations for a real situation and saw that some answers can't be found by trial and error. Next up: solving them with algebra.</div>`;
   P.innerHTML=h;
   bindChoices(P,k=>upd4(k)); bindNums(P,NQ4,k=>upd4(k));

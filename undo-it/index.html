@@ -251,6 +251,9 @@ footer a{color:var(--muted)}
 .helpbox{margin-top:10px}
 .qstep.inner{border-style:dashed;background:#FBFCFE}
 @media(max-width:720px){.cmp,.sortg{grid-template-columns:1fr}.wline{grid-template-columns:1fr}.wnote{text-align:left}}
+#teachbar{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;align-items:center;gap:10px;background:#13294B;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;font:600 .85rem Lexend,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#teachbar button{font:inherit;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;background:#fff;color:#13294B}
+#teachbar button.on{background:#F56600;color:#fff}
 </style>
 </head>
 <body>
@@ -355,6 +358,16 @@ function chain(ops,L,rhs){
 /* ---------- state + live class sync ---------- */
 const APP='undo-it';
 const params=new URLSearchParams(location.search), teacherAll=params.has('teacher');
+
+/* ---- teacher view: show all questions (only in the dashboard's Student view or ?teacher) ---- */
+const TEACHVIEW=(()=>{ try{ const p=new URLSearchParams(location.search); return p.has('demo')||p.has('teacher'); }catch(e){ return false; } })();
+let SHOWALL=TEACHVIEW&&(()=>{ try{ return localStorage.getItem('teach:showall')!=='0'; }catch(e){ return true; } })();
+const SA=()=>SHOWALL;
+function teachBar(rerender){ if(!TEACHVIEW||document.getElementById('teachbar')) return; const d=document.createElement('div'); d.id='teachbar'; document.body.appendChild(d);
+  const draw=()=>{ d.innerHTML=`<span>🧑‍🏫 Teacher view</span><button id="tbSA" class="${SHOWALL?'on':''}" title="Open every question so you can skip ahead. Students never see this.">${SHOWALL?'✓ Showing all questions':'Show all questions'}</button>`;
+    d.querySelector('#tbSA').onclick=()=>{ SHOWALL=!SHOWALL; try{ localStorage.setItem('teach:showall',SHOWALL?'1':'0'); }catch(e){} draw(); try{ rerender(); }catch(e){} }; };
+  draw(); }
+setTimeout(()=>teachBar(()=>render()),0);
 const defaults=()=>({q:{},p:{},part:1,unlocked:1});
 function merge(d){ const b=defaults(); if(!d) return b; const p=d.p||{};
   Object.values(p).forEach(x=>{ if(x&&x.lines) x.lines.forEach(l=>{ if(!l.br) l.br=[]; }); if(x&&!x.br) x.br=[]; });
@@ -569,13 +582,13 @@ function upd1(sc){
     const btns=shuffle(m.opts,m.k).map(o=>`<button class="choice ${pk===o.id?(o.id==='r'?'ok':'no'):''}" data-c="${m.k}" data-v="${o.id}" ${ok?'disabled':''}>${o.label}</button>`).join('');
     h+=card(m.k,m.o.t==='sq'?'The squaring machine':'Undo the machine',`<p>${m.a} goes into the <b>${opChip(m.o)}</b> machine and ${out} comes out. Which machine turns ${out} back into ${m.a}?</p>
       ${machineRow(m.a,m.o,out,ok?(m.o.t==='sq'?'√':opChip({t:INV[m.o.t],v:m.o.v})):null)}<div class="choices">${btns}</div>${pk?`<div class="fb ${ok?'ok':'no'}">${MMSG[m.k][pk]}</div>`:''}`,ok);
-    prev=ok; }
+    prev=SA()||ok; }
   if(prev){ const ok=Q('m6');
     h+=card('m6','A puzzle about squaring',`<p>A number went into the <b>squaring machine</b> and <b>49</b> came out. What number could have gone in? Find every answer.</p>
       <div class="chain"><span class="cx q">?</span><span class="arr">→</span><span class="mach sq">( )²</span><span class="arr">→</span><span class="cout">49</span></div>
       ${ok?`<div class="fb ok">✓ Both work! 7² = 49 <b>and</b> (−7)² = (−7)(−7) = 49. So when you undo a square, there are usually <b>two</b> answers: <b>±7</b> ("plus or minus 7").</div>`
         :`<div class="row"><i>x</i> = ${numBox('m6a')} <span class="or">or</span> <i>x</i> = ${numBox('m6b',86,'(if any)')} <button class="btn primary" id="m6btn">Check</button></div><div class="fb" id="fb_m6"></div>`}`,ok);
-    prev=ok; }
+    prev=SA()||ok; }
   if(prev){
     h+=card('pairs','Inverse operation pairs',`<table class="tbl pairs"><tr><th>Operation</th><th>Undo it with</th></tr>
       <tr><td>+ add</td><td>− subtract</td></tr><tr><td>− subtract</td><td>+ add</td></tr><tr><td>× multiply</td><td>÷ divide</td></tr><tr><td>÷ divide</td><td>× multiply</td></tr>
@@ -604,11 +617,11 @@ function part2(){
 function upd2(sc,noScroll){
   const R=$('#p2'); let h='', prev=true;
   const items=[['a1','Problem 1'],['a2','Problem 2'],['a3','Problem 3'],['a4','Problem 4']];
-  for(const [id,t] of items){ if(!prev) break; h+=builder(id,t); prev=solved(id); }
+  for(const [id,t] of items){ if(!prev) break; h+=builder(id,t); prev=SA()||solved(id); }
   if(prev){ h+=cq('cnt','How many solutions?','Look back at problems 1–4. Which rule matches what you found for <b class="math"><i>x</i><sup>2</sup> = <i>k</i></b>?',
       [{id:'r',label:'k positive → 2 solutions · k = 0 → 1 · k negative → none'},{id:'a',label:'Always 2 solutions'},{id:'b',label:'k positive → 1 solution · k negative → 1 solution'}],'r',
       {r:'✓ A positive number has two square roots (±). Zero has only one (0). A negative number has no real square root, because any number times itself is 0 or positive.',a:'Look at problems 3 and 4 again.',b:'Look at problem 1: 7 and −7 both worked.'});
-    prev=Q('cnt')==='r'; }
+    prev=SA()||Q('cnt')==='r'; }
   if(prev){ unlock(3); h+=nextBtn(3,'Next: Inside or outside? →'); }
   R.innerHTML=h; bindBuilders(R,(id,ns)=>upd2(id,ns)); bindChoices(R,k=>upd2(k)); bindGo(R);
   if(sc&&!noScroll) scrollTo(sc);
@@ -632,24 +645,24 @@ function upd3(sc,noScroll){
   const R=$('#p3'); let h='', prev=true;
   h+=cq('f1','Undo first?','To solve <b class="math"><i>x</i><sup>2</sup> + 5 = 86</b>, what should you undo first?',
     [{id:'r',label:'Subtract 5'},{id:'a',label:'Take the square root'}],'r',{r:'✓ The +5 is outside the square, so it comes off first.',a:'√(x² + 5) is <b>not</b> x + √5. The +5 is outside the square, so undo it first.'});
-  prev=Q('f1')==='r';
-  if(prev){ h+=builder('b1','Solve it'); prev=solved('b1'); }
+  prev=SA()||Q('f1')==='r';
+  if(prev){ h+=builder('b1','Solve it'); prev=SA()||solved('b1'); }
   if(prev){ h+=cq('f2','Undo first?','To solve <b class="math">(<i>x</i> + 5)<sup>2</sup> = 64</b>, what should you undo first?',
     [{id:'r',label:'Take the square root'},{id:'a',label:'Subtract 5'}],'r',{r:'✓ The +5 is trapped inside the parentheses. The square is on the outside, so the square root comes first.',a:'The 5 is inside the parentheses. It happened <i>before</i> the squaring, so it gets undone <i>after</i>.'});
-    prev=Q('f2')==='r'; }
-  if(prev){ h+=builder('b2','Solve it'); prev=solved('b2'); }
+    prev=SA()||Q('f2')==='r'; }
+  if(prev){ h+=builder('b2','Solve it'); prev=SA()||solved('b2'); }
   if(prev){ const done=SORT.every(s=>Q(s.k)===s.a);
     h+=card('sort','Sort them: what comes off first?',`<p>For each equation, decide what you undo <b>first</b>.</p>
       <div class="sortg">${SORT.map(s=>{const pk=Q(s.k), ok=pk===s.a; return `<div class="sorti ${pk?(ok?'ok':'no'):''}"><div class="math">${expr(s.ops)} = ${s.r}</div>
         <div class="choices sm"><button class="choice ${pk==='sqrt'?(ok?'ok':'no'):''}" data-c="${s.k}" data-v="sqrt" ${ok?'disabled':''}>√ first</button><button class="choice ${pk==='as'?(ok?'ok':'no'):''}" data-c="${s.k}" data-v="as" ${ok?'disabled':''}>${s.ops[1].t==='add'||s.ops[0].t==='add'?'− 2':'+ 9'} first</button></div></div>`;}).join('')}</div>
       ${done?'<div class="fb ok">✓ If the constant is <b>inside</b> the parentheses → square root first. If it\'s <b>outside</b> → add or subtract first.</div>':SORT.some(s=>Q(s.k)&&Q(s.k)!==s.a)?'<div class="fb no">Look for parentheses. Is the number inside them (with x) or outside the square?</div>':''}`,done);
-    prev=done; }
-  if(prev){ h+=builder('b3','Practice 1'); prev=solved('b3'); }
-  if(prev){ h+=builder('b4','Practice 2'); prev=solved('b4'); }
+    prev=SA()||done; }
+  if(prev){ h+=builder('b3','Practice 1'); prev=SA()||solved('b3'); }
+  if(prev){ h+=builder('b4','Practice 2'); prev=SA()||solved('b4'); }
   if(prev){ h+=cq('lin','Lin\'s mistake','Lin solved <b class="math">(<i>x</i> + 3)<sup>2</sup> = 16</b> like this: <span class="math">x + 3 = 4</span>, so <span class="math">x = 1</span>. What did she miss?',
       [{id:'r',label:'x + 3 could also be −4, so x = −7 is a solution too'},{id:'a',label:'She should have subtracted 3 first'},{id:'b',label:'Nothing, x = 1 is the only answer'}],'r',
       {r:'✓ Check: (−7 + 3)² = (−4)² = 16. ✓ Writing ± when you take the square root keeps both answers.',a:'The 3 is inside the parentheses, so the square root does come first. Her order was fine. What about the negative?',b:'Try x = −7: (−7 + 3)² = (−4)² = ?'});
-    prev=Q('lin')==='r'; }
+    prev=SA()||Q('lin')==='r'; }
   if(prev){ unlock(4); h+=nextBtn(4,'Next: More layers →'); }
   R.innerHTML=h; bindBuilders(R,(id,ns)=>upd3(id,ns)); bindChoices(R,k=>upd3(k)); bindGo(R);
   if(sc&&!noScroll) scrollTo(sc);
@@ -668,9 +681,9 @@ function part4(){
 function upd4(sc,noScroll){
   const R=$('#p4'); let h='', prev=true;
   const items=[['c1','Level 1',''],['c2','Level 2',''],['c3','Level 3','Two machines outside the square this time.'],['c4','Level 4','Where is the 1? Where is the 3?'],['c5','Level 5',''],['c6','Boss level','Four machines! Work from the outside in.']];
-  for(const [id,t,intro] of items){ if(!prev) break; h+=builder(id,t,{intro}); prev=solved(id);
+  for(const [id,t,intro] of items){ if(!prev) break; h+=builder(id,t,{intro}); prev=SA()||solved(id);
     if(id==='c1'&&prev){ h+=cq('co','Only x is squared','In <b class="math">2<i>x</i><sup>2</sup></b>, what gets squared?',[{id:'r',label:'Only x (then it\'s multiplied by 2)'},{id:'a',label:'2x, all of it'}],'r',
-      {r:'✓ Exponents happen before multiplying, so 2x² means 2 · x². (If both were squared, it would be written (2x)².)',a:'Order of operations: exponents come before multiplication. Without parentheses, only x is squared.'}); prev=Q('co')==='r'; } }
+      {r:'✓ Exponents happen before multiplying, so 2x² means 2 · x². (If both were squared, it would be written (2x)².)',a:'Order of operations: exponents come before multiplication. Without parentheses, only x is squared.'}); prev=SA()||Q('co')==='r'; } }
   if(prev){ unlock(5); h+=`<div class="wb">📓 <b>Notes:</b> write the rule in your own words: "Undo from the outside in. Get the squared part alone, then take the square root and write ±."</div>`+nextBtn(5,'Next: On your own →'); }
   R.innerHTML=h; bindBuilders(R,(id,ns)=>upd4(id,ns)); bindChoices(R,k=>upd4(k)); bindGo(R);
   if(sc&&!noScroll) scrollTo(sc);
@@ -697,7 +710,7 @@ function upd5(sc,noScroll){
       <div class="row"><button class="btn" data-ownnone="${id}">No real solution</button> ${help?'':`<button class="linkbtn" data-help="${id}">🛠 Help me step by step</button>`}</div><div class="fb" id="ofb_${id}"></div>`;
       if(help){ body+=`<div class="helpbox">`+builder(id,'Step-by-step solver').replace(/^<div class="qstep[^"]*"/,'<div class="qstep inner"')+`</div>`; } }
     h+=card(key,`Challenge ${n}`,body,ok);
-    prev=ok; }
+    prev=SA()||ok; }
   if(prev) h+=`<div class="celebrate">🎉 <b>You did it!</b> You can solve equations by undoing operations from the outside in, and you know a square root gives <b>two</b>, one, or no solutions.</div>`;
   R.innerHTML=h; bindBuilders(R,(id,ns)=>upd5('own_'+id,ns)); bindGo(R);
   $$('[data-help]',R).forEach(b=>b.onclick=()=>{ Q('own_'+b.dataset.help+'H',true); upd5('own_'+b.dataset.help,true); });

@@ -248,6 +248,9 @@ footer a{color:var(--muted)}
 .kread .math{font-size:1.2rem}
 .kn{font-size:1.3rem;font-weight:800;color:var(--good);margin:4px 0}.kn.none{color:var(--bad)}
 @media(max-width:720px){.bins{grid-template-columns:1fr}}
+#teachbar{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;align-items:center;gap:10px;background:#13294B;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;font:600 .85rem Lexend,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#teachbar button{font:inherit;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;background:#fff;color:#13294B}
+#teachbar button.on{background:#F56600;color:#fff}
 </style>
 </head>
 <body>
@@ -326,6 +329,16 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const close=(a,b,tol=1e-6)=>isFinite(a)&&Math.abs(a-b)<=tol;
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
 const params=new URLSearchParams(location.search), teacherAll=params.has('teacher');
+
+/* ---- teacher view: show all questions (only in the dashboard's Student view or ?teacher) ---- */
+const TEACHVIEW=(()=>{ try{ const p=new URLSearchParams(location.search); return p.has('demo')||p.has('teacher'); }catch(e){ return false; } })();
+let SHOWALL=TEACHVIEW&&(()=>{ try{ return localStorage.getItem('teach:showall')!=='0'; }catch(e){ return true; } })();
+const SA=()=>SHOWALL;
+function teachBar(rerender){ if(!TEACHVIEW||document.getElementById('teachbar')) return; const d=document.createElement('div'); d.id='teachbar'; document.body.appendChild(d);
+  const draw=()=>{ d.innerHTML=`<span>🧑‍🏫 Teacher view</span><button id="tbSA" class="${SHOWALL?'on':''}" title="Open every question so you can skip ahead. Students never see this.">${SHOWALL?'✓ Showing all questions':'Show all questions'}</button>`;
+    d.querySelector('#tbSA').onclick=()=>{ SHOWALL=!SHOWALL; try{ localStorage.setItem('teach:showall',SHOWALL?'1':'0'); }catch(e){} draw(); try{ rerender(); }catch(e){} }; };
+  draw(); }
+setTimeout(()=>teachBar(()=>render()),0);
 let state=defaults();
 let LIVE=null, CLS={stage:1,freeze:false}, unsubs=[], firstState=true, heartbeat=null, syncT=null;
 const base=()=>`sessions/${LIVE.code}`;
@@ -641,21 +654,21 @@ function bindCards(P){
 }
 function upd1(sc){
   const P=$('#p1'); if(!P) return; let h='', n=1, prev=true;
-  h+=groupStep(n++); prev=!!G().submitted&&revealed();
+  h+=groupStep(n++); prev=SA()||!!G().submitted&&revealed();
   if(prev){ h+=`<div class="fact">Mathematicians group these graphs by <b>how many times the parabola meets the line</b>: twice, once, or never. Each meeting point is a <b>solution</b> to an equation. Did any of your groups match this?</div>`;
-    h+=sortStep('gs',n++,'Sort by meeting points',CARDS,GBINS,{face:'graph',prompt:'Sort the graphs by how many times the parabola meets the dashed line.'}); prev=!!S1('gs').done;
+    h+=sortStep('gs',n++,'Sort by meeting points',CARDS,GBINS,{face:'graph',prompt:'Sort the graphs by how many times the parabola meets the dashed line.'}); prev=SA()||!!S1('gs').done;
     if(prev) h+=`<div class="fb ok" style="margin:-4px 0 12px">✓ Sorted! Each graph now shows its <b>equation</b>. Graph ${LETTER.a} is ${M(CARDS[0].t)}: the parabola <i>y</i> = <i>x</i>² meets the line <i>y</i> = 49. Now let's see <b>why</b> each equation has 0, 1, or 2 solutions.</div>`; }
   if(prev){ h+=cq('e0',n++,'No solutions: why?',`Look at the "never meet" equations: ${M(ALLC.h.t)}, ${M(ALLC.i.t)}, ${M(ALLC.j.t)}. Get the squared part <b>by itself</b>. What is it equal to?`,
       [{id:'r',label:'A negative number'},{id:'z',label:'Zero'},{id:'p',label:'A positive number'}],'r',
-      {r:'✓ x² = −25, (x − 1)² = −4, x² = −9. No number squared is negative, so there\'s <b>no solution</b>. On the graph, the parabola never gets down to the line.',z:'Try it: x² + 25 = 0 → x² = −25. Is −25 zero?',p:'Try it: x² + 10 = 1 → subtract 10. What do you get?'}); prev=Q('e0')==='r'; }
+      {r:'✓ x² = −25, (x − 1)² = −4, x² = −9. No number squared is negative, so there\'s <b>no solution</b>. On the graph, the parabola never gets down to the line.',z:'Try it: x² + 25 = 0 → x² = −25. Is −25 zero?',p:'Try it: x² + 10 = 1 → subtract 10. What do you get?'}); prev=SA()||Q('e0')==='r'; }
   if(prev){ h+=cq('e1',n++,'One solution: why?',`Look at the "meet once" equations: ${M(ALLC.f.t)} and ${M(ALLC.g.t)}. Why is there only <b>one</b> solution?`,
       [{id:'r',label:'The squared part equals 0, and only 0 squared is 0'},{id:'a',label:'There is only one x in the equation'},{id:'b',label:'The numbers 4 and 1 are perfect squares'}],'r',
-      {r:'✓ (x − 4)² = 0 means x − 4 must be exactly 0, so x = 4. There\'s no "±0". On the graph, the vertex just touches the line.',a:'x² = 49 has only one x too, and it has 2 solutions. What is the squared part equal to here?',b:'Get the squared part alone. What is it equal to?'}); prev=Q('e1')==='r'; }
+      {r:'✓ (x − 4)² = 0 means x − 4 must be exactly 0, so x = 4. There\'s no "±0". On the graph, the vertex just touches the line.',a:'x² = 49 has only one x too, and it has 2 solutions. What is the squared part equal to here?',b:'Get the squared part alone. What is it equal to?'}); prev=SA()||Q('e1')==='r'; }
   if(prev){ h+=cq('e2',n++,'Two solutions: why?',`Look at the "meet twice" equations, like ${M(ALLC.d.t)} and ${M(ALLC.e.t)}. Why are there <b>two</b> solutions?`,
       [{id:'r',label:'A positive number has two square roots (±), and in factored form = 0 each factor gives its own solution'},{id:'a',label:'Because there are two x\'s in each equation'},{id:'b',label:'Because the dashed line is above the x-axis'}],'r',
-      {r:'✓ (x + 2)² = 16 → x + 2 = ±4 → 2 and −6. (x − 5)(x + 7) = 0 → x − 5 = 0 or x + 7 = 0 → 5 and −7.',a:'x² = 49 has one x and still has 2 solutions. What do you do to undo the square?',b:'x² − 9 = 0 uses the x-axis as its line and still has 2 solutions. Think about the equation instead.'}); prev=Q('e2')==='r'; }
+      {r:'✓ (x + 2)² = 16 → x + 2 = ±4 → 2 and −6. (x − 5)(x + 7) = 0 → x − 5 = 0 or x + 7 = 0 → 5 and −7.',a:'x² = 49 has one x and still has 2 solutions. What do you do to undo the square?',b:'x² − 9 = 0 uses the x-axis as its line and still has 2 solutions. Think about the equation instead.'}); prev=SA()||Q('e2')==='r'; }
   if(prev){ h+=`<div class="fact"><b>Rule of thumb:</b> get the squared part alone. <b>Positive</b> → 2 solutions · <b>zero</b> → 1 solution · <b>negative</b> → no solutions. In factored form = 0, each <b>different</b> factor gives a solution.</div>`;
-    h+=sortStep('ps',n++,'Predict: no graphs this time!',PRED,BINS,{face:'eq',prompt:'Sort these new equations using only the equation. When you check, each card flips to show its graph.'}); prev=!!S1('ps').done;
+    h+=sortStep('ps',n++,'Predict: no graphs this time!',PRED,BINS,{face:'eq',prompt:'Sort these new equations using only the equation. When you check, each card flips to show its graph.'}); prev=SA()||!!S1('ps').done;
     if(prev) h+=`<div class="fb ok" style="margin:-4px 0 12px">✓ All predicted${S1('ps').checks>1?` (in ${S1('ps').checks} checks)`:' on the first check!'} The graphs agree with your reasoning.</div>`; }
   if(prev){ unlock(2); h+=nextBtn(2,'Next: Make it zero →','to2'); }
   P.innerHTML=h;
@@ -716,20 +729,20 @@ function upd2(sc){
   h+=cq('zp',n++,'Warm-up','If <b class="math">g · h = 0</b>, what must be true?',
     [{id:'r',label:'g = 0 or h = 0 (at least one of them is 0)'},{id:'both',label:'Both g and h must be 0'},{id:'g',label:'g must be 0'}],'r',
     {r:'✓ The only way to multiply and get 0 is if one of the numbers (or both) is 0.',both:'Try g = 0 and h = 5. What is g · h?',g:'Try g = 5 and h = 0. What is g · h?'});
-  prev=Q('zp')==='r';
+  prev=SA()||Q('zp')==='r';
   if(prev) h+=`<div class="fact"><b>Zero Product Property:</b> if the product of two numbers is 0, then at least one of the numbers is 0. &nbsp;If <span class="math">a · b = 0</span>, then <span class="math">a = 0</span> or <span class="math">b = 0</span>.</div>`;
-  if(prev){ h+=machine('m1',n++,'Machine 1','Find both values of <i>x</i> that make the product 0. Test your guesses!'); prev=mDone('m1'); }
-  if(prev){ h+=machine('m2',n++,'Machine 2','Now one factor is just <i>x</i>. Fractions and decimals are allowed (type −11/2 or −5.5).'); prev=mDone('m2'); }
-  if(prev){ h+=machine('m3',n++,'Machine 3',''); prev=mDone('m3'); }
+  if(prev){ h+=machine('m1',n++,'Machine 1','Find both values of <i>x</i> that make the product 0. Test your guesses!'); prev=SA()||mDone('m1'); }
+  if(prev){ h+=machine('m2',n++,'Machine 2','Now one factor is just <i>x</i>. Fractions and decimals are allowed (type −11/2 or −5.5).'); prev=SA()||mDone('m2'); }
+  if(prev){ h+=machine('m3',n++,'Machine 3',''); prev=SA()||mDone('m3'); }
   if(prev){ h+=cq('pat',n++,'The shortcut','What\'s the quick way to solve <b class="math">(x − 3)(2x + 11) = 0</b> without guessing?',
       [{id:'r',label:'Set each factor equal to 0 and solve each one'},{id:'a',label:'Multiply it out first'},{id:'b',label:'Divide both sides by (x − 3)'}],'r',
       {r:'✓ x − 3 = 0 gives x = 3, and 2x + 11 = 0 gives x = −5.5. Two small equations instead of one big one!',a:'That makes it harder. The factored form already tells us what we need.',b:'Dividing by (x − 3) loses the solution x = 3 (we\'d be dividing by 0!).'});
-    prev=Q('pat')==='r'; }
+    prev=SA()||Q('pat')==='r'; }
   if(prev){ h+=WB('p. 175','Show your work: write each factor = 0 and solve.');
-    h+=solq('d1',n++,'Solve it',`${M('(<i>x</i> − 8)(3<i>x</i> + 6) = 0')}`,SOL2.d1.sols); prev=Q('d1Ok'); }
-  if(prev){ h+=solq('d2',n++,'Solve it',`${M('<i>x</i>(<i>x</i> − 250) = 0')}`,SOL2.d2.sols); prev=Q('d2Ok'); }
-  if(prev){ h+=solq('d3',n++,'Solve it',`${M('(<i>x</i> + 4)(<i>x</i> + 4) = 0')} <span class="small">(careful!)</span>`,SOL2.d3.sols,{okMsg:'Both factors give the same value, so there is only <b>one</b> solution, just like (x − 4)² = 0 in the card sort.'}); prev=Q('d3Ok'); }
-  if(prev){ h+=solq('d4',n++,'Solve it',`${M('(2<i>x</i> − 5)(<i>x</i> + 9) = 0')}`,SOL2.d4.sols); prev=Q('d4Ok'); }
+    h+=solq('d1',n++,'Solve it',`${M('(<i>x</i> − 8)(3<i>x</i> + 6) = 0')}`,SOL2.d1.sols); prev=SA()||Q('d1Ok'); }
+  if(prev){ h+=solq('d2',n++,'Solve it',`${M('<i>x</i>(<i>x</i> − 250) = 0')}`,SOL2.d2.sols); prev=SA()||Q('d2Ok'); }
+  if(prev){ h+=solq('d3',n++,'Solve it',`${M('(<i>x</i> + 4)(<i>x</i> + 4) = 0')} <span class="small">(careful!)</span>`,SOL2.d3.sols,{okMsg:'Both factors give the same value, so there is only <b>one</b> solution, just like (x − 4)² = 0 in the card sort.'}); prev=SA()||Q('d3Ok'); }
+  if(prev){ h+=solq('d4',n++,'Solve it',`${M('(2<i>x</i> − 5)(<i>x</i> + 9) = 0')}`,SOL2.d4.sols); prev=SA()||Q('d4Ok'); }
   if(prev){ unlock(3); h+=nextBtn(3,'Next: When it isn\'t zero →','to3'); }
   P.innerHTML=h; bindChoices(P,k=>upd2(k)); bindMachines(P,k=>upd2(k)); bindSols(P,SOL2,k=>upd2(k));
   const n3=$('#to3'); if(n3) n3.onclick=()=>go(3);
@@ -751,22 +764,22 @@ function upd3(sc){
   const P=$('#p3'); if(!P) return; let h='', n=1, prev=true;
   h+=`<div class="fact"><b>Priya's work:</b> To solve ${M('(<i>x</i> − 5)(<i>x</i> + 1) = 7')}, Priya says "either x − 5 = 7 or x + 1 = 7. So the solutions are <b>12</b> and <b>6</b>."</div>`;
   h+=machine('pr',n++,'Test Priya\'s answers','The machine now wants a product of <b>7</b>. Run Priya\'s two answers, <b>12</b> and <b>6</b>.');
-  prev=mDone('pr');
+  prev=SA()||mDone('pr');
   if(prev){ h+=cq('priya',n++,'What went wrong?','12 gives a product of 91, not 7. Where is the mistake in Priya\'s reasoning?',
       [{id:'r',label:'Two factors can multiply to 7 without either one being 7, so the "set each factor = 7" trick doesn\'t work'},{id:'a',label:'She should have set each factor equal to 0 instead'},{id:'b',label:'There\'s no mistake, since 6 works'}],'r',
       {r:'✓ The trick only works for <b>0</b>: 0 is the only product that forces a factor to be a certain number. 7 could be 1 × 7, 0.5 × 14, (−1)(−7)…',a:'That gives x = 5 and x = −1. Try them: (0)(6) = 0, not 7.',b:'6 works by luck, but 12 gives 91. A method that gives wrong answers isn\'t a good method.'});
-    prev=Q('priya')==='r'; }
+    prev=SA()||Q('priya')==='r'; }
   if(prev){ h+=cq('fix1',n++,'Fix it: make one side 0',`To use the zero product property, first rewrite so one side is 0. Expand ${M('(<i>x</i> − 5)(<i>x</i> + 1)')} and subtract 7. Which equation do you get?`,
       [{id:'r',label:'<span class="math"><i>x</i><sup>2</sup> − 4<i>x</i> − 12 = 0</span>'},{id:'a',label:'<span class="math"><i>x</i><sup>2</sup> − 4<i>x</i> − 5 = 0</span>'},{id:'b',label:'<span class="math"><i>x</i><sup>2</sup> − 6<i>x</i> − 12 = 0</span>'}],'r',
-      {r:'✓ (x − 5)(x + 1) = x² − 4x − 5, and x² − 4x − 5 − 7 = x² − 4x − 12.',a:'That\'s the expansion, but you still need to subtract 7 from both sides.',b:'Check the middle term with a box: −5x + 1x = ?'}); prev=Q('fix1')==='r'; }
+      {r:'✓ (x − 5)(x + 1) = x² − 4x − 5, and x² − 4x − 5 − 7 = x² − 4x − 12.',a:'That\'s the expansion, but you still need to subtract 7 from both sides.',b:'Check the middle term with a box: −5x + 1x = ?'}); prev=SA()||Q('fix1')==='r'; }
   if(prev){ h+=cq('fix2',n++,'Fix it: factor',`Which is the factored form of ${M('<i>x</i><sup>2</sup> − 4<i>x</i> − 12')}?`,
       [{id:'r',label:'<span class="math">(<i>x</i> − 6)(<i>x</i> + 2)</span>'},{id:'a',label:'<span class="math">(<i>x</i> + 6)(<i>x</i> − 2)</span>'},{id:'b',label:'<span class="math">(<i>x</i> − 12)(<i>x</i> + 1)</span>'}],'r',
-      {r:'✓ −6 · 2 = −12 and −6 + 2 = −4.',a:'Multiply it out: −2x + 6x = +4x. We need −4x.',b:'Multiply it out: x − 12x = −11x. We need −4x.'}); prev=Q('fix2')==='r'; }
-  if(prev){ h+=solq('fix',n++,'Fix it: solve',`Now use the zero product property: ${M('(<i>x</i> − 6)(<i>x</i> + 2) = 0')}`,SOL3.fix.sols,{okMsg:'Check in the original: (6 − 5)(6 + 1) = 7 ✓ and (−2 − 5)(−2 + 1) = (−7)(−1) = 7 ✓. Priya found one by luck and missed −2!'}); prev=Q('fixOk'); }
+      {r:'✓ −6 · 2 = −12 and −6 + 2 = −4.',a:'Multiply it out: −2x + 6x = +4x. We need −4x.',b:'Multiply it out: x − 12x = −11x. We need −4x.'}); prev=SA()||Q('fix2')==='r'; }
+  if(prev){ h+=solq('fix',n++,'Fix it: solve',`Now use the zero product property: ${M('(<i>x</i> − 6)(<i>x</i> + 2) = 0')}`,SOL3.fix.sols,{okMsg:'Check in the original: (6 − 5)(6 + 1) = 7 ✓ and (−2 − 5)(−2 + 1) = (−7)(−1) = 7 ✓. Priya found one by luck and missed −2!'}); prev=SA()||Q('fixOk'); }
   if(prev){ h+=`<div class="fact" style="margin-top:6px"><b>Diego and Mai</b> both solve ${M('<i>x</i><sup>2</sup> − 10<i>x</i> = 0')}.<br>Diego: "Divide each side by <i>x</i>: x − 10 = 0, so x = 10."<br>Mai: "Factor it: x(x − 10) = 0, so x = 0 or x = 10."</div>`;
     h+=cq('dm',n++,'Who is right?','Do you agree with Diego or Mai?',
       [{id:'r',label:'Mai: dividing by x throws away the solution x = 0'},{id:'d',label:'Diego: 10 is the only solution'},{id:'b',label:'Both are right; they just did it differently'}],'r',
-      {r:'✓ Check: 0² − 10(0) = 0 ✓. Dividing by x is dividing by 0 when x = 0, so that step isn\'t allowed. <b>Never divide by a variable</b> to solve a quadratic.',d:'Try x = 0 in x² − 10x. What do you get?',b:'They got different answers. Try x = 0 in x² − 10x: does it work?'}); prev=Q('dm')==='r'; }
+      {r:'✓ Check: 0² − 10(0) = 0 ✓. Dividing by x is dividing by 0 when x = 0, so that step isn\'t allowed. <b>Never divide by a variable</b> to solve a quadratic.',d:'Try x = 0 in x² − 10x. What do you get?',b:'They got different answers. Try x = 0 in x² − 10x: does it work?'}); prev=SA()||Q('dm')==='r'; }
   if(prev){ unlock(4); h+=nextBtn(4,'Next: Solve by graphing →','to4'); }
   P.innerHTML=h; bindChoices(P,k=>upd3(k)); bindMachines(P,k=>upd3(k)); bindSols(P,SOL3,k=>upd3(k));
   const n4=$('#to4'); if(n4) n4.onclick=()=>go(4);
@@ -809,18 +822,18 @@ function draw4(){
 function upd4(sc){
   const P=$('#p4'); if(!P) return; let h='', n=1, prev=true;
   h+=WB('p. 178','Sketch each graph and record the solutions.');
-  h+=solq('k0',n++,'k = 0',`Set k = 0. Solve ${M('(<i>x</i> − 5)(<i>x</i> − 3) = 0')}.`,SOL4.k0.sols); prev=Q('k0Ok');
-  if(prev){ h+=solq('k1',n++,'k = −1',`Set k = −1. Solve ${M('(<i>x</i> − 5)(<i>x</i> − 3) = −1')}.`,SOL4.k1.sols,{none:true,okMsg:'The line just touches the vertex: one solution.'}); prev=Q('k1Ok'); }
-  if(prev){ h+=solq('k4',n++,'k = −4',`Set k = −4. Solve ${M('(<i>x</i> − 5)(<i>x</i> − 3) = −4')}.`,SOL4.k4.sols,{none:true,okMsg:'The line is below the vertex, so they never meet.'}); prev=Q('k4Ok'); }
+  h+=solq('k0',n++,'k = 0',`Set k = 0. Solve ${M('(<i>x</i> − 5)(<i>x</i> − 3) = 0')}.`,SOL4.k0.sols); prev=SA()||Q('k0Ok');
+  if(prev){ h+=solq('k1',n++,'k = −1',`Set k = −1. Solve ${M('(<i>x</i> − 5)(<i>x</i> − 3) = −1')}.`,SOL4.k1.sols,{none:true,okMsg:'The line just touches the vertex: one solution.'}); prev=SA()||Q('k1Ok'); }
+  if(prev){ h+=solq('k4',n++,'k = −4',`Set k = −4. Solve ${M('(<i>x</i> − 5)(<i>x</i> − 3) = −4')}.`,SOL4.k4.sols,{none:true,okMsg:'The line is below the vertex, so they never meet.'}); prev=SA()||Q('k4Ok'); }
   if(prev){ h+=cq('hw',n++,'Han\'s strategy',`Han rewrote ${M('(<i>x</i> − 5)(<i>x</i> − 3) = −1')} as ${M('(<i>x</i> − 5)(<i>x</i> − 3) + 1 = 0')} and graphed ${M('<i>y</i> = (<i>x</i> − 5)(<i>x</i> − 3) + 1')}. Click <b>Han's way</b> on the graph. Why is making one side 0 helpful?`,
       [{id:'r',label:'Then the solutions are just the x-intercepts of one graph'},{id:'a',label:'It changes the solutions to nicer numbers'},{id:'b',label:'Graphs can\'t show negative numbers'}],'r',
-      {r:'✓ Same solutions, one graph: just read where it crosses the x-axis.',a:'Move k and switch views. Do the solutions change?',b:'The graph shows negatives fine. What do you look for when one side is 0?'}); prev=Q('hw')==='r'; }
+      {r:'✓ Same solutions, one graph: just read where it crosses the x-axis.',a:'Move k and switch views. Do the solutions change?',b:'The graph shows negatives fine. What do you look for when one side is 0?'}); prev=SA()||Q('hw')==='r'; }
   if(prev){ h+=cq('cnt',n++,'Reading the graph','How can a graph tell you how many solutions a quadratic equation has?',
       [{id:'r',label:'Count the x-intercepts: 2 (crosses), 1 (vertex touches), or 0 (never reaches)'},{id:'a',label:'Count the turning points'},{id:'b',label:'Look at the y-intercept'}],'r',
-      {r:'✓ That matches the card sort from Stage 1: two, one, or no solutions.',a:'A parabola always has exactly one turning point (the vertex).',b:'The y-intercept is where x = 0. Solutions are where y = 0.'}); prev=Q('cnt')==='r'; }
+      {r:'✓ That matches the card sort from Stage 1: two, one, or no solutions.',a:'A parabola always has exactly one turning point (the vertex).',b:'The y-intercept is where x = 0. Solutions are where y = 0.'}); prev=SA()||Q('cnt')==='r'; }
   if(prev){ h+=cq('db',n++,'Debrief',`Can we use the zero product property right away to solve ${M('<i>x</i>(<i>x</i> − 250) = 100')}?`,
       [{id:'r',label:'No: the product isn\'t 0. Rewrite so one side is 0 first (or graph it)'},{id:'a',label:'Yes: x = 100 or x − 250 = 100'}],'r',
-      {r:'✓ Just like Priya\'s problem. Subtract 100 first, or graph y = x(x − 250) − 100 and find the x-intercepts.',a:'That\'s Priya\'s mistake! Would x = 100 work? 100(100 − 250) = −15,000.'}); prev=Q('db')==='r'; }
+      {r:'✓ Just like Priya\'s problem. Subtract 100 first, or graph y = x(x − 250) − 100 and find the x-intercepts.',a:'That\'s Priya\'s mistake! Would x = 100 work? 100(100 − 250) = −15,000.'}); prev=SA()||Q('db')==='r'; }
   if(prev) h+=`<div class="celebrate">🎉 <b>Lesson 3 complete!</b> Make one side 0, factor, and set each factor equal to 0. The graph shows how many solutions to expect.</div>`;
   P.innerHTML=h; bindChoices(P,k=>upd4(k)); bindSols(P,SOL4,k=>upd4(k));
   if(sc) scrollCard(sc);
