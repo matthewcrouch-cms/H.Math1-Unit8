@@ -214,7 +214,7 @@ function renderHeader(){
   $('#hide').onclick=()=>{hide=!hide;LS.set('boxd1:hide',hide);renderAll();};
   $('#end').onclick=async()=>{ if(!confirm('End this session? All student work in it will be deleted.')) return; await DB.remove(base()); LS.del('boxd1:teacher'); landing('Session ended.'); };
 }
-const STG=[{n:1,t:'Sums & products',s:'Sign rules'},{n:2,t:'The pattern',s:'Box forward'},{n:3,t:'The reverse box',s:'Factor x² + bx + c'},{n:4,t:'On your own',s:'Practice + Gym'}];
+const STG=[{n:1,t:'Sums & products',s:'T-chart of −12'},{n:2,t:'The pattern',s:'Box forward'},{n:3,t:'The reverse box',s:'Factor x² + bx + c'},{n:4,t:'On your own',s:'Practice, did you notice?, Gym'}];
 function renderBody(){
   if(!CODE) return; const R=real(), here=n=>R.filter(s=>(s.stage||1)===n).length;
   $('#app').innerHTML=`<div class="phases">${STG.map(p=>`<div class="ph ${ST.stage===p.n?'cur':''}"><h3>Stage ${p.n}: ${p.t}</h3><small>${p.s}</small>
@@ -253,14 +253,16 @@ const tagPills=(R,ids)=>{ const out=[]; Object.keys(TAGL).forEach(k=>{ const c=R
 const FP=s=>(W(s).fp||[]).length;
 const SGK=[['g1','c +, b +','pp'],['g2','c +, b −','nn'],['g3','c −, b +','bp'],['g4','c −, b −','bn']];
 /* Stage 1 */
+const PHK=[['m1','Adds to 4','p3','−2 and 6'],['m2','Adds to −11','p0','1 and −12'],['m3','Adds to 1','p5','−3 and 4']];
+const PHO=[['p0','1 and −12'],['p1','−1 and 12'],['p2','2 and −6'],['p3','−2 and 6'],['p4','3 and −4'],['p5','−3 and 4']].map(([id,label])=>({id,label}));
 function v1(){
   const R=real(); if(!R.length) return V(none());
-  V(`<div class="pills">${pill('All 6 pairs of −12',R.filter(s=>FP(s)>=6).length,R)}${pill('Why one of each',okN(R,'w1','r'),R)}${pill('Positive sums',okN(R,'w2','r'),R)}${SGK.map(g=>pill(g[1],okN(R,g[0],g[2]),R)).join('')}</div>
-  <div class="grid2 wl"><div class="card"><h2>Sums and products</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th><th class="c">Pairs of −12</th><th class="c">One of each</th><th class="c">Positive sums</th>${SGK.map(g=>`<th class="c">${g[1]}</th>`).join('')}</tr></thead><tbody>
-  ${R.map(s=>`<tr><td>${nameOf(s)}</td><td class="c">${FP(s)>=6?'<span class="pc ok">✓ 6/6</span>':FP(s)?`<span class="pc no">${FP(s)}/6</span>`:'<span class="dim">—</span>'}</td><td class="c">${chCell(s,'w1','r')}</td><td class="c">${chCell(s,'w2','r')}</td>${SGK.map(g=>`<td class="c">${chCell(s,g[0],g[2])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <p class="note">Discussion: "What's important to remember when adding a positive and a negative?" (The sum takes the sign of the number farther from 0.)</p></div>
-  <div class="stack">${tally('c −, b + : signs?',R,s=>Qq(s,'g3'),[{id:'bp',label:'one of each, bigger positive'},{id:'bn',label:'one of each, bigger negative'},{id:'pp',label:'both positive'},{id:'nn',label:'both negative'}],'bp')}
-  ${tally('c +, b − : signs?',R,s=>Qq(s,'g2'),[{id:'nn',label:'both negative'},{id:'pp',label:'both positive'},{id:'bp',label:'one of each, bigger positive'},{id:'bn',label:'one of each, bigger negative'}],'nn')}</div></div>`);
+  V(`<div class="pills">${pill('All 6 pairs of −12',R.filter(s=>FP(s)>=6).length,R)}${pill('Why one of each',okN(R,'w1','r'),R)}${PHK.map(m=>pill(m[1],okN(R,m[0],m[2]),R)).join('')}</div>
+  <div class="grid2 wl"><div class="card"><h2>Sums and products (T-chart)</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th><th class="c">Pairs of −12</th><th class="c">One of each</th>${PHK.map(m=>`<th class="c">${m[1]}</th>`).join('')}</tr></thead><tbody>
+  ${R.map(s=>`<tr><td>${nameOf(s)}</td><td class="c">${FP(s)>=6?'<span class="pc ok">✓ 6/6</span>':FP(s)?`<span class="pc no">${FP(s)}/6</span>`:'<span class="dim">—</span>'}</td><td class="c">${chCell(s,'w1','r')}</td>${PHK.map(m=>`<td class="c">${chCell(s,m[0],m[2])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="note">The list of pairs is the T-chart students will use on every problem. Ask: "How did you know when you'd found all of them?"</p></div>
+  <div class="stack">${tally('Adds to 4?',R,s=>Qq(s,'m1'),PHO,'p3')}
+  ${tally('Adds to 1?',R,s=>Qq(s,'m3'),PHO,'p5')}</div></div>`);
 }
 /* Stage 2 */
 function v2(){
@@ -285,10 +287,10 @@ function v3(){
 const P4=[['f1','x² + 11x + 28'],['f2','x² + 4x − 21'],['f3','x² − x − 30'],['f4','x² − 12x + 20']];
 function v4(){
   const R=real(); if(!R.length) return V(none()); const ids=P4.map(p=>p[0]);
-  V(`<div class="pills">${P4.map(p=>pill(p[1],R.filter(s=>(BX(s,p[0])||{}).st==='done').length,R)).join('')}${pill('x(x + 9)',okN(R,'gx','r'),R)}${pill('Check by expanding',okN(R,'chk','r'),R)}${tagPills(R,ids)}</div>
-  <div class="card"><h2>On your own</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th>${P4.map(p=>`<th class="c">${p[1]}</th>`).join('')}<th class="c">GCF only</th><th>Watch for</th></tr></thead><tbody>
-  ${R.map(s=>`<tr><td>${nameOf(s)}</td>${ids.map(id=>`<td class="c">${bxCell(s,id)}</td>`).join('')}<td class="c">${chCell(s,'gx','r')}</td><td>${watchH(s,ids)}</td></tr>`).join('')}</tbody></table></div>
-  <p class="note"><span class="tries">box</span> means the student opened the step-by-step box. When they finish, students move to the Factoring Gym, Level 1.</p></div>`);
+  V(`<div class="pills">${P4.map(p=>pill(p[1],R.filter(s=>(BX(s,p[0])||{}).st==='done').length,R)).join('')}${pill('x(x + 9)',okN(R,'gx','r'),R)}${pill('Check by expanding',okN(R,'chk','r'),R)}${SGK.map(g=>pill('Notice: '+g[1],okN(R,g[0],g[2]),R)).join('')}${tagPills(R,ids)}</div>
+  <div class="card"><h2>On your own</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th>${P4.map(p=>`<th class="c">${p[1]}</th>`).join('')}<th class="c">GCF only</th>${SGK.map(g=>`<th class="c">${g[1]}</th>`).join('')}<th>Watch for</th></tr></thead><tbody>
+  ${R.map(s=>`<tr><td>${nameOf(s)}</td>${ids.map(id=>`<td class="c">${bxCell(s,id)}</td>`).join('')}<td class="c">${chCell(s,'gx','r')}</td>${SGK.map(g=>`<td class="c">${chCell(s,g[0],g[2])}</td>`).join('')}<td>${watchH(s,ids)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note"><span class="tries">box</span> means the student opened the step-by-step box. The last four questions are the sign patterns ("Did you notice?"). When they finish, students move to the Factoring Gym, Level 1.</p></div>`);
 }
 /* Roster */
 function v5(){

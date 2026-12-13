@@ -260,6 +260,7 @@ footer a{color:var(--muted)}
 .rstep{background:#FFF9F4;border:1px solid #FFD9BF;border-radius:12px;padding:10px 12px;margin-top:6px;line-height:1.5}
 .rstep .row,.qstep .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
 .helper{margin-top:6px;font-size:.92rem}.helper summary{cursor:pointer;font-weight:700;color:var(--blue-d)}
+.tchart{border-collapse:collapse;margin:8px 0 2px;min-width:180px;font-size:1.05rem}.tchart th{border-bottom:3px solid var(--navy,#13294B);padding:4px 18px 6px;font-size:1.2rem}.tchart td{padding:3px 18px;text-align:center}.tchart td:first-child{border-right:3px solid var(--navy,#13294B)}
 .tbl.mini{max-width:340px;margin-top:6px}.tbl.mini td,.tbl.mini th{padding:4px 8px;font-size:.9rem}
 .btn.sm{padding:6px 12px;font-size:.9rem}
 .xpuz{display:flex;gap:14px;justify-content:center;margin:8px 0}
@@ -459,7 +460,7 @@ document.getElementById('calcclose').onclick=()=>calcBox.classList.remove('open'
 })();
 
 /* ---------- navigation ---------- */
-const STAGES=[{n:1,t:'Sums & products',s:'Sign rules'},{n:2,t:'The pattern',s:'Box forward'},{n:3,t:'The reverse box',s:'Factor x² + bx + c'},{n:4,t:'On your own',s:'Practice + Gym'}];
+const STAGES=[{n:1,t:'Sums & products',s:'T-chart of −12'},{n:2,t:'The pattern',s:'Box forward'},{n:3,t:'The reverse box',s:'Factor x² + bx + c'},{n:4,t:'On your own',s:'Practice, did you notice?, Gym'}];
 function renderSteps(){
   const mx=maxStage();
   $('#steps').innerHTML=STAGES.map(p=>{const locked=p.n>mx,cur=p.n===state.stage,done=p.n<mx&&!cur;
@@ -765,7 +766,7 @@ function evalNum(v){ const s=String(v||'').replace(/[−–—]/g,'-').replace(/
 const rbDone=id=>{ const s=state.bx[id]; return !!(s&&s.st==='done'); };
 
 /* =====================================================================
-   STAGE 1: Sums and products (signs)
+   STAGE 1: Sums and products (T-chart)
    ===================================================================== */
 const FP12=[[1,-12],[-1,12],[2,-6],[-2,6],[3,-4],[-3,4]];
 const fpHave=()=>FP12.filter(([a,b])=>state.fp.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)));
@@ -774,11 +775,13 @@ const SGN=[
   {k:'g2',c:'+',b:'−',ex:'x² − 7x + 12',ans:'nn'},
   {k:'g3',c:'−',b:'+',ex:'x² + x − 12',ans:'bp'},
   {k:'g4',c:'−',b:'−',ex:'x² − x − 12',ans:'bn'}];
+const PHOPT=FP12.map((p,i)=>({id:'p'+i,label:`${nn(p[0])} and ${nn(p[1])}`}));
+const PH=[{k:'m1',sum:4,ans:'p3'},{k:'m2',sum:-11,ans:'p0'},{k:'m3',sum:1,ans:'p5'}];
 const SGOPT=[{id:'pp',label:'Both positive'},{id:'nn',label:'Both negative'},{id:'bp',label:'One of each; the bigger one is positive'},{id:'bn',label:'One of each; the bigger one is negative'}];
 const SGMSG={pp:'Two positives multiply to a positive and add to a positive.',nn:'Two negatives multiply to a positive but add to a negative.',bp:'A negative product needs one of each sign. The sum takes the sign of the bigger number, so the bigger one is positive.',bn:'A negative product needs one of each sign. The sum is negative, so the bigger number is negative.'};
 function buildS1(){
   $('#stage').innerHTML=`<section><div class="intro"><span class="tag">Stage 1 · Warm-up</span><h2>Sums and products</h2>
-    <p>Factoring is all about finding two numbers that <b>multiply</b> to one number and <b>add</b> to another. The signs are the tricky part, so let's figure out the rules.</p></div>
+    <p>Factoring is all about finding two numbers that <b>multiply</b> to one number and <b>add</b> to another. You'll list the pairs in a <b>T-chart</b>, then hunt for the one you need.</p></div>
     <div class="card panel" id="p1" style="max-width:900px;margin:0 auto"></div></section>`;
   upd1();
 }
@@ -787,21 +790,18 @@ function upd1(sc){
   const have=fpHave(), fpDone=have.length===FP12.length;
   h+=qcard('fp',n++,'Factor pairs of −12',`<p>2 and −6 multiply to <b>−12</b>. Find <b>all</b> the pairs of integers that multiply to −12. <span class="small">(Order doesn't matter: 2 · −6 is the same pair as −6 · 2.)</span></p>
     <div class="fplist">${FP12.map(pr=>{const got=have.includes(pr);return `<span class="chipz ${got?'ok':''}">${got?nn(pr[0])+' · '+nn(pr[1]):'?'}</span>`;}).join('')}</div>
-    ${fpDone?`<div class="fb ok">✓ All 6! Here they are with their sums:</div><table class="tbl mini"><tr><th>pair</th><th>sum</th></tr>${FP12.map(([a,b])=>`<tr><td>${nn(a)} · ${nn(b)}</td><td class="${a+b>0?'bl':'hl'}">${nn(a+b)}</td></tr>`).join('')}</table>`
+    ${fpDone?`<div class="fb ok">✓ All 6! Here they are in a T-chart:</div><table class="tchart"><tr><th colspan="2">−12</th></tr>${FP12.map(([a,b])=>`<tr><td>${nn(a)}</td><td>${nn(b)}</td></tr>`).join('')}</table>`
       :`<div class="row">${numIn('fpa','',false,70)} · ${numIn('fpb','',false,70)} = −12 <button class="btn primary" id="fpBtn">Add pair</button></div><div class="fb" id="fb_fp"></div>`}`,fpDone);
   prev=SA()||fpDone;
   if(prev){ h+=cq('w1',n++,'Why one of each?','Why does every pair that multiplies to −12 have <b>one positive and one negative</b> number?',
       [{id:'r',label:'A positive times a negative is negative'},{id:'a',label:'Because 12 is even'},{id:'b',label:'Two negatives multiply to a negative'}],'r',
       {r:'✓ Same signs give a positive product. To get a negative product, the signs must be different.',a:'Try −15: its pairs also have one of each sign. It\'s about the sign, not the number.',b:'(−2)(−6) = +12. Two negatives make a positive.'}); prev=SA()||Q('w1')==='r'; }
-  if(prev){ h+=cq('w2',n++,'Which sums are positive?','Look at the sums in the table. Which pairs add to a <b>positive</b> number?',
-      [{id:'r',label:'The pairs where the number with the bigger size is positive'},{id:'a',label:'The pairs where the first number is positive'},{id:'b',label:'All of them'}],'r',
-      {r:'✓ When you add a positive and a negative, the answer takes the sign of the number farther from 0. −3 + 4 = 1, but 3 + (−4) = −1.',a:'1 · (−12) has a positive first number, but its sum is −11.',b:'Check 2 + (−6) = −4.'}); prev=SA()||Q('w2')==='r'; }
-  if(prev){ h+=`<div class="fact"><b>Sign rules.</b> When you need two numbers that multiply to <i>c</i> and add to <i>b</i>, look at the signs of <i>c</i> and <i>b</i> first. Predict the signs of the two numbers:</div>`;
-    for(const g of SGN){ if(!prev) break;
-      h+=cq(g.k,n++,`c is ${g.c} and b is ${g.b}`,`Like ${M(g.ex)}: the two numbers multiply to a <b>${g.c==='+'?'positive':'negative'}</b> and add to a <b>${g.b==='+'?'positive':'negative'}</b>. What are their signs?`,
-        SGOPT,g.ans,Object.fromEntries(SGOPT.map(o=>[o.id,o.id===g.ans?'✓ '+SGMSG[g.ans]:'Not quite. Think: what sign is the product? What sign is the sum?'])));
-      prev=SA()||Q(g.k)===g.ans; } }
-  if(prev){ h+=`<div class="wb">📓 <b>Notes:</b> copy the four sign rules into your notes.</div>`; unlock(2); h+=nextBtn(2,'Next: The pattern →','to2'); }
+  if(prev){ h+=`<div class="fact"><b>Your list is a T-chart.</b> Write the product on top and list its factor pairs underneath. Now use it: find the pair you need.</div>`;
+    for(const m of PH){ if(!prev) break;
+      h+=cq(m.k,n++,`Adds to ${nn(m.sum)}`,`Which pair multiplies to −12 and adds to <b>${nn(m.sum)}</b>?`,PHOPT,m.ans,
+        Object.fromEntries(PHOPT.map(o=>{const [x,y]=FP12[+o.id.slice(1)];return [o.id,o.id===m.ans?`✓ ${nn(x)} · ${nn(y)} = −12 and ${nn(x)} + ${nn(y)} = ${nn(m.sum)}.`:`${nn(x)} + ${nn(y)} = ${nn(x+y)}, not ${nn(m.sum)}. Check another row of your T-chart.`];})));
+      prev=SA()||Q(m.k)===m.ans; } }
+  if(prev){ h+=`<div class="wb">📓 <b>Notes:</b> copy the T-chart for −12 into your notes. You'll make one on every problem today.</div>`; unlock(2); h+=nextBtn(2,'Next: The pattern →','to2'); }
   P.innerHTML=h; bindChoices(P,k=>upd1(k));
   const fb=$('#fpBtn'); if(fb){ const add=()=>{ const a=evalNum($('#fpa').value), b=evalNum($('#fpb').value);
       if(!Number.isInteger(a)||!Number.isInteger(b)) return fbSet('fb_fp','no','Use two integers (negatives are OK).');
@@ -873,8 +873,8 @@ function upd2(sc){
 const RB3={
   q1:{d:{a:1,b:8,c:15},o:{title:'Example 1',boxAuto:'all',gcf:'split',intro:'Watch the steps. The box fills in for you on this one, and you\'ll find the GCFs one at a time.'}},
   q2:{d:{a:1,b:13,c:12},o:{title:'Example 2',boxAuto:'ends',gcf:'split',intro:'This time, you place the two x-terms.'}},
-  q3:{d:{a:1,b:-7,c:12},o:{title:'Problem 1',gcf:'one',intro:'c is positive and b is negative. What does that tell you about the signs?'}},
-  q4:{d:{a:1,b:2,c:-24},o:{title:'Problem 2',gcf:'one',intro:'c is negative: one number positive, one negative. Watch the GCF signs.'}},
+  q3:{d:{a:1,b:-7,c:12},o:{title:'Problem 1',gcf:'one',intro:'Make a T-chart for 12 in your notes. Which pair adds to −7?'}},
+  q4:{d:{a:1,b:2,c:-24},o:{title:'Problem 2',gcf:'one',intro:'a · c = −24, so every pair in your T-chart has one positive and one negative. Which pair adds to 2?'}},
   q5:{d:{a:1,b:-5,c:-36},o:{title:'Problem 3',intro:'Now all four GCFs at once.'}},
   q6:{d:{a:1,b:-10,c:25},o:{title:'Problem 4'}}};
 function buildS3(){
@@ -919,6 +919,11 @@ function upd4(sc,ns){
   if(prev){ h+=cq('chk',n++,'Check your work','What\'s the best way to check that a factored form is right?',
       [{id:'r',label:'Multiply it back out (with the box) and compare'},{id:'a',label:'Ask a partner if it looks right'},{id:'b',label:'Make sure both numbers are positive'}],'r',
       {r:'✓ Expanding should give you back the original expression.',a:'A partner can help, but multiplying out proves it.',b:'Lots of factored forms have negatives, like (x + 7)(x − 3).'}); prev=SA()||Q('chk')==='r'; }
+  if(prev){ h+=`<div class="fact"><b>Did you notice?</b> After a few problems, the signs of <i>b</i> and <i>c</i> start to tell you where to look in your T-chart. Predict the signs of the two numbers:</div>`;
+    for(const g of SGN){ if(!prev) break;
+      h+=cq(g.k,n++,`c is ${g.c} and b is ${g.b}`,`Like ${M(g.ex)}: the two numbers multiply to a <b>${g.c==='+'?'positive':'negative'}</b> and add to a <b>${g.b==='+'?'positive':'negative'}</b>. What are their signs?`,
+        SGOPT,g.ans,Object.fromEntries(SGOPT.map(o=>[o.id,o.id===g.ans?'✓ '+SGMSG[g.ans]:'Not quite. Think: what sign is the product? What sign is the sum?'])));
+      prev=SA()||Q(g.k)===g.ans; } }
   if(prev) h+=`<div class="celebrate">🎉 <b>Nice work!</b> Now practice in the <b>Factoring Gym</b>. Start on <b>Level 1</b> with the step-by-step box on, then turn it off when you're ready.
     <div class="row" style="justify-content:center;margin-top:10px"><a class="btn primary big" href="../factoring-gym/?level=1" target="_blank" rel="noopener">🏋️ Open the Factoring Gym (Level 1)</a></div></div>`;
   P.innerHTML=h; bindChoices(P,k=>upd4(k)); bindRbox(P,RB4,(id,noS)=>upd4(id,noS));
