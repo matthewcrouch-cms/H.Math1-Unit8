@@ -579,6 +579,7 @@ function render(){
   $$('[data-lv]').forEach(b=>b.onclick=()=>{ if(state.level===b.dataset.lv) return; state.level=b.dataset.lv; save(); newProblem(); });
   const first=$('#prob .rin'); if(first&&!done&&document.activeElement===document.body) first.focus();
 }
+(function(){ const lv=new URLSearchParams(location.search).get('level'); if(lv&&LEVELS.some(l=>l.id===lv)&&state.level!==lv){ state.level=lv; state.cur=null; save(); } })();
 $('#helpT').onchange=()=>{ state.help=$('#helpT').checked; save(); render(); };
 render();
 })();
