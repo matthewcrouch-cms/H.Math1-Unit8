@@ -558,6 +558,7 @@ const svSols=P=>[...new Set(P.sols.map(z=>Math.round(z*1e6)/1e6))];
 const svDone=id=>{ const s=SV_STATE()[id]; return !!(s&&(s.ok||s.helpedDone)); };
 const svIn=(id,k,val,w=80,ph='',num=false)=>`<input class="rin" id="sv_${id}_${k}" ${num?'inputmode="decimal"':''} autocomplete="off" autocapitalize="off" spellcheck="false" style="width:${w}px" placeholder="${ph}" value="${esc(val==null?'':val)}">`;
 function svFactored(t,P){ const s=normE(t,P.v||'x'); return (s.match(/\(/g)||[]).length>=2||/\)\^2/.test(s)||/x\(/.test(s); }
+function svProp(f,g){ let r=null; return PTS.every(x=>{ const gv=g(x), fv=f(x); if(Math.abs(gv)<1e-9) return Math.abs(fv)<1e-6; const q=fv/gv; if(!isFinite(q)) return false; if(r===null) r=q; return Math.abs(r)>1e-9&&Math.abs(q-r)<1e-6*(1+Math.abs(r)); }); }
 function svTag(s,t){ s.tags[t]=(s.tags[t]||0)+1; }
 const svFmt=z=>String(Math.round(z*10000)/10000).replace('-','−');
 const svCanon=P=>{ const v=P.v||'x', z=svSols(P), fx=r=>r===0?v:`(${v} ${r<0?'+':'−'} ${svFmt(Math.abs(r))})`; return z.length===1?fx(z[0])+'²':z.map(fx).sort((a,b)=>a===v?-1:b===v?1:0).join(''); };
@@ -567,13 +568,13 @@ function svCard(id,P,o={}){
   const s=svS(id), v=P.v||'x', sols=svSols(P);
   let h=`${o.intro?`<p>${o.intro}</p>`:''}<div class="bigeq"><span class="math">${P.eq}</span></div>`;
   if(s.ok||s.helpedDone){
-    h+=`<div class="fb ok">✓ ${s.ok&&s.tries===1?'<b>First try!</b> ':''}${polyH(P.a,P.b,P.c,v)} = 0 factors as <b>${svCanon(P)}</b> = 0, so ${svSolH(P,sols)}.${s.helpedDone?' <span class="small">(with step-by-step help)</span>':''}</div>`;
+    h+=`<div class="fb ok">✓ ${s.ok&&s.tries===1?'<b>First try!</b> ':''}${polyH(P.a,P.b,P.c,v)} = 0 factors as <b>${P.ffH||svCanon(P)}</b> = 0, so ${P.solsH||svSolH(P,sols)}.${s.helpedDone?' <span class="small">(with step-by-step help)</span>':''}</div>`;
     return qcard(id,o.n,o.title,h,true);
   }
   if(!s.help){
     h+=`<div class="paper">✏️ <b>Solve it on paper first.</b> Then type your answers to check them.</div>
-      <div class="row" style="margin-top:8px"><b>Factored form:</b> ${svIn(id,'ff',s.v.ff,230,'e.g. (x + 2)(x − 5)')} <b>= 0</b></div>
-      <div class="row"><b>Solutions:</b> <i>${v}</i> = ${svIn(id,'s0',s.v.s0,70,'',true)} or <i>${v}</i> = ${svIn(id,'s1',s.v.s1,70,'',true)} <span class="small">${sols.length===1?'':''}</span></div>
+      <div class="row" style="margin-top:8px"><b>Factored form:</b> ${svIn(id,'ff',s.v.ff,230,'e.g. (2'+v+' + 1)('+v+' − 3)')} <b>= 0</b></div>
+      <div class="row"><b>Solutions:</b> <i>${v}</i> = ${svIn(id,'s0',s.v.s0,70,'')} or <i>${v}</i> = ${svIn(id,'s1',s.v.s1,70,'')} <span class="small">${sols.length===1?'':''}</span></div>
       <div class="row"><button class="btn primary" data-svgo="${id}">Check</button></div>
       <div class="fb ${s.msg?'no':''}" id="svfb_${id}">${s.msg||''}</div>
       ${s.tries>0?`<button class="linkbtn" data-svhelp="${id}">🛠 Show me step by step</button>`:''}`;
@@ -595,7 +596,7 @@ function svCard(id,P,o={}){
       <div class="row"><i>${v}</i> = ${svIn(id,'h0',s.v.h0,70,'',true)} or <i>${v}</i> = ${svIn(id,'h1',s.v.h1,70,'',true)} <button class="btn primary" data-svgs="${id}">Check</button></div><div class="fb" id="svfb_${id}"></div></div>`;
     return qcard(id,o.n,o.title,h,false);
   }
-  h+=rbox('h'+id,{a:P.a,b:P.b,c:P.c,v},{n:'',title:'The box',solve:true,gcf:'all'}).replace(/^<div class="qstep[^"]*"/,'<div class="qstep inner"');
+  h+=rbox('h'+id,{a:P.a,b:P.b,c:P.c,v,k:P.k||1,askK:!!P.k},{n:'',title:'The box',solve:true,gcf:'all'}).replace(/^<div class="qstep[^"]*"/,'<div class="qstep inner"');
   return qcard(id,o.n,o.title,h,false);
 }
 function svCheckSols(P,a0,a1){
@@ -612,7 +613,7 @@ function bindSv(root,defs,rerender){
     s.v.ff=val(id,'ff'); s.v.s0=val(id,'s0'); s.v.s1=val(id,'s1');
     if(!s.v.ff||(!s.v.s0&&!s.v.s1)) return fb(id,'Enter your factored form and your solutions. (Solve on paper first!)');
     s.tries++; const f=tryE(s.v.ff,v), g=svStd(P);
-    const ffOk=!!f&&(eqF(f,g)||eqF(f,x=>-g(x)))&&svFactored(s.v.ff,P);
+    const ffOk=!!f&&(eqF(f,g)||eqF(f,x=>-g(x))||svProp(f,g))&&svFactored(s.v.ff,P);
     const S=svCheckSols(P,s.v.s0,s.v.s1);
     if(ffOk&&S.ok){ s.ok=true; s.msg=''; SV_SAVE(); SV_PUSH(); return rerender(id); }
     let m;
@@ -636,18 +637,18 @@ function bindSv(root,defs,rerender){
     if(f&&(eqF(f,g)||eqF(f,x=>-g(x)))){ s.stdOk=true; SV_SAVE(); SV_PUSH(); return rerender(id); }
     svTag(s,'nz'); SV_SAVE(); SV_PUSH(); fb(id,`Do the same thing to both sides so the right side becomes 0. ${P.rhsHint||''}`); });
   $$('[data-svg]',root).forEach(b=>b.onclick=()=>{ const id=b.dataset.svg, P=defs[id].P, s=svS(id), v=P.v||'x'; s.v.g=val(id,'g'); const f=tryE(s.v.g,v), g=svStd(P);
-    if(f&&(eqF(f,g)||eqF(f,x=>-g(x)))&&svFactored(s.v.g,P)){ s.gOk=true; SV_SAVE(); SV_PUSH(); return rerender(id); }
+    if(f&&(eqF(f,g)||eqF(f,x=>-g(x))||svProp(f,g))&&svFactored(s.v.g,P)){ s.gOk=true; SV_SAVE(); SV_PUSH(); return rerender(id); }
     svTag(s,'fac'); SV_SAVE(); SV_PUSH(); fb(id,`Write it as ${v}(___). What's left from each term when you take out ${v}?`); });
   $$('[data-svgs]',root).forEach(b=>b.onclick=()=>{ const id=b.dataset.svgs, P=defs[id].P, s=svS(id); s.v.h0=val(id,'h0'); s.v.h1=val(id,'h1'); const S=svCheckSols(P,s.v.h0,s.v.h1);
     if(S.ok){ s.helpedDone=true; s.v.hff=s.v.g; SV_SAVE(); SV_PUSH(); return rerender(id); }
     if(!S.got.includes(0)) { svTag(s,'lost0'); SV_SAVE(); SV_PUSH(); return fb(id,`The factor <i>${P.v||'x'}</i> = 0 gives one solution. What does the other factor give?`); }
     svTag(s,'sign'); SV_SAVE(); SV_PUSH(); fb(id,'What value makes the other factor equal 0? Watch the sign.'); });
   // guided rbox inside
-  const rdefs={}; Object.keys(defs).forEach(id=>{ const P=defs[id].P; rdefs['h'+id]={d:{a:P.a,b:P.b,c:P.c,v:P.v||'x'},o:{solve:true,gcf:'all'}}; });
+  const rdefs={}; Object.keys(defs).forEach(id=>{ const P=defs[id].P; rdefs['h'+id]={d:{a:P.a,b:P.b,c:P.c,v:P.v||'x',k:P.k||1,askK:!!P.k},o:{solve:true,gcf:'all'}}; });
   bindRbox(root,rdefs,(rid,ns)=>{ const id=rid.slice(1), s=svS(id); if(rbDone(rid)&&!s.helpedDone){ s.helpedDone=true; const st=RB_STATE()[rid]; s.v.hff=(st&&st.v&&st.v.in_ff)||''; s.rbMiss=(st&&st.miss)||0; Object.entries((st&&st.tags)||{}).forEach(([t,n])=>s.tags['box_'+t]=(s.tags['box_'+t]||0)+n); SV_SAVE(); SV_PUSH(); } rerender(id,ns); });
 }
 
-const LEVELS=[{id:'1',t:'Level 1',s:'a = 1'},{id:'sq',t:'Special cases',s:'x² − 49, perfect squares'},{id:'solve',t:'Solve',s:'solve by factoring'},{id:'2',t:'Level 2',s:'a > 1, all positive'},{id:'3',t:'Level 3',s:'negatives'},{id:'4',t:'Level 4',s:'GCF first'},{id:'mix',t:'Mixed',s:'everything'}];
+const LEVELS=[{id:'1',t:'Level 1',s:'a = 1'},{id:'sq',t:'Special cases',s:'x² − 49, perfect squares'},{id:'solve',t:'Solve',s:'solve by factoring'},{id:'solve2',t:'Solve+',s:'solve with a ≠ 1, GCF'},{id:'2',t:'Level 2',s:'a > 1, all positive'},{id:'3',t:'Level 3',s:'negatives'},{id:'4',t:'Level 4',s:'GCF first'},{id:'mix',t:'Mixed',s:'everything'}];
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const XI='<i>x</i>';
@@ -661,8 +662,22 @@ function genSolve(){
     return {lvl:'solve',P:{eq:`${XI}²${termH(b,1)}${termH(c,0)} = 0`,lhs:`x^2${termS(b,1)}${termS(c,0)}`,rhs:'0',a:1,b,c,sols}}; }
   return {lvl:'solve',P:{eq:`${XI}² − 49 = 0`,lhs:'x^2-49',rhs:'0',a:1,b:0,c:-49,sols:[7,-7]}};
 }
+const frH=(n,d)=>{ if(d<0){n=-n;d=-d;} const g=gcd(n,d)||1; n/=g; d/=g; return (n<0?'−':'')+(d===1?Math.abs(n):`${Math.abs(n)}/${d}`); };
+const binS=(p,m)=>`(${p===1?'':p}x ${m<0?'−':'+'} ${Math.abs(m)})`;
+function genSolve2(){
+  for(let t=0;t<500;t++){ const p=ri(1,3), q=ri(1,3), m=ri(-7,7), n=ri(-7,7); if(!m||!n||(p===1&&q===1)) continue; if(gcd(p,m)!==1||gcd(q,n)!==1) continue;
+    const A=p*q, B=p*n+q*m, C=m*n; if(Math.abs(A*C)>150) continue;
+    const k=pick([1,1,1,1,2,3,-1]); const a=A*k, b=B*k, c=C*k;
+    const sols=[-m/p,-n/q].filter((z,i,arr)=>arr.findIndex(y=>Math.abs(y-z)<1e-9)===i);
+    const solsH=[[-m,p],[-n,q]].map(([u,d])=>frH(u,d)).filter((z,i,arr)=>arr.indexOf(z)===i).map(z=>`<i>x</i> = ${z}`).join(' or ');
+    const ffH=(k===1?'':k===-1?'−':k)+binS(p,m)+binS(q,n);
+    if(Math.random()<0.3&&c!==0){ return {lvl:'solve2',P:{eq:`${termH(a,2,true)}${termH(b,1)} = ${String(-c).replace('-','−')}`,lhs:`${a}x^2${termS(b,1)}`,rhs:String(-c),a,b,c,k:k===1?undefined:k,sols,solsH,ffH}}; }
+    return {lvl:'solve2',P:{eq:`${termH(a,2,true)}${termH(b,1)}${termH(c,0)} = 0`,lhs:`${a}x^2${termS(b,1)}${termS(c,0)}`,rhs:'0',a,b,c,k:k===1?undefined:k,sols,solsH,ffH}}; }
+  return {lvl:'solve2',P:{eq:'2<i>x</i>² + 5<i>x</i> − 3 = 0',lhs:'2x^2+5x-3',rhs:'0',a:2,b:5,c:-3,sols:[0.5,-3],solsH:'<i>x</i> = 1/2 or <i>x</i> = −3',ffH:'(2x − 1)(x + 3)'}};
+}
 function gen(level){
   if(level==='solve') return genSolve();
+  if(level==='solve2') return genSolve2();
   if(level==='sq'){ const m=ri(1,12); if(Math.random()<0.55) return {a:1,b:0,c:-m*m,k:1,lvl:'sq'}; const n=ri(1,9)*pick([1,-1]); return {a:1,b:2*n,c:n*n,k:1,lvl:'sq'}; }
   if(level==='mix') level=pick(['1','2','3','3','4']);
   for(let tries=0;tries<500;tries++){
@@ -680,8 +695,8 @@ function gen(level){
 function newProblem(){ state.n++; const id='g'+state.n; state.bx={}; state.sv={}; state.cur={id,d:gen(state.level),counted:false}; save(); render(); }
 function render(){
   if(!state.cur||state.cur.d.lvl===undefined) return newProblem();
-  const {id,d}=state.cur, isSv=d.lvl==='solve', s=isSv?(state.sv||{})[id]:state.bx[id];
-  if(isSv){ const q=svS(id); if(state.help&&!q.help){ q.help=true; q.autoHelp=true; } else if(!state.help&&q.autoHelp&&!q.stdOk&&!q.gOk&&!state.bx['h'+id]){ q.help=false; q.autoHelp=false; } }
+  const {id,d}=state.cur, isSv=d.lvl==='solve'||d.lvl==='solve2', s=isSv?(state.sv||{})[id]:state.bx[id];
+  if(isSv){ const q=svS(id); if(state.help&&!q.help){ q.help=true; q.autoHelp=true; } else if(!state.help&&q.autoHelp&&!q.stdOk&&!q.gOk&&(()=>{ const r=state.bx['h'+id]; return !r||((r.st==='ac'||r.st==='gcf')&&!r.miss); })()){ q.help=false; q.autoHelp=false; delete state.bx['h'+id]; } }
   const done=isSv?svDone(id):(s&&s.st==='done');
   if(done&&!state.cur.counted){ state.cur.counted=true; const clean=isSv?(!!s.ok&&s.tries===1):((s.miss||0)===0&&!s.guidedFromFree); state.solved++; state.byLevel[state.level]=(state.byLevel[state.level]||0)+1;
     state.streak=clean?state.streak+1:0; state.best=Math.max(state.best,state.streak); state.lastClean=clean; save(); }
