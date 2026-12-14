@@ -540,10 +540,130 @@ function bindRbox(root,defs,rerender){
 function rbFactoredOK(t,P){ // must contain two binomial factors (not just k(standard form))
   const s=normE(t,P.v); return (s.match(/\(/g)||[]).length>=2||/\)\^2/.test(s);
 }
-const LEVELS=[{id:'1',t:'Level 1',s:'a = 1'},{id:'2',t:'Level 2',s:'a > 1, all positive'},{id:'3',t:'Level 3',s:'negatives'},{id:'4',t:'Level 4',s:'GCF first'},{id:'mix',t:'Mixed',s:'everything'}];
+
+function evalNum(v){ const s=String(v||'').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
+  if(!s||!/^[0-9.+\-*/()]+$/.test(s)) return NaN; try{ const r=Function('"use strict";return ('+s+')')(); return typeof r==='number'?r:NaN; }catch(e){ return NaN; } }
+const rbDone=id=>{ const s=state.bx[id]; return !!(s&&s.st==='done'); };
+const SV_STATE=()=>(state.sv=state.sv||{}), SV_SAVE=save, SV_PUSH=()=>{};
+/* =====================================================================
+   PAPER-FIRST SOLVER: student solves on paper, types factored form + solutions.
+   Step-by-step help only after a miss. Needs: rbox, bindRbox, rbDone, tryE, eqF, evalNum, normE, polyH, qcard, esc, $, $$.
+   Host provides SV_STATE() -> object store, SV_SAVE(), SV_PUSH().
+   Problem P: {eq:'html of original equation', lhs:'expr', rhs:'expr', a,b,c (standard form = 0), sols:[..], v:'x', nz:[sols if you set factors = rhs]}
+   ===================================================================== */
+const svS=id=>{ const all=SV_STATE(); let s=all[id]; if(!s){ s=all[id]={tries:0,tags:{},v:{}}; } s.tags=s.tags||{}; s.v=s.v||{}; return s; };
+const svStd=P=>x=>P.a*x*x+P.b*x+P.c;
+const svNeedsR=P=>String(P.rhs||'0').replace(/\s/g,'')!=='0';
+const svSols=P=>[...new Set(P.sols.map(z=>Math.round(z*1e6)/1e6))];
+const svDone=id=>{ const s=SV_STATE()[id]; return !!(s&&(s.ok||s.helpedDone)); };
+const svIn=(id,k,val,w=80,ph='',num=false)=>`<input class="rin" id="sv_${id}_${k}" ${num?'inputmode="decimal"':''} autocomplete="off" autocapitalize="off" spellcheck="false" style="width:${w}px" placeholder="${ph}" value="${esc(val==null?'':val)}">`;
+function svFactored(t,P){ const s=normE(t,P.v||'x'); return (s.match(/\(/g)||[]).length>=2||/\)\^2/.test(s)||/x\(/.test(s); }
+function svTag(s,t){ s.tags[t]=(s.tags[t]||0)+1; }
+const svFmt=z=>String(Math.round(z*10000)/10000).replace('-','−');
+const svCanon=P=>{ const v=P.v||'x', z=svSols(P), fx=r=>r===0?v:`(${v} ${r<0?'+':'−'} ${svFmt(Math.abs(r))})`; return z.length===1?fx(z[0])+'²':z.map(fx).sort((a,b)=>a===v?-1:b===v?1:0).join(''); };
+const svSolH=(P,list)=>list.map(z=>`<i>${P.v||'x'}</i> = ${svFmt(z)}`).join(' or ');
+/* o: {title, n, intro} */
+function svCard(id,P,o={}){
+  const s=svS(id), v=P.v||'x', sols=svSols(P);
+  let h=`${o.intro?`<p>${o.intro}</p>`:''}<div class="bigeq"><span class="math">${P.eq}</span></div>`;
+  if(s.ok||s.helpedDone){
+    h+=`<div class="fb ok">✓ ${s.ok&&s.tries===1?'<b>First try!</b> ':''}${polyH(P.a,P.b,P.c,v)} = 0 factors as <b>${svCanon(P)}</b> = 0, so ${svSolH(P,sols)}.${s.helpedDone?' <span class="small">(with step-by-step help)</span>':''}</div>`;
+    return qcard(id,o.n,o.title,h,true);
+  }
+  if(!s.help){
+    h+=`<div class="paper">✏️ <b>Solve it on paper first.</b> Then type your answers to check them.</div>
+      <div class="row" style="margin-top:8px"><b>Factored form:</b> ${svIn(id,'ff',s.v.ff,230,'e.g. (x + 2)(x − 5)')} <b>= 0</b></div>
+      <div class="row"><b>Solutions:</b> <i>${v}</i> = ${svIn(id,'s0',s.v.s0,70,'',true)} or <i>${v}</i> = ${svIn(id,'s1',s.v.s1,70,'',true)} <span class="small">${sols.length===1?'':''}</span></div>
+      <div class="row"><button class="btn primary" data-svgo="${id}">Check</button></div>
+      <div class="fb ${s.msg?'no':''}" id="svfb_${id}">${s.msg||''}</div>
+      ${s.tries>0?`<button class="linkbtn" data-svhelp="${id}">🛠 Show me step by step</button>`:''}`;
+    return qcard(id,o.n,o.title,h,false);
+  }
+  // guided
+  h+=`<div class="small" style="margin:4px 0 8px">Step by step. Copy each step onto your paper.</div>`;
+  if(svNeedsR(P)&&!s.stdOk){
+    h+=`<div class="rstep"><b>Step 1.</b> The zero product property only works when one side is <b>0</b>. Move everything to one side and write the equation in standard form.
+      <div class="row">${svIn(id,'std',s.v.std,220,'ax^2 + bx + c')} <b>= 0</b> <button class="btn primary" data-svstd="${id}">Check</button></div><div class="fb" id="svfb_${id}"></div></div>`;
+    return qcard(id,o.n,o.title,h,false);
+  }
+  if(svNeedsR(P)) h+=`<div class="rlog"><div>✓ Standard form: ${polyH(P.a,P.b,P.c,v)} = 0</div></div>`;
+  if(P.c===0){ // GCF only
+    if(!s.gOk){ h+=`<div class="rstep"><b>Factor.</b> There's no constant term, so both terms share an <i>${v}</i>. Take out the GCF.
+      <div class="row">${svIn(id,'g',s.v.g,180,v+'(___)')} <b>= 0</b> <button class="btn primary" data-svg="${id}">Check</button></div><div class="fb" id="svfb_${id}"></div></div>`;
+      return qcard(id,o.n,o.title,h,false); }
+    h+=`<div class="rlog"><div>✓ Factored: ${esc(s.v.g)} = 0</div></div><div class="rstep"><b>Zero product property.</b> Set each factor equal to 0. <span class="small">Don't forget the factor <i>${v}</i> by itself!</span>
+      <div class="row"><i>${v}</i> = ${svIn(id,'h0',s.v.h0,70,'',true)} or <i>${v}</i> = ${svIn(id,'h1',s.v.h1,70,'',true)} <button class="btn primary" data-svgs="${id}">Check</button></div><div class="fb" id="svfb_${id}"></div></div>`;
+    return qcard(id,o.n,o.title,h,false);
+  }
+  h+=rbox('h'+id,{a:P.a,b:P.b,c:P.c,v},{n:'',title:'The box',solve:true,gcf:'all'}).replace(/^<div class="qstep[^"]*"/,'<div class="qstep inner"');
+  return qcard(id,o.n,o.title,h,false);
+}
+function svCheckSols(P,a0,a1){
+  const want=svSols(P), got=[...new Set([a0,a1].filter(x=>String(x).trim()!=='').map(evalNum).filter(isFinite).map(z=>Math.round(z*1e6)/1e6))];
+  const ok=got.length===want.length&&want.every(w=>got.some(g=>Math.abs(g-w)<1e-4));
+  return {ok,got,want};
+}
+function bindSv(root,defs,rerender){
+  const val=(id,k)=>{ const e=$(`#sv_${id}_${k}`,root); return e?e.value.trim():''; };
+  $$('.rin[id^="sv_"]',root).forEach(e=>{ const [,id,k]=e.id.split('_'); e.oninput=()=>{ svS(id).v[k]=e.value; }; e.onkeydown=ev=>{ if(ev.key==='Enter'){ const b=e.closest('.qstep').querySelector('[data-svgo],[data-svstd],[data-svg],[data-svgs]'); if(b) b.click(); } }; });
+  const fb=(id,m,cls='no')=>{ const e=$('#svfb_'+id,root); if(e){ e.className='fb '+cls; e.innerHTML=m; } };
+  $$('[data-svgo]',root).forEach(b=>b.onclick=()=>{
+    const id=b.dataset.svgo, P=defs[id].P, s=svS(id), v=P.v||'x';
+    s.v.ff=val(id,'ff'); s.v.s0=val(id,'s0'); s.v.s1=val(id,'s1');
+    if(!s.v.ff||(!s.v.s0&&!s.v.s1)) return fb(id,'Enter your factored form and your solutions. (Solve on paper first!)');
+    s.tries++; const f=tryE(s.v.ff,v), g=svStd(P);
+    const ffOk=!!f&&(eqF(f,g)||eqF(f,x=>-g(x)))&&svFactored(s.v.ff,P);
+    const S=svCheckSols(P,s.v.s0,s.v.s1);
+    if(ffOk&&S.ok){ s.ok=true; s.msg=''; SV_SAVE(); SV_PUSH(); return rerender(id); }
+    let m;
+    if(!ffOk){
+      const L=tryE(P.lhs,v);
+      if(svNeedsR(P)&&f&&L&&eqF(f,L)){ svTag(s,'nz'); m=`Your factors match the left side, but it equals <b>${esc(P.rhs).replace('-','−')}</b>, not 0. The zero product property needs <b>0</b> on one side. Move everything to one side first, then factor.`; }
+      else if(f&&(eqF(f,g)||eqF(f,x=>-g(x)))){ svTag(s,'fac'); m='That\'s equal to the left side, but it isn\'t factored. Write it as a product, like (x + 2)(x − 5).'; }
+      else if(!f){ m='I can\'t read that factored form. Try something like (x + 2)(x − 5) or x(x − 4).'; }
+      else { svTag(s,'fac'); m=`Multiply your factors back out. Do you get ${polyH(P.a,P.b,P.c,v)}? ${svNeedsR(P)?'Did you get 0 on one side first? ':''}Check your T-chart pair.`; }
+    } else {
+      if(P.nz&&S.got.length&&P.nz.every(w=>S.got.some(x=>Math.abs(x-w)<1e-4))){ svTag(s,'nz'); m='Those make each factor equal the right side, not 0. Move everything to one side first.'; }
+      else if(S.got.length&&S.want.every(w=>S.got.some(x=>Math.abs(x+w)<1e-4))&&S.want.some(w=>w!==0)){ svTag(s,'sign'); m='Your factored form is right! Check your signs: what value of <i>x</i> makes each factor <b>equal 0</b>?'; }
+      else if(S.want.includes(0)&&!S.got.includes(0)){ svTag(s,'lost0'); m='Your factored form is right! You\'re missing a solution: the factor <i>x</i> by itself can equal 0, too.'; }
+      else if(S.want.length===2&&S.got.length===1&&S.want.some(w=>Math.abs(w-S.got[0])<1e-4)){ svTag(s,'one'); m='Your factored form is right, and that\'s one solution. Each factor gives a solution. What\'s the other one?'; }
+      else { svTag(s,'sol'); m='Your factored form is right! Now set each factor equal to 0 and solve.'; }
+    }
+    s.msg=m; SV_SAVE(); SV_PUSH(); rerender(id,true);
+  });
+  $$('[data-svhelp]',root).forEach(b=>b.onclick=()=>{ const s=svS(b.dataset.svhelp); s.help=true; s.msg=''; SV_SAVE(); SV_PUSH(); rerender(b.dataset.svhelp); });
+  $$('[data-svstd]',root).forEach(b=>b.onclick=()=>{ const id=b.dataset.svstd, P=defs[id].P, s=svS(id), v=P.v||'x'; s.v.std=val(id,'std'); const f=tryE(s.v.std,v), g=svStd(P);
+    if(f&&(eqF(f,g)||eqF(f,x=>-g(x)))){ s.stdOk=true; SV_SAVE(); SV_PUSH(); return rerender(id); }
+    svTag(s,'nz'); SV_SAVE(); SV_PUSH(); fb(id,`Do the same thing to both sides so the right side becomes 0. ${P.rhsHint||''}`); });
+  $$('[data-svg]',root).forEach(b=>b.onclick=()=>{ const id=b.dataset.svg, P=defs[id].P, s=svS(id), v=P.v||'x'; s.v.g=val(id,'g'); const f=tryE(s.v.g,v), g=svStd(P);
+    if(f&&(eqF(f,g)||eqF(f,x=>-g(x)))&&svFactored(s.v.g,P)){ s.gOk=true; SV_SAVE(); SV_PUSH(); return rerender(id); }
+    svTag(s,'fac'); SV_SAVE(); SV_PUSH(); fb(id,`Write it as ${v}(___). What's left from each term when you take out ${v}?`); });
+  $$('[data-svgs]',root).forEach(b=>b.onclick=()=>{ const id=b.dataset.svgs, P=defs[id].P, s=svS(id); s.v.h0=val(id,'h0'); s.v.h1=val(id,'h1'); const S=svCheckSols(P,s.v.h0,s.v.h1);
+    if(S.ok){ s.helpedDone=true; s.v.hff=s.v.g; SV_SAVE(); SV_PUSH(); return rerender(id); }
+    if(!S.got.includes(0)) { svTag(s,'lost0'); SV_SAVE(); SV_PUSH(); return fb(id,`The factor <i>${P.v||'x'}</i> = 0 gives one solution. What does the other factor give?`); }
+    svTag(s,'sign'); SV_SAVE(); SV_PUSH(); fb(id,'What value makes the other factor equal 0? Watch the sign.'); });
+  // guided rbox inside
+  const rdefs={}; Object.keys(defs).forEach(id=>{ const P=defs[id].P; rdefs['h'+id]={d:{a:P.a,b:P.b,c:P.c,v:P.v||'x'},o:{solve:true,gcf:'all'}}; });
+  bindRbox(root,rdefs,(rid,ns)=>{ const id=rid.slice(1), s=svS(id); if(rbDone(rid)&&!s.helpedDone){ s.helpedDone=true; const st=RB_STATE()[rid]; s.v.hff=(st&&st.v&&st.v.in_ff)||''; s.rbMiss=(st&&st.miss)||0; Object.entries((st&&st.tags)||{}).forEach(([t,n])=>s.tags['box_'+t]=(s.tags['box_'+t]||0)+n); SV_SAVE(); SV_PUSH(); } rerender(id,ns); });
+}
+
+const LEVELS=[{id:'1',t:'Level 1',s:'a = 1'},{id:'sq',t:'Special cases',s:'x² − 49, perfect squares'},{id:'solve',t:'Solve',s:'solve by factoring'},{id:'2',t:'Level 2',s:'a > 1, all positive'},{id:'3',t:'Level 3',s:'negatives'},{id:'4',t:'Level 4',s:'GCF first'},{id:'mix',t:'Mixed',s:'everything'}];
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const XI='<i>x</i>';
+const termH=(c,e,lead)=>{ if(!c) return ''; const a=Math.abs(c), sg=c<0?'−':'+', body=e===2?`${a===1?'':a}${XI}²`:e===1?`${a===1?'':a}${XI}`:String(a); return lead?(c<0?'−':'')+body:` ${sg} ${body}`; };
+const termS=(c,e)=>!c?'':`${c<0?'-':'+'}${Math.abs(c)}${e===2?'x^2':e===1?'x':''}`;
+function genSolve(){
+  for(let t=0;t<200;t++){ const r=ri(-9,9), q=ri(-9,9); if(Math.random()<0.75&&(r===0||q===0)) continue; if(Math.abs(r*q)>72) continue;
+    const b=-(r+q), c=r*q, sols=[...new Set([r,q])], form=pick(['zero','zero','const','lin']);
+    if(form==='const'&&c!==0){ const R=-c; return {lvl:'solve',P:{eq:`${XI}²${termH(b,1)} = ${String(R).replace('-','−')}`,lhs:`x^2${termS(b,1)}`,rhs:String(R),a:1,b,c,sols}}; }
+    if(form==='lin'&&b!==0){ return {lvl:'solve',P:{eq:`${XI}² = ${termH(-b,1,true)}${termH(-c,0)}`,lhs:'x^2',rhs:`${termS(-b,1)}${termS(-c,0)}`.replace(/^\+/,'')||'0',a:1,b,c,sols}}; }
+    return {lvl:'solve',P:{eq:`${XI}²${termH(b,1)}${termH(c,0)} = 0`,lhs:`x^2${termS(b,1)}${termS(c,0)}`,rhs:'0',a:1,b,c,sols}}; }
+  return {lvl:'solve',P:{eq:`${XI}² − 49 = 0`,lhs:'x^2-49',rhs:'0',a:1,b:0,c:-49,sols:[7,-7]}};
+}
 function gen(level){
+  if(level==='solve') return genSolve();
+  if(level==='sq'){ const m=ri(1,12); if(Math.random()<0.55) return {a:1,b:0,c:-m*m,k:1,lvl:'sq'}; const n=ri(1,9)*pick([1,-1]); return {a:1,b:2*n,c:n*n,k:1,lvl:'sq'}; }
   if(level==='mix') level=pick(['1','2','3','3','4']);
   for(let tries=0;tries<500;tries++){
     let p=1,q=1,m,n;
@@ -557,22 +677,25 @@ function gen(level){
   }
   return {a:2,b:7,c:3,k:1,lvl:level};
 }
-function newProblem(){ state.n++; const id='g'+state.n; state.bx={}; state.cur={id,d:gen(state.level),counted:false}; save(); render(); }
+function newProblem(){ state.n++; const id='g'+state.n; state.bx={}; state.sv={}; state.cur={id,d:gen(state.level),counted:false}; save(); render(); }
 function render(){
   if(!state.cur||state.cur.d.lvl===undefined) return newProblem();
-  const {id,d}=state.cur, s=state.bx[id];
-  const done=s&&s.st==='done';
-  if(done&&!state.cur.counted){ state.cur.counted=true; const clean=(s.miss||0)===0&&!s.guidedFromFree; state.solved++; state.byLevel[state.level]=(state.byLevel[state.level]||0)+1;
+  const {id,d}=state.cur, isSv=d.lvl==='solve', s=isSv?(state.sv||{})[id]:state.bx[id];
+  if(isSv){ const q=svS(id); if(state.help&&!q.help){ q.help=true; q.autoHelp=true; } else if(!state.help&&q.autoHelp&&!q.stdOk&&!q.gOk&&!state.bx['h'+id]){ q.help=false; q.autoHelp=false; } }
+  const done=isSv?svDone(id):(s&&s.st==='done');
+  if(done&&!state.cur.counted){ state.cur.counted=true; const clean=isSv?(!!s.ok&&s.tries===1):((s.miss||0)===0&&!s.guidedFromFree); state.solved++; state.byLevel[state.level]=(state.byLevel[state.level]||0)+1;
     state.streak=clean?state.streak+1:0; state.best=Math.max(state.best,state.streak); state.lastClean=clean; save(); }
   $('#lv').innerHTML=LEVELS.map(l=>`<button class="lvb ${state.level===l.id?'on':''}" data-lv="${l.id}"><b>${l.t}</b><small>${l.s}</small></button>`).join('');
   $('#stats').innerHTML=`<div class="st"><b>${state.streak}</b><small>🔥 streak</small></div><div class="st"><b>${state.best}</b><small>best streak</small></div><div class="st"><b>${state.solved}</b><small>solved</small></div>`;
   $('#helpT').checked=!!state.help;
   const defs={[id]:{d,o:{title:`Problem ${state.n}`,free:!state.help}}};
-  let h=rbox(id,d,{n:'',title:`Problem #${state.n} · ${LEVELS.find(l=>l.id===state.level).t}`,free:!state.help});
+  const ttl=`Problem #${state.n} · ${LEVELS.find(l=>l.id===state.level).t}`;
+  let h=isSv?svCard(id,d.P,{n:'',title:ttl}):rbox(id,d,{n:'',title:ttl,free:!state.help,solve:false});
   if(done) h+=`<div class="celebrate">${state.lastClean?`🔥 Clean solve! Streak: <b>${state.streak}</b>`:'✓ Solved! Next time, try for a clean solve (no misses) to build a streak.'}</div>
     <div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary big" id="next">Next problem →</button></div>`;
   else h+=`<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="linkbtn" id="skip">Skip this one (resets streak)</button></div>`;
   $('#prob').innerHTML=h;
+  if(isSv) bindSv($('#prob'),{[id]:{P:d.P}},()=>{ save(); render(); }); else
   bindRbox($('#prob'),defs,()=>{ const st=state.bx[id]; if(st&&st.guided&&!state.help) st.guidedFromFree=true; save(); render(); });
   const nx=$('#next'); if(nx){ nx.onclick=newProblem; nx.focus(); }
   const sk=$('#skip'); if(sk) sk.onclick=()=>{ state.streak=0; save(); newProblem(); };

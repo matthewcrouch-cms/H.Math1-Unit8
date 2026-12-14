@@ -281,7 +281,7 @@ function v3(){
   <div class="pills">${tagPills(R,ids)}</div>
   <div class="card"><h2>The reverse box</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Student</th>${P3.map(p=>`<th class="c">${p[1]}</th>`).join('')}<th class="c">(x − 5)²</th><th>Watch for</th></tr></thead><tbody>
   ${R.map(s=>`<tr><td>${nameOf(s)}</td>${ids.map(id=>`<td class="c">${bxCell(s,id)}</td>`).join('')}<td class="c">${chCell(s,'ps','r')}</td><td>${watchH(s,ids)}</td></tr>`).join('')}</tbody></table></div>
-  <p class="note">A red cell shows the step the student is on. Examples 1–2 fill the box for them and split the GCF into parts; Problems 1–2 do one GCF at a time; Problems 3–4 do all four at once.</p></div>`);
+  <p class="note">A red cell shows the step the student is on. Examples 1–2 fill the box for them and split the GCF into parts. Problems 1–4 are paper-first: students type only the factored form, and the step-by-step box (<span class="tries">box</span>) appears only after a miss.</p></div>`);
 }
 /* Stage 4 */
 const P4=[['f1','x² + 11x + 28'],['f2','x² + 4x − 21'],['f3','x² − x − 30'],['f4','x² − 12x + 20']];

@@ -620,7 +620,7 @@ function rbox(id,d,o={}){
   const free=o.free&&!s.guided&&!done&&s.st!=='sol';
   if(free){
     h+=`<div class="row" style="margin-top:6px"><b>Factored form:</b> ${rbIn(id,'ffree',s.v.ffree,240,'e.g. (2'+v+' + 3)('+v+' − 1)')} <button class="btn primary" data-rbfree="${id}">Check</button></div>
-      <div class="fb" id="rbfb_${id}"></div><button class="linkbtn" data-rbguide="${id}">🛠 Help me with the box, step by step</button>`;
+      <div class="fb" id="rbfb_${id}"></div><button class="linkbtn" data-rbguide="${id}" ${s.ftries?'':'hidden'}>🛠 Help me with the box, step by step</button>`;
     return qcard(id,o.n,o.title,h,false);
   }
   // completed-step log
@@ -664,7 +664,7 @@ function rbox(id,d,o={}){
 }
 const fmtN=x=>{ const r=Math.round(x*10000)/10000; return String(r).replace('-','−'); };
 function rbZeros(P,s){ const g=rbGcfs(P,s.v.tr,s.v.bl); return [-g.r2.c/g.r1.c,-g.c2.c/g.c1.c].filter((z,i,a)=>a.findIndex(y=>Math.abs(y-z)<1e-9)===i); }
-function rbFb(id,msg){ const e=$('#rbfb_'+id); if(e){ e.className='fb no'; e.innerHTML=msg; } }
+function rbFb(id,msg){ const e=$('#rbfb_'+id); if(e){ e.className='fb no'; e.innerHTML=msg; } const g=$(`[data-rbguide="${id}"]`); if(g) g.hidden=false; }
 /* defs: {id: {d, o}} ; rerender(id) */
 function bindRbox(root,defs,rerender){
   const val=(id,k)=>{ const e=$(`#rb_${id}_${k}`); return e?e.value.trim():''; };
@@ -873,10 +873,10 @@ function upd2(sc){
 const RB3={
   q1:{d:{a:1,b:8,c:15},o:{title:'Example 1',boxAuto:'all',gcf:'split',intro:'Watch the steps. The box fills in for you on this one, and you\'ll find the GCFs one at a time.'}},
   q2:{d:{a:1,b:13,c:12},o:{title:'Example 2',boxAuto:'ends',gcf:'split',intro:'This time, you place the two x-terms.'}},
-  q3:{d:{a:1,b:-7,c:12},o:{title:'Problem 1',gcf:'one',intro:'Make a T-chart for 12 in your notes. Which pair adds to −7?'}},
-  q4:{d:{a:1,b:2,c:-24},o:{title:'Problem 2',gcf:'one',intro:'a · c = −24, so every pair in your T-chart has one positive and one negative. Which pair adds to 2?'}},
-  q5:{d:{a:1,b:-5,c:-36},o:{title:'Problem 3',intro:'Now all four GCFs at once.'}},
-  q6:{d:{a:1,b:-10,c:25},o:{title:'Problem 4'}}};
+  q3:{d:{a:1,b:-7,c:12},o:{title:'Problem 1',free:true,gcf:'one',intro:'✏️ Paper first: factor it in your notes (T-chart + box), then type the factored form. Box help appears if you miss.'}},
+  q4:{d:{a:1,b:2,c:-24},o:{title:'Problem 2',free:true,gcf:'one',intro:'a · c = −24, so every pair in your T-chart has one positive and one negative. Which pair adds to 2?'}},
+  q5:{d:{a:1,b:-5,c:-36},o:{title:'Problem 3',free:true}},
+  q6:{d:{a:1,b:-10,c:25},o:{title:'Problem 4',free:true}}};
 function buildS3(){
   $('#stage').innerHTML=`<section><div class="intro"><span class="tag">Stage 3 · Activities 2 & 3 · pp. 207–209</span><h2>The reverse box</h2>
     <p>Run the box <b>backward</b>: <b>1)</b> multiply <i>a</i> · <i>c</i>, <b>2)</b> find two numbers that multiply to <i>a</i> · <i>c</i> and add to <i>b</i>, <b>3)</b> fill the box, <b>4)</b> find the GCF of each row and column, <b>5)</b> read off the factors.</p>
@@ -900,7 +900,7 @@ function upd3(sc,ns){
    STAGE 4: On your own + Factoring Gym
    ===================================================================== */
 const RB4={
-  f1:{d:{a:1,b:11,c:28},o:{title:'On your own 1',free:true,intro:'Factor it in your notes, then type the factored form. Stuck? Open the box.'}},
+  f1:{d:{a:1,b:11,c:28},o:{title:'On your own 1',free:true,intro:'Factor it in your notes, then type the factored form. Box help appears if you miss.'}},
   f2:{d:{a:1,b:4,c:-21},o:{title:'On your own 2',free:true}},
   f3:{d:{a:1,b:-1,c:-30},o:{title:'On your own 3',free:true}},
   f4:{d:{a:1,b:-12,c:20},o:{title:'On your own 4',free:true}}};
