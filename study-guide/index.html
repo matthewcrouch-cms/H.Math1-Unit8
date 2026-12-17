@@ -874,7 +874,7 @@ function partHTML(p){
 }
 const CONF={g:'🟢',y:'🟡',r:'🔴'};
 function qCard(q){ const done=qDone(q), c=state.conf[q.n];
-  return `<div class="qstep ${done?'doneStep':''}" id="card_q${q.n}">${head(q.n,q.t,done)}<p>${q.p}</p>${q.parts.map(partHTML).join('')}</div>`; }
+  return `<div class="qstep ${done?'doneStep':''}" id="card_q${q.n}">${head(q.n,q.t,done)}<p>${q.p}</p>${q.parts.map(partHTML).join('')}<button class="linkbtn hublink" data-hub="${QTOPIC[q.n]}">📚 Review: ${HUB.find(t=>t.id===QTOPIC[q.n]).title}</button></div>`; }
 
 /* ---------- Stage 1: confidence ---------- */
 function buildS1(){
@@ -891,36 +891,147 @@ function upd1(){
   const nx=$('#to2'); if(nx) nx.onclick=()=>go(2);
 }
 /* ---------- Stage 2: check answers (ordered 🟡, 🔴, 🟢) ---------- */
-function buildS2(){
-  $('#stage').innerHTML=`<section><div class="intro"><span class="tag">Unit 8 Study Guide</span><h2>Paper first, then check</h2>
-    <p>Work each question on your study guide, then type your <b>final answers</b> here. A hint appears after a miss. Work in any order.</p>
-    <div class="how">✏️ Type fractions like <b>2/3</b>. Need another solution? Click <b>+ Add another solution</b>, just like on the test.</div></div>
-    <div id="sgprog" class="pills" style="justify-content:center"></div>
-    <div class="card panel" id="p2" style="max-width:920px;margin:0 auto"></div></section>`; upd2();
-}
-const ORD={y:0,r:1,g:2};
-function upd2(sc){
-  const P=$('#p2'); if(!P) return;
-  const qs=SG;
-  const nd=SG.filter(qDone).length;
-  $('#sgprog').innerHTML=`<span class="pill"><b>${nd} / 9</b> questions done</span>`;
-  P.innerHTML=qs.map(qCard).join('')+(nd===9?`<div class="celebrate">🎉 <b>All 9 done!</b> Extra practice: <a href="../factoring-gym/?level=solve2" target="_blank" rel="noopener">Factoring Gym: Solve+</a></div>`:'');
+/* =====================================================================
+   REVIEW HUB: one topic per skill on the study guide
+   ===================================================================== */
+const pl=(a,b,c)=>poly(a,b,c);
+const HUB=[
+ {id:'sqrt',icon:'🔁',title:'Solving with square roots',qs:[1,5],blurb:'x² = 49, (x − 3)² = 25: undo the square with ±.',
+  key:[['Undo, in reverse order','Get the squared part by itself first. Then take the square root of both sides.'],['Don’t forget ±','x² = 49 has <b>two</b> solutions: x = 7 or x = −7.'],['How many?','x² = positive → 2 solutions · x² = 0 → 1 · x² = negative → 0 (no real number squares to a negative).']],
+  ex:{t:'2(x − 3)² = 50',steps:['Divide by 2: (x − 3)² = 25','Square root both sides: x − 3 = ±5','x − 3 = 5 → <b>x = 8</b>   or   x − 3 = −5 → <b>x = −2</b>']},
+  watch:'Taking the square root before dividing by 2, or writing only x − 3 = 5 and losing the −5.',
+  links:[['Undo It','../undo-it/'],['Frame Shop','../frame-shop/']],
+  probs:[{id:'r1a',lab:`(a) ${X}² = 81`,type:'sols',want:[9,-9],count:2,hint:'What numbers squared give 81? There are two.'},
+         {id:'r1b',lab:`(b) (${X} + 1)² = 16`,type:'sols',want:[3,-5],hint:'x + 1 = 4 or x + 1 = −4.'},
+         {id:'r1c',lab:`(c) ${X}² + 9 = 0`,type:'sols',want:'none',count:0,hint:'Subtract 9: x² = −9. Can a square be negative?'}]},
+ {id:'count',icon:'📈',title:'How many solutions?',qs:[1,2],blurb:'Count the x-intercepts: use the vertex.',
+  key:[['Solutions = x-intercepts','The solutions of ax² + bx + c = 0 are where the graph of y = ax² + bx + c crosses the x-axis.'],['Use the vertex','x = −b / (2a). Plug in to get y. Opens up and vertex above the x-axis → 0 · vertex on the x-axis → 1 · vertex below → 2.'],['Or graph it','Desmos (top-right button) shows the x-intercepts right away.']],
+  ex:{t:'y = x² + 6x + 10',steps:['Vertex x = −6 / 2 = −3','y = 9 − 18 + 10 = 1, so the vertex is (−3, 1)','Opens up (a > 0) and the vertex is above the x-axis → <b>no real solutions</b>']},
+  watch:'Thinking the y-intercept (here 10) tells you the solutions. It doesn’t: look at the vertex.',
+  links:[['Make It Zero (Lesson 3)','../make-it-zero/']],
+  probs:[{id:'r2a',lab:`(a) <i>y</i> = ${X}² − 4${X} + 4`,type:'mc',opts:[{id:'n0',label:'No real solutions'},{id:'n1',label:'One real solution'},{id:'n2',label:'Two real solutions'}],good:'n1',hint:'Vertex x = 2, y = 4 − 8 + 4 = 0. Where is that?'},
+         {id:'r2b',lab:`(b) <i>y</i> = ${X}² + 2${X} − 3`,type:'mc',opts:[{id:'n0',label:'No real solutions'},{id:'n1',label:'One real solution'},{id:'n2',label:'Two real solutions'}],good:'n2',hint:'Vertex x = −1, y = 1 − 2 − 3 = −4. Below the axis, opening up…'}]},
+ {id:'factor',icon:'🧩',title:'Factoring x² + bx + c',qs:[3,4],blurb:'T-chart for c, then the box.',
+  key:[['Two numbers','Find two numbers that <b>multiply to c</b> and <b>add to b</b>.'],['T-chart','Write c on top. List factor pairs starting at 1. Try each row both ways (2 and −6, or −2 and 6) until the sum is b.'],['Check','Multiply your factors back out. Do you get the original?']],
+  ex:{t:'x² + 2x − 15',steps:['T-chart for −15: 1 | 15, 3 | 5','Try both ways: 5 + (−3) = 2 ✓','Box: x², 5x, −3x, −15 → <b>(x + 5)(x − 3)</b>']},
+  watch:'Getting the signs backwards: (x − 5)(x + 3) multiplies to −15 but adds to −2.',
+  links:[['Day 1: Factoring with the Box','../box-day1/'],['Factoring Gym: Level 1','../factoring-gym/?level=1']],
+  probs:[{id:'r3a',lab:`(a) ${X}² + 9${X} + 14`,type:'expr',f:pl(1,9,14),hint:'Pair of 14 that adds to 9.'},
+         {id:'r3b',lab:`(b) ${X}² − 3${X} − 18`,type:'expr',f:pl(1,-3,-18),hint:'Pairs of 18: 1 | 18, 2 | 9, 3 | 6. Which pair can make −3?'}]},
+ {id:'special',icon:'✨',title:'Special cases',qs:[4],blurb:'x² − 49, 4x² − 9, and what can’t be factored.',
+  key:[['Difference of squares','a² − b² = (a + b)(a − b). No x-term means b = 0, so the two numbers are opposites: x² − 49 = (x + 7)(x − 7).'],['With a coefficient','4x² − 9 = (2x)² − 3² = (2x + 3)(2x − 3).'],['Sum of squares','x² + 16 <b>cannot be done</b>: pairs of +16 have the same sign, so they can’t add to 0.']],
+  ex:{t:'9x² − 1/4',steps:['9x² = (3x)² and 1/4 = (1/2)²','Difference of squares: (3x)² − (1/2)²','<b>(3x + 1/2)(3x − 1/2)</b>']},
+  watch:'Writing x² + 16 = (x + 4)(x − 4). Multiply it out: you get x² − 16.',
+  links:[['Factoring Gym: Special cases','../factoring-gym/?level=sq']],
+  probs:[{id:'r4a',lab:`(a) ${X}² − 49`,type:'expr',f:pl(1,0,-49),hint:'Opposites that multiply to −49.'},
+         {id:'r4b',lab:`(b) 9${X}² − 1`,type:'expr',f:pl(9,0,-1),hint:'(3x)² − 1².'},
+         {id:'r4c',lab:`(c) ${X}² + 25`,type:'expr',cannot:true,hint:'Is there a pair that multiplies to +25 and adds to 0?'}]},
+ {id:'zpp',icon:'0️⃣',title:'Solving by factoring',qs:[6,7],blurb:'Get 0 on one side, factor, set each factor = 0.',
+  key:[['4 steps','1) Get 0 on one side. 2) Factor. 3) Set each factor = 0. 4) Solve, then check.'],['Zero product property','If a · b = 0, then a = 0 or b = 0. It only works with <b>0</b>.'],['Never divide by x','x² = 8x → x² − 8x = 0 → x(x − 8) = 0. Dividing by x would lose x = 0.']],
+  ex:{t:'x² + 4x = 12',steps:['Get 0: x² + 4x − 12 = 0','Factor: (x + 6)(x − 2) = 0','x + 6 = 0 or x − 2 = 0 → <b>x = −6 or x = 2</b>']},
+  watch:'Flipping signs at the end: (x + 6) = 0 gives x = −6, not 6.',
+  links:[['Day 2: Solve It','../box-day2/'],['Factoring Gym: Solve','../factoring-gym/?level=solve']],
+  probs:[{id:'r5a',lab:`(a) ${X}² − 5${X} − 14 = 0`,type:'sols',want:[7,-2],hint:'Pair of −14 that adds to −5. Then set each factor = 0.'},
+         {id:'r5b',lab:`(b) ${X}² = 8${X}`,type:'sols',want:[0,8],hint:'Subtract 8x, then take out x. Don’t lose x = 0!'},
+         {id:'r5c',lab:`(c) ${X}² + 6${X} + 9 = 0`,type:'sols',want:[-3],hint:'(x + 3)(x + 3) = 0. How many different solutions?'}]},
+ {id:'ane1',icon:'🅰️',title:'When a ≠ 1',qs:[4,6],blurb:'Multiply a · c, then the box. Fractions are OK.',
+  key:[['Use a · c','Find two numbers that multiply to <b>a · c</b> and add to b.'],['Box + GCFs','Fill the box, then find the GCF of each row and column. Those are your factors.'],['Fraction answers','2x + 1 = 0 → 2x = −1 → x = −1/2.']],
+  ex:{t:'2x² + 7x + 3 = 0',steps:['a · c = 6: 1 + 6 = 7','Box: 2x², x, 6x, 3 → (2x + 1)(x + 3) = 0','2x + 1 = 0 or x + 3 = 0 → <b>x = −1/2 or x = −3</b>']},
+  watch:'Using only c (3) instead of a · c (6) when looking for the pair.',
+  links:[['Day 3: Solve It (a ≠ 1)','../box-day3/'],['Factoring Gym: Solve+','../factoring-gym/?level=solve2']],
+  probs:[{id:'r6a',lab:`(a) 3${X}² + 10${X} + 3 = 0`,type:'sols',want:[-1/3,-3],hint:'a · c = 9: which pair adds to 10? Fractions like −1/3 are fine.'},
+         {id:'r6b',lab:`(b) 2${X}² − 5${X} − 3 = 0`,type:'sols',want:[-0.5,3],hint:'a · c = −6: which pair adds to −5?'}]},
+ {id:'context',icon:'🌍',title:'Word problems & the vertex',qs:[5,8],blurb:'Area = length × width; the vertex is halfway between the zeros.',
+  key:[['Area models','(x + 5)(x − 5) = 200 means length × width = area. Multiply out, then solve.'],['Does it make sense?','A length or a time can’t be negative: throw out solutions that don’t fit the story.'],['Vertex from factored form','Find the zeros, take the number halfway between them (that’s the x of the vertex), then plug it in for y.']],
+  ex:{t:'p(x) = (−2x + 20)(x − 30)',steps:['Zeros: −2x + 20 = 0 → x = 10; x − 30 = 0 → x = 30','Halfway: (10 + 30) / 2 = 20','p(20) = (−20)(−10) = 200 → vertex <b>(20, 200)</b>']},
+  watch:'Averaging the numbers inside the parentheses (20 and −30) instead of the zeros (10 and 30).',
+  links:[['Day 3: blob of water notes','../box-day3/']],
+  probs:[{id:'r7a',lab:`(a) Vertex of <i>p</i>(${X}) = (−5${X} + 50)(${X} − 20)`,type:'pt',want:[15,125],hint:'Zeros at 10 and 20. Halfway is 15. Then p(15) = ?'},
+         {id:'r7b',lab:`(b) A pen has area (${X} + 3)(${X} − 3) = 72. Find ${X}.`,type:'num',want:9,unit:'feet',hint:'x² − 9 = 72, so x² = 81. Can a length be negative?'}]},
+ {id:'poly',icon:'➕',title:'Adding & subtracting',qs:[9],blurb:'Combine like terms; distribute the minus.',
+  key:[['Like terms','Combine x² with x², x with x, and numbers with numbers.'],['Subtracting','Distribute the minus to <b>every</b> term in the second parentheses first.'],['Standard form','Write the answer as ax² + bx + c.']],
+  ex:{t:'(5x² − 2x + 7) − (2x² + 4x − 1)',steps:['Distribute the minus: 5x² − 2x + 7 − 2x² − 4x + 1','Combine: (5 − 2)x² + (−2 − 4)x + (7 + 1)','<b>3x² − 6x + 8</b>']},
+  watch:'Only changing the sign of the first term: −(2x² + 4x − 1) is −2x² − 4x + 1.',
+  links:[],
+  probs:[{id:'r8a',lab:`(a) (3${X}² + 2${X} − 5) + (${X}² − 6${X} + 9)`,type:'expr',f:pl(4,-4,4),std:true,hint:'3x² + x², 2x − 6x, −5 + 9.'},
+         {id:'r8b',lab:`(b) (6${X}² + ${X} − 4) − (2${X}² − 3${X} + 5)`,type:'expr',f:pl(4,4,-9),std:true,hint:'Change every sign in the second group: −2x² + 3x − 5.'}]},
+];
+HUB.forEach(T=>T.probs.forEach(p=>PART[p.id]={...p,q:'hub'}));
+const QTOPIC={1:'sqrt',2:'count',3:'factor',4:'special',5:'context',6:'zpp',7:'zpp',8:'context',9:'poly'};
+const hubDone=T=>T.probs.filter(p=>(state.sg[p.id]||{}).ok).length;
+
+/* ---------- shared binder for answer parts ---------- */
+function bindParts(P,rerender){
   const val=(pid,k)=>{ if(k==='a'&&PART[pid].type==='sols'){ const es=$$(`[data-numv="${pid}"]`,P); if(!es.length) return PART[pid].count===0||String(sgS(pid).v.n)==='0'?'':undefined; return es.map(e=>e.value.trim()).join(', '); } const e=$(`#sg_${pid}_${k}`,P); return e?e.value.trim():undefined; };
   $$('[data-numv]',P).forEach(e=>{ e.oninput=()=>{ const pid=e.dataset.numv; sgS(pid).v.a=val(pid,'a'); }; e.onkeydown=ev=>{ if(ev.key==='Enter'){ const b=$(`[data-sgo="${e.dataset.numv}"]`,P); if(b) b.click(); } }; });
-  $$('[data-addnum]',P).forEach(b=>b.onclick=()=>{ const pid=b.dataset.addnum, s=sgS(pid); s.v.a=val(pid,'a')||''; s.v.k=(s.v.a.split(',').length)+1; persist(); upd2(); const es=$$(`[data-numv="${pid}"]`,P); if(es.length) es[es.length-1].focus(); });
+  $$('[data-addnum]',P).forEach(b=>b.onclick=()=>{ const pid=b.dataset.addnum, s=sgS(pid); s.v.a=val(pid,'a')||''; s.v.k=(s.v.a.split(',').length)+1; persist(); rerender(); const es=$$(`[data-numv="${pid}"]`,P); if(es.length) es[es.length-1].focus(); });
   $$('.rin[id^="sg_"]',P).forEach(e=>{ const [,pid,k]=e.id.split('_'); e.oninput=()=>{ sgS(pid).v[k]=e.value; }; e.onkeydown=ev=>{ if(ev.key==='Enter'){ const b=$(`[data-sgo="${pid}"]`,P); if(b) b.click(); } }; });
-  $$('[data-sgc]',P).forEach(b=>b.onclick=()=>{ sgS(b.dataset.sgc).v.c=b.dataset.v; persist(); upd2(); });
-  $$('[data-sgn]',P).forEach(b=>b.onclick=()=>{ const s=sgS(b.dataset.sgn); s.v.n=b.dataset.v; { const x=val(b.dataset.sgn,'a'); if(x!==undefined&&x!=='') s.v.a=x; } s.msg=''; persist(); upd2(); });
-  $$('[data-sgm]',P).forEach(b=>b.onclick=()=>{ const s=sgS(b.dataset.sgm); const m=new Set((s.v.m||'').split('').filter(Boolean)); m.has(b.dataset.v)?m.delete(b.dataset.v):m.add(b.dataset.v); s.v.m=[...m].sort().join(''); persist(); upd2(); });
+  $$('[data-sgc]',P).forEach(b=>b.onclick=()=>{ sgS(b.dataset.sgc).v.c=b.dataset.v; persist(); rerender(); });
+  $$('[data-sgn]',P).forEach(b=>b.onclick=()=>{ const s=sgS(b.dataset.sgn); s.v.n=b.dataset.v; { const x=val(b.dataset.sgn,'a'); if(x!==undefined&&x!=='') s.v.a=x; } s.msg=''; persist(); rerender(); });
+  $$('[data-sgm]',P).forEach(b=>b.onclick=()=>{ const s=sgS(b.dataset.sgm); const m=new Set((s.v.m||'').split('').filter(Boolean)); m.has(b.dataset.v)?m.delete(b.dataset.v):m.add(b.dataset.v); s.v.m=[...m].sort().join(''); persist(); rerender(); });
   $$('[data-sgo]',P).forEach(b=>b.onclick=()=>{ const pid=b.dataset.sgo, p=PART[pid], s=sgS(pid);
     ['a','x','y'].forEach(k=>{ const x=val(pid,k); if(x!==undefined) s.v[k]=x; });
-    const empty=(p.type==='mc'&&!s.v.c)||(p.type==='multi'&&!s.v.m)||(['expr','num'].includes(p.type)&&!s.v.a)||(p.type==='sols'&&!(s.v.a||'').replace(/[,\s]/g,'')&&!(p.count!=null&&String(s.v.n)==='0'))||(p.type==='pt'&&(!s.v.x||!s.v.y))||(p.count!=null&&s.v.n==null);
-    if(p.count!=null&&s.v.n==null){ s.msg='First pick how many real solutions.'; persist(); return upd2(pid); }
-    if(empty){ s.msg='Enter your answer first (from your paper).'; persist(); return upd2(pid); }
-    s.tries++; const r=check(p,s.v); s.ok=r.ok; s.msg=r.ok?'':(r.msg||'Not quite. Check your work on paper and try again.');
-    if(!r.ok) s.miss=(s.miss||0)+1; persist(); pushMe(); upd2(pid); });
-  if(sc){ const el=$('#part_'+sc); if(el) el.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+    const empty=(p.type==='mc'&&!s.v.c)||(p.type==='multi'&&!s.v.m)||(['expr','num'].includes(p.type)&&!s.v.a)||(p.type==='sols'&&!(s.v.a||'').replace(/[,\s]/g,'')&&!(p.count!=null&&String(s.v.n)==='0'))||(p.type==='pt'&&(!s.v.x||!s.v.y));
+    if(p.count!=null&&s.v.n==null){ s.msg='First pick how many real solutions.'; persist(); return rerender(pid); }
+    if(empty){ s.msg='Enter your answer first.'; persist(); return rerender(pid); }
+    s.tries++; const r=check(p,s.v); s.ok=r.ok; s.msg=r.ok?'':(r.msg||'Not quite. Check your work and try again.');
+    if(!r.ok) s.miss=(s.miss||0)+1; persist(); rerender(pid); });
+  $$('[data-hub]',P).forEach(b=>b.onclick=()=>openHub(b.dataset.hub));
 }
+const scrollTo_=sc=>{ if(sc){ const el=$('#part_'+sc); if(el) el.scrollIntoView({behavior:'smooth',block:'nearest'}); } };
+
+/* ---------- page shell with two tabs ---------- */
+let VIEW='check';
+function buildS2(){
+  $('#stage').innerHTML=`<section><div class="tabs2"><button class="tab2" data-view="check">✅ Check answers</button><button class="tab2" data-view="hub">📚 Review hub</button></div><div id="view"></div></section>`;
+  $$('[data-view]').forEach(b=>b.onclick=()=>{ VIEW=b.dataset.view; HUBT=null; showView(); });
+  showView();
+}
+function showView(){ $$('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===VIEW)); VIEW==='hub'?hubView():checkView(); window.scrollTo({top:0}); }
+function openHub(id){ VIEW='hub'; HUBT=id; showView(); }
+function checkView(){
+  $('#view').innerHTML=`<div class="intro"><span class="tag">Unit 8 Study Guide</span><h2>Paper first, then check</h2>
+    <p>Work each question on your study guide, then type your <b>final answers</b> here. A hint appears after a miss. Stuck on a skill? Open <b>📚 Review</b> on any question.</p>
+    <div class="how">✏️ Type fractions like <b>2/3</b>. Need another solution? Click <b>+ Add another solution</b>, just like on the test.</div></div>
+    <div id="sgprog" class="pills" style="justify-content:center"></div>
+    <div class="card panel" id="p2" style="max-width:920px;margin:0 auto"></div>`; upd2();
+}
+function upd2(sc){
+  const P=$('#p2'); if(!P) return;
+  const nd=SG.filter(qDone).length;
+  $('#sgprog').innerHTML=`<span class="pill"><b>${nd} / 9</b> questions done</span>`;
+  P.innerHTML=SG.map(qCard).join('')+(nd===9?`<div class="celebrate">🎉 <b>All 9 done!</b> Want more? Try the <b>📚 Review hub</b> practice or the <a href="../factoring-gym/?level=solve2" target="_blank" rel="noopener">Factoring Gym: Solve+</a>.</div>`:'');
+  bindParts(P,upd2); scrollTo_(sc);
+}
+let HUBT=null;
+function hubView(){
+  const V=$('#view');
+  if(!HUBT){
+    V.innerHTML=`<div class="intro"><span class="tag">Unit 8 · Review hub</span><h2>Need help with a skill?</h2>
+      <p>Pick a topic for the key ideas, a worked example, the mistake to watch for, and a few practice problems that check your answer.</p></div>
+      <div class="hgrid">${HUB.map(T=>`<button class="hcard" data-ht="${T.id}"><div class="hic">${T.icon}</div><div class="hbody"><b>${T.title}</b><p>${T.blurb}</p>
+        <div class="hmeta"><span>Study guide #${T.qs.join(', #')}</span><span class="hprog ${hubDone(T)===T.probs.length?'full':''}">${hubDone(T)}/${T.probs.length} practice</span></div></div></button>`).join('')}</div>`;
+    $$('[data-ht]',V).forEach(b=>b.onclick=()=>{ HUBT=b.dataset.ht; hubView(); window.scrollTo({top:0}); });
+    return;
+  }
+  const T=HUB.find(t=>t.id===HUBT), i=HUB.indexOf(T);
+  V.innerHTML=`<div class="hnav"><button class="hbtn" id="hback">← All topics</button><span class="small">Study guide #${T.qs.join(', #')}</span></div>
+    <div class="card panel hubtopic"><h2>${T.icon} ${T.title}</h2>
+      <div class="hkeys">${T.key.map((k,j)=>`<div class="hkey k${j}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+      <div class="hex"><b>Worked example: <span class="math">${T.ex.t}</span></b><ol>${T.ex.steps.map((s,j)=>`<li class="exs" ${j?'hidden':''}>${s}</li>`).join('')}</ol>
+        ${T.ex.steps.length>1?`<button class="hbtn" id="exnext">Show next step</button>`:''}</div>
+      <div class="watch">⚠️ <b>Watch out:</b> ${T.watch}</div>
+      ${T.links.length?`<div class="hlinks">${T.links.map(([l,h])=>`<a class="hbtn" href="${h}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}</div>`:''}</div>
+    <div class="card panel"><h3 style="margin-top:0">Try it</h3><p class="small">Work it on paper, then check. A hint appears after a miss.</p><div id="hp"></div></div>
+    <div class="hnav">${i>0?`<button class="hbtn" data-ht="${HUB[i-1].id}">← ${HUB[i-1].title}</button>`:'<span></span>'}${i<HUB.length-1?`<button class="btn primary" data-ht="${HUB[i+1].id}">${HUB[i+1].title} →</button>`:`<button class="btn primary" data-view2="check">Back to the study guide →</button>`}</div>`;
+  const updH=sc=>{ const P=$('#hp'); P.innerHTML=T.probs.map(partHTML).join(''); bindParts(P,updH); scrollTo_(sc); };
+  updH();
+  $('#hback').onclick=()=>{ HUBT=null; hubView(); };
+  const nx=$('#exnext'); if(nx) nx.onclick=()=>{ const h=$$('.exs[hidden]',V); if(h.length) h[0].hidden=false; if(h.length<=1) nx.remove(); };
+  $$('[data-ht]',V).forEach(b=>b.onclick=()=>{ HUBT=b.dataset.ht; hubView(); window.scrollTo({top:0}); });
+  $$('[data-view2]',V).forEach(b=>b.onclick=()=>{ VIEW='check'; showView(); });
+}
+
 function buildS3(){ go(2); }
 
 (function boot(){ startSolo(); })();
@@ -935,6 +1046,18 @@ function buildS3(){ go(2); }
 nav#steps{display:none!important}
 .nums{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}.nums .or{font-weight:700;color:var(--muted)}.fnum label{margin-right:4px}
 .addl{background:#fff;border:1.5px dashed #9FB3C4;border-radius:8px;padding:5px 12px;font-weight:700;font-size:.88rem;color:#1F6FA8;cursor:pointer}.addl:hover{border-color:var(--blue);background:#EAF3FB}
+.tabs2{display:flex;gap:8px;justify-content:center;margin:4px 0 18px}.tab2{border:1.5px solid #C9D6E3;background:#fff;border-radius:999px;padding:9px 18px;font-weight:700;font-size:1rem;color:#13294B;cursor:pointer}.tab2.on{background:#13294B;border-color:#13294B;color:#fff}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;max-width:960px;margin:0 auto}
+.hcard{display:flex;gap:12px;text-align:left;background:#fff;border:1px solid #DCE6EE;border-radius:16px;padding:16px;cursor:pointer;font:inherit;color:inherit;box-shadow:0 4px 14px rgba(19,41,75,.05)}.hcard:hover{border-color:#4B9CD3;transform:translateY(-1px)}
+.hic{font-size:1.7rem;width:48px;height:48px;border-radius:12px;background:#EAF3FB;display:flex;align-items:center;justify-content:center;flex:0 0 auto}.hbody p{margin:4px 0 8px;color:#5B6678;font-size:.92rem}
+.hmeta{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:#5B6678}.hprog{font-weight:700}.hprog.full{color:#1F7A4D}
+.hnav{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:920px;margin:10px auto;flex-wrap:wrap}
+.hubtopic h2{margin-top:0}.hkeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
+.hkey{border-radius:12px;padding:10px 12px;background:#EAF3FB;font-family:inherit;display:block}.hkey.k1{background:#FFF1E6}.hkey.k2{background:#EAF8F0}.hkey>b{display:block;margin-bottom:3px}
+.hex{background:#FFFDF6;border:1px solid #F1D79A;border-radius:12px;padding:10px 14px;margin:12px 0}.hex ol{margin:8px 0;padding-left:22px}.hex li{margin:4px 0}
+.hbtn{display:inline-block;font:inherit;font-weight:600;font-size:.92rem;border-radius:10px;border:1.5px solid #C9D6E3;background:#fff;color:#13294B;padding:7px 14px;cursor:pointer;text-decoration:none}.hbtn:hover{border-color:#4B9CD3;background:#EAF3FB}
+.watch{background:#FDEEEE;border:1px solid #F2C2C2;border-radius:12px;padding:9px 12px;margin:10px 0}.hlinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.hublink{margin-top:8px}.btn.small{padding:6px 12px;font-size:.9rem}
 </style>
 <script>
 (function(){
